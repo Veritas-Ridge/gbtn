@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { site } from "@/lib/site";
 import { Check } from "./ui";
 import { submitContactAction, type ContactState } from "@/app/(marketing)/contact/actions";
@@ -9,6 +9,22 @@ const initial: ContactState = {};
 
 export function ContactForm() {
   const [state, action, pending] = useActionState(submitContactAction, initial);
+
+  // Speed check for lib/spam.ts: keep a hidden field updated with how many
+  // seconds the form has been open. performance.now() is monotonic, so a
+  // visitor's wrong system clock can't skew it.
+  const timer = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const start = performance.now();
+    const tick = () => {
+      if (timer.current) {
+        timer.current.value = ((performance.now() - start) / 1000).toFixed(1);
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    return () => window.clearInterval(id);
+  }, []);
 
   const field =
     "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-muted-soft focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
@@ -44,6 +60,7 @@ export function ContactForm() {
         <label htmlFor="website">Website</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
+      <input ref={timer} type="hidden" name="fill_seconds" defaultValue="" />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

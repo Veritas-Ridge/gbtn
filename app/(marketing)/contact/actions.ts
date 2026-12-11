@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail, emailLayout, CONTACT_NOTIFY_TO } from "@/lib/email";
 import { ingestFormSubmission } from "@/lib/crm/service";
+import { scoreSpam, parseFillSeconds, MIN_FILL_SECONDS } from "@/lib/spam";
 
 export type ContactState = { ok?: boolean; error?: string };
 
@@ -30,6 +31,15 @@ export async function submitContactAction(
   // Honeypot: real users never fill this hidden field. Pretend success.
   if (String(formData.get("website") ?? "")) return { ok: true };
 
+  // Speed check: the form reports how long it was open. No person fills in a
+  // name, email and message in under MIN_FILL_SECONDS; bots do it instantly.
+  // Dropped like the honeypot: pretend success, save nothing.
+  const fillSeconds = parseFillSeconds(formData.get("fill_seconds"));
+  if (fillSeconds != null && fillSeconds < MIN_FILL_SECONDS) {
+    console.warn(`[contact] dropped: submitted ${fillSeconds}s after the form loaded`);
+    return { ok: true };
+  }
+
   const parsed = schema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
@@ -42,26 +52,50 @@ export async function submitContactAction(
   }
   const d = parsed.data;
 
+  // Pitch filter (lib/spam.ts). A flagged message is still saved below, with
+  // spam_reason set, but gets no email alert and no CRM contact.
+  const spam = scoreSpam(
+    { name: d.name, company: d.company, message: d.message },
+    { fillSeconds },
+  );
+
   const userAgent = (await headers()).get("user-agent")?.slice(0, 500) ?? null;
 
   // 1. Persist first — the lead must survive even if email later fails.
   let submissionId: string | null = null;
   try {
     const admin = createAdminClient();
-    const { data, error } = await admin
+    const row = {
+      name: d.name,
+      email: d.email,
+      company: d.company ?? null,
+      revenue_stage: d.revenue ?? null,
+      message: d.message,
+      user_agent: userAgent,
+    };
+    // spam_reason is only written for flagged rows, so a real lead never
+    // depends on migration 0040. If that column is missing, save without it.
+    let { data, error } = await admin
       .from("contact_submissions")
-      .insert({
-        name: d.name,
-        email: d.email,
-        company: d.company ?? null,
-        revenue_stage: d.revenue ?? null,
-        message: d.message,
-        user_agent: userAgent,
-      })
+      .insert(
+        (spam.flagged ? { ...row, spam_reason: spam.reasons.join(", ") } : row) as typeof row,
+      )
       .select("id")
       .single();
+    if (error && spam.flagged && /spam_reason/.test(error.message)) {
+      ({ data, error } = await admin
+        .from("contact_submissions")
+        .insert(row)
+        .select("id")
+        .single());
+    }
     if (error) throw new Error(error.message);
     submissionId = data?.id ?? null;
+
+    if (spam.flagged) {
+      console.warn(`[contact] likely spam (score ${spam.score}): ${spam.reasons.join(", ")}`);
+      return { ok: true };
+    }
 
     // Mirror the lead into the CRM (best-effort; never blocks the submission).
     await ingestFormSubmission(admin, {
