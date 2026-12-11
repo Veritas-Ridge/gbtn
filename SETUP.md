@@ -30,6 +30,13 @@ cp .env.example .env.local
 | `CONTACT_NOTIFY_TO` | Where website contact-form leads are emailed |
 | `RESEND_WEBHOOK_SECRET` | Verifies the Resend event webhook (email open/click/bounce tracking) |
 
+### Bot protection (Cloudflare Turnstile)
+
+| Variable | Notes |
+|---|---|
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile widget site key. Public; inlined at build time, so redeploy after changing it |
+| `TURNSTILE_SECRET_KEY` | **Secret**, server only. The contact form enforces the check only when both are set |
+
 ### CRM comms & automation
 
 | Variable | Notes |

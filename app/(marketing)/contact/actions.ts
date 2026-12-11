@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail, emailLayout, CONTACT_NOTIFY_TO } from "@/lib/email";
 import { ingestFormSubmission } from "@/lib/crm/service";
+import { verifyTurnstile, TURNSTILE_FIELD } from "@/lib/turnstile";
 
 export type ContactState = { ok?: boolean; error?: string };
 
@@ -30,6 +31,22 @@ export async function submitContactAction(
   // Honeypot: real users never fill this hidden field. Pretend success.
   if (String(formData.get("website") ?? "")) return { ok: true };
 
+  // Bot check (Cloudflare Turnstile). Runs before anything is saved or sent.
+  // A no-op until both Turnstile keys are configured.
+  const h = await headers();
+  const ip =
+    h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const check = await verifyTurnstile(String(formData.get(TURNSTILE_FIELD) ?? ""), ip);
+  if (!check.ok) {
+    return {
+      error:
+        check.reason === "missing"
+          ? "Please wait for the security check to finish, then send again."
+          : "We couldn't confirm you're not a bot. Please try again, or email us at " +
+            CONTACT_NOTIFY_TO + ".",
+    };
+  }
+
   const parsed = schema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
@@ -42,7 +59,7 @@ export async function submitContactAction(
   }
   const d = parsed.data;
 
-  const userAgent = (await headers()).get("user-agent")?.slice(0, 500) ?? null;
+  const userAgent = h.get("user-agent")?.slice(0, 500) ?? null;
 
   // 1. Persist first — the lead must survive even if email later fails.
   let submissionId: string | null = null;
