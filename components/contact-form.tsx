@@ -1,19 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { site } from "@/lib/site";
 import { Check } from "./ui";
-import { Turnstile, TURNSTILE_SITE_KEY } from "./turnstile";
 import { submitContactAction, type ContactState } from "@/app/(marketing)/contact/actions";
 
 const initial: ContactState = {};
 
 export function ContactForm() {
   const [state, action, pending] = useActionState(submitContactAction, initial);
-  // Bot check: "pending" until Turnstile hands over a token, "failed" if the
-  // widget can't load (ad blockers, network). Off entirely without a site key.
-  const [check, setCheck] = useState<"pending" | "passed" | "failed">("pending");
-  const waitingOnCheck = Boolean(TURNSTILE_SITE_KEY) && check === "pending";
 
   const field =
     "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-muted-soft focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
@@ -108,30 +103,16 @@ export function ContactForm() {
         />
       </div>
 
-      <Turnstile
-        resetSignal={state}
-        onVerify={() => setCheck("passed")}
-        onExpire={() => setCheck("pending")}
-        onError={() => setCheck("failed")}
-      />
-
-      {check === "failed" && TURNSTILE_SITE_KEY ? (
-        <p className="text-sm text-red-600">
-          Our security check couldn&apos;t load, so this form can&apos;t be sent from this
-          browser. Email us at {site.founder.email} or call {site.founder.phone}.
-        </p>
-      ) : null}
-
       {state.error ? (
         <p className="text-sm text-red-600">{state.error}</p>
       ) : null}
 
       <button
         type="submit"
-        disabled={pending || waitingOnCheck}
+        disabled={pending}
         className="bg-gradient-brand mt-2 inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold text-white ring-soft transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60 disabled:hover:translate-y-0"
       >
-        {pending ? "Sending…" : waitingOnCheck ? "Verifying…" : "Request a consultation"}
+        {pending ? "Sending…" : "Request a consultation"}
       </button>
       <p className="text-xs text-muted-soft">
         This is for a consult, not the book waitlist. Prefer to talk now? Call{" "}

@@ -203,7 +203,7 @@ export default function PrivacyPage() {
             <p>
               We use trusted third-party companies to run our business. They process data only on our
               instructions and only to provide their service to us — never for their own marketing.
-              These include providers for website hosting, bot and spam protection, database and authentication, email
+              These include providers for website hosting, database and authentication, email
               delivery, telephony and SMS, customer-relationship management, analytics, and accounting.
               Each is bound by its own privacy and security obligations.
             </p>
