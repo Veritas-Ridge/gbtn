@@ -28,9 +28,9 @@ export default function ResultsPage() {
               The numbers behind the numbers.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-              I don&apos;t sell theory. Here&apos;s what financial leadership has
-              produced inside the companies I&apos;ve operated: the same
-              playbook I bring to your business.
+              We don&apos;t sell theory. Here&apos;s what our founder&apos;s
+              financial leadership produced inside the companies he operated:
+              the same playbook our team brings to your business.
             </p>
           </div>
           <div className="mt-16">

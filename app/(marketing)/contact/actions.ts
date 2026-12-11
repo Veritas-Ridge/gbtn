@@ -75,7 +75,7 @@ export async function submitContactAction(
   } catch {
     return {
       error:
-        "Something went wrong saving your message. Please email me directly at " +
+        "Something went wrong saving your message. Please email us directly at " +
         CONTACT_NOTIFY_TO + ".",
     };
   }

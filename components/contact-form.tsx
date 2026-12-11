@@ -21,11 +21,11 @@ export function ContactForm() {
           <Check className="text-white" />
         </div>
         <h3 className="mt-4 text-lg font-bold text-ink">
-          Request received — I’ll be in touch.
+          Request received. We’ll be in touch.
         </h3>
         <p className="mt-2 max-w-sm text-sm text-muted">
-          I read every consult request personally and typically reply within one
-          business day to set a 30-minute call. Need me sooner? Reach me at{" "}
+          We read every consult request personally and typically reply within
+          one business day to set a 30 minute call. Need us sooner? Reach us at{" "}
           <a
             href={`mailto:${site.founder.email}`}
             className="font-medium text-brand-700 underline-offset-4 hover:underline"

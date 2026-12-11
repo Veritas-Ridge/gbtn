@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  { n: "1", title: "Tell me about the business", body: "About two minutes. Rough answers are fine." },
-  { n: "2", title: "Share your books", body: "I'll send a secure way to share your P&L and balance sheet." },
+  { n: "1", title: "Tell us about the business", body: "About two minutes. Rough answers are fine." },
+  { n: "2", title: "Share your books", body: "We'll send a secure way to share your P&L and balance sheet." },
   { n: "3", title: "Get your Gut Check", body: "On the show, or privately. Your call, and nothing airs without your release." },
 ];
 
@@ -29,8 +29,8 @@ export default function GutCheckPage() {
               Want your {GUT_CHECK.name}?
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/70">
-              Each week one owner sends in their numbers and I walk through
-              their four pillars live: what&apos;s working, what&apos;s leaking,
+              Each week one owner sends in their numbers and Tyler Briggs, our
+              founder, walks through their four pillars live: what&apos;s working, what&apos;s leaking,
               and the {GUT_CHECK.fixName} plan to fix it. Be on the show named,
               anonymous, or keep it private.
             </p>
@@ -69,7 +69,7 @@ export default function GutCheckPage() {
 
               <h2 className="mt-12 text-xl font-bold tracking-tight text-ink">The four pillars</h2>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Every home service company runs the same four stages. I score each one.
+                Every home service company runs the same four stages. We score each one.
               </p>
               <dl className="mt-6 space-y-4">
                 {PILLARS.map((p) => (

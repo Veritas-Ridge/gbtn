@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Book a consultation",
   description:
-    "Book a 30 minute call with Tyler Briggs, fractional CFO for home service companies, about your margin, your cash and whether Growth by the Numbers is the right fit.",
+    "Book a 30 minute call with Growth by the Numbers, the fractional CFO firm for home service companies, about your margin, your cash and whether we're the right fit.",
 };
 
 const contactItems = [
@@ -34,9 +34,9 @@ export default function ContactPage() {
               Book a 30 minute call.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/70">
-              Tell me the decision in front of you and what you want out of the
+              Tell us the decision in front of you and what you want out of the
               call. If there&apos;s a fit, we&apos;ll set a time. If there
-              isn&apos;t, I&apos;ll point you in a better direction. Best fit:
+              isn&apos;t, we&apos;ll point you in a better direction. Best fit:
               home service companies doing $5M to $50M.
             </p>
           </div>
@@ -48,10 +48,10 @@ export default function ContactPage() {
           <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
             <div>
               <h2 className="text-xl font-bold tracking-tight text-ink">
-                Reach me directly
+                Reach us directly
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                You work with me, so you can reach me. No gatekeepers, no
+                Every request is read by a person, not a bot. No gatekeepers, no
                 ticket queue.
               </p>
               <dl className="mt-8 space-y-5">
@@ -92,7 +92,7 @@ export default function ContactPage() {
                       rel="noopener noreferrer"
                       className="font-medium text-brand-700 underline-offset-4 hover:underline"
                     >
-                      Pick a time on my calendar
+                      Pick a time on our calendar
                     </a>
                     .
                   </p>
@@ -105,7 +105,7 @@ export default function ContactPage() {
                 Request a consultation
               </h2>
               <p className="mb-6 text-sm text-muted">
-                Company and revenue stage help me prep. The message is what we
+                Company and revenue stage help us prep. The message is what we
                 actually talk about on the call.
               </p>
               <ContactForm />

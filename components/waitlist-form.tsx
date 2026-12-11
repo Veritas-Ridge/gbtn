@@ -47,7 +47,7 @@ export function WaitlistForm({
                   </a>
                 </>
               ) : (
-                <>I&apos;ll email you when the book is ready. No spam, no drip sequence.</>
+                <>We&apos;ll email you when the book is ready. No spam, no drip sequence.</>
               )}
             </p>
           </div>

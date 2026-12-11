@@ -13,16 +13,16 @@ import { CtaBand } from "@/components/sections";
 import { trackRecord, site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About Tyler Briggs",
+  title: "About the firm",
   description:
-    "Tyler Briggs is a fractional CFO and operator who scaled a PE-backed home-services platform from $30M to $100M+. Inside PE-backed and founder-led companies for 12+ years.",
+    "Growth by the Numbers is a fractional CFO firm for home service companies, founded by Tyler Briggs, who scaled a PE-backed HVAC company from $30M to $100M+ as President and CFO.",
 };
 
 const credentials = [
   "B.A. in Accounting, University of Phoenix",
   "QuickBooks ProAdvisor",
-  "12+ years in PE-backed & founder-led operating companies",
-  "President & CFO experience at $100M+ scale",
+  "12+ years in PE-backed and owner-led operating companies",
+  "President and CFO experience at $100M+ scale",
 ];
 
 const systems = [
@@ -49,19 +49,18 @@ export default function AboutPage() {
             <div>
               <Eyebrow>About</Eyebrow>
               <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                I&apos;ve sat in the seat I&apos;m asking you to trust me with.
+                A CFO firm built by someone who has sat in your seat.
               </h1>
               <p className="mt-6 text-lg leading-relaxed text-white/70">
-                I&apos;m Tyler Briggs. For more than a decade I&apos;ve been the
-                finance leader inside the kind of companies private equity
-                builds: scaling revenue, integrating acquisitions, and
-                answering to boards and sponsors. Growth by the Numbers is how I
-                bring that operator experience to founders who can&apos;t yet
-                justify a full-time CFO but can&apos;t afford to fly blind.
+                Growth by the Numbers is a fractional CFO firm for home service
+                companies. We give owners doing $5M to $50M the finance team a
+                PE-backed platform would have: margin by job and crew, a cash
+                forecast you can plan around, and a weekly scorecard your
+                managers actually run, without the cost of a full-time CFO.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Button href="/contact" variant="primary">
-                  Work with me <Arrow />
+                  Work with us <Arrow />
                 </Button>
                 <Button href="/results" variant="light">
                   See the results
@@ -95,34 +94,34 @@ export default function AboutPage() {
         <Container>
           <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
             <SectionHeading
-              eyebrow="The story"
+              eyebrow="Our founder"
               title="From the capital side of the table to the operator's chair."
             />
             <div className="space-y-5 text-lg leading-relaxed text-muted">
               <p>
-                I started on the capital side: REIT accounting, fund
-                structuring, and underwriting at a family office and as the
-                founder of my own advisory practice. I learned how investors
-                think about risk, return, and what actually makes a business
-                worth buying.
+                Tyler Briggs started on the capital side: REIT accounting, fund
+                structuring, and underwriting at a family office and at his own
+                advisory practice. He learned how investors think about risk,
+                return, and what actually makes a business worth buying.
               </p>
               <p>
-                Then I crossed over to operations. At{" "}
+                Then he crossed over to operations. At{" "}
                 <span className="font-semibold text-ink">Panoramic Health</span>
-                , an Audax-backed healthcare platform, I integrated acquisitions
+                , an Audax-backed healthcare platform, he integrated acquisitions
                 in a high-velocity roll-up. At{" "}
                 <span className="font-semibold text-ink">
                   Semper Fi Heating &amp; Cooling
                 </span>
-                , a Pulte Capital-backed home-services company, I served as
-                President &amp; CFO and helped scale the business from roughly
+                , a Pulte Capital-backed home services company, he served as
+                President and CFO and helped scale the business from roughly
                 $30M to over $100M in three years.
               </p>
               <p>
                 That combination, investor discipline and operator scar tissue,
-                is rare. Most fractional CFOs have done one or the other. I
-                built Growth by the Numbers to give growing companies access to
-                both, without the seven-figure cost of hiring it full-time.
+                is rare. Most fractional CFOs have done one or the other. Tyler
+                founded Growth by the Numbers so home service companies could
+                get both from one firm, without the seven-figure cost of hiring
+                it full time.
               </p>
             </div>
           </div>
@@ -133,9 +132,9 @@ export default function AboutPage() {
       <Section className="bg-paper-soft">
         <Container>
           <SectionHeading
-            eyebrow="Track record"
-            title="The companies that shaped the playbook."
-            intro="Across my career I've led more than $1B in acquisitions and over $5B in exits. Each of these taught me something I now bring to your business, from PE-grade reporting to the post-close integration where deals are won or lost."
+            eyebrow="Founder track record"
+            title="The companies that shaped our playbook."
+            intro="Across his career Tyler has led more than $1B in acquisitions and over $5B in exits. Each of these shaped how our firm works today, from PE-grade reporting to the post-close integration where deals are won or lost."
           />
 
           <div className="mt-14 space-y-5">
@@ -191,8 +190,8 @@ export default function AboutPage() {
               <span className="font-semibold text-brand-700">
                 On exits &amp; outcomes:
               </span>{" "}
-              I&apos;ve led value-creation journeys built for liquidity, with
-              more than $1B in acquisitions and over $5B in exits across my
+              Tyler has led value-creation journeys built for liquidity, with
+              more than $1B in acquisitions and over $5B in exits across his
               career. Specific transaction outcomes can be discussed under NDA
               in a conversation.{" "}
               {/* TODO: Tyler, confirm which engagements were realized exits
@@ -207,7 +206,7 @@ export default function AboutPage() {
         <Container>
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
             <div>
-              <SectionHeading eyebrow="Credentials" title="The foundation." />
+              <SectionHeading eyebrow="Founder credentials" title="The foundation." />
               <ul className="mt-8 space-y-3">
                 {credentials.map((c) => (
                   <li key={c} className="flex items-start gap-3 text-ink/85">

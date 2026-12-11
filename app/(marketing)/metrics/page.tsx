@@ -59,7 +59,7 @@ export default function MetricsPage() {
           <SectionHeading
             eyebrow="The scorecard"
             title="The numbers behind each pillar."
-            intro="One sentence each. Every pillar gets its own numbers, then the scoreboard shows what they add up to. These are the same numbers I score on every Gut Check."
+            intro="One sentence each. Every pillar gets its own numbers, then the scoreboard shows what they add up to. These are the same numbers we score on every Gut Check."
           />
           <div className="mt-12 space-y-10">
             {metricGroups.map((g) => (
@@ -101,7 +101,7 @@ export default function MetricsPage() {
             <SectionHeading
               eyebrow="Next"
               title="A sheet on the wall is the start. The cadence is the system."
-              intro="Not sure which pillar is leaking? Send in your numbers and I'll score all four for free."
+              intro="Not sure which pillar is leaking? Send in your numbers and we'll score all four for free."
             />
             <Button href={gutCheckCta.href} variant="primary">
               {gutCheckCta.label} <Arrow />

@@ -74,9 +74,10 @@ export function GutCheckForm() {
         </div>
         <h3 className="mt-4 text-lg font-bold text-ink">Your {GUT_CHECK.name} is in.</h3>
         <p className="mt-2 max-w-md text-sm text-muted">
-          I read every submission myself. Next I&apos;ll reach out with a secure
-          way to share your P&amp;L and balance sheet so I can build your
-          snapshot. Check your inbox for a confirmation. Questions? Reach me at{" "}
+          We read every submission ourselves. Next we&apos;ll reach out with a
+          secure way to share your P&amp;L and balance sheet so we can build
+          your snapshot. Check your inbox for a confirmation. Questions? Reach
+          us at{" "}
           <a
             href={`mailto:${site.founder.email}`}
             className="font-medium text-brand-700 underline-offset-4 hover:underline"
@@ -162,13 +163,13 @@ export function GutCheckForm() {
             <Select id="deliveryHeadache" options={DELIVERY_HEADACHES} />
           </div>
           <div>
-            <Label htmlFor="deliveryNotes" optional>Tell me more</Label>
+            <Label htmlFor="deliveryNotes" optional>Tell us more</Label>
             <input id="deliveryNotes" name="deliveryNotes" className={field} placeholder="We can't hire techs fast enough…" />
           </div>
         </div>
       </Group>
 
-      <Group step="Section 3" title="The owner" intro="What the numbers can't tell me.">
+      <Group step="Section 3" title="The owner" intro="What the numbers can't tell us.">
         <div>
           <Label htmlFor="sleeplessNumber" optional>The one number that keeps you up at night</Label>
           <input id="sleeplessNumber" name="sleeplessNumber" className={field} placeholder="Cash in the bank on payroll Friday" />

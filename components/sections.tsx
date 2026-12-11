@@ -94,8 +94,8 @@ export function CtaBand() {
           that.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">
-          Book a 30 minute call. Tell me the number that keeps you up at night
-          and I&apos;ll tell you straight whether I can move it. Rather start
+          Book a 30 minute call. Tell us the number that keeps you up at night
+          and we&apos;ll tell you straight whether we can move it. Rather start
           with data? Send in your numbers for a free Gut Check.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -107,7 +107,7 @@ export function CtaBand() {
           </Button>
         </div>
         <p className="mt-6 text-sm text-white/40">
-          Or reach me directly at{" "}
+          Or reach us directly at{" "}
           <a
             href={site.founder.phoneHref}
             className="font-medium text-white/70 underline-offset-4 hover:underline"

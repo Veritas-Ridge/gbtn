@@ -39,7 +39,7 @@ export const positioning = {
     headline: "You're booking more jobs than ever.",
     accent: "So where's the profit?",
     subhead:
-      "I'm a fractional CFO for HVAC, plumbing, electrical and roofing companies. I show you margin by job, crew and branch, forecast your cash 13 weeks out, and run the weekly numbers alongside your team, so growth finally turns into profit.",
+      "We're a fractional CFO firm for HVAC, plumbing, electrical and roofing companies. We show you margin by job, crew and branch, forecast your cash 13 weeks out, and run the weekly numbers alongside your team, so growth finally turns into profit.",
   },
 } as const;
 
@@ -63,10 +63,10 @@ export const nav = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-// Top-line credibility stats (founder's resume figures), ordered for a home
+// Top-line credibility stats (the founder's resume figures), ordered for a home
 // services owner: margin and cash first, deal experience last.
 export const stats = [
-  { value: "$30M → $100M+", label: "HVAC revenue scaled as President & CFO" },
+  { value: "$30M → $100M+", label: "HVAC revenue our founder scaled as President & CFO" },
   { value: "18%", label: "Annualized EBITDA growth driven" },
   { value: "$2M+", label: "In annual savings from banking, insurance and vendor terms" },
   { value: "~30%", label: "Faster reporting after a ServiceTitan and Power BI rollout" },
@@ -101,7 +101,7 @@ export const gutCheckStep = {
   title: GUT_CHECK.name,
   price: "Free",
   summary:
-    "Send in your numbers and I score all four pillars: what's working, what's leaking, and what it takes to get dialed in. On the show named, anonymous, or as a private review.",
+    "Send in your numbers and we score all four pillars: what's working, what's leaking, and what it takes to get dialed in. On the show named, anonymous, or as a private review.",
   points: [
     "About two minutes to submit",
     "Scored from your real P&L and balance sheet",
@@ -209,7 +209,7 @@ export const process = [
   {
     step: "01",
     title: "Book a 30 minute call",
-    body: "Tell me the number that keeps you up at night. If I can move it, I'll show you how. If I can't, I'll point you somewhere better.",
+    body: "Tell us the number that keeps you up at night. If we can move it, we'll show you how. If we can't, we'll point you somewhere better.",
   },
   {
     step: "02",
@@ -276,7 +276,7 @@ export const trackRecord = [
     backer: "Family Office Investment Arm",
     sector: "Real Estate / Funds",
     highlight:
-      "Cut my teeth on the capital side: REIT accounting and fund structuring.",
+      "Started on the capital side: REIT accounting and fund structuring.",
     points: [
       "Built pro-forma models and pitch materials supporting raises of $100M+, and contributed to $50M+ funded into the platform.",
       "Developed underwriting criteria and acquisition and liquidation models aligned to fund return targets.",
@@ -330,8 +330,8 @@ export const results = [
 // What makes GBTN different.
 export const differentiators = [
   {
-    title: "I've run a home services P&L",
-    body: "As President and CFO of an HVAC company I owned the numbers behind techs, dispatch, sales and install crews. I know where the margin hides.",
+    title: "We've run a home services P&L",
+    body: "Our founder was President and CFO of an HVAC company, owning the numbers behind techs, dispatch, sales and install crews. We know where the margin hides.",
   },
   {
     title: "Numbers your team actually uses",
@@ -339,11 +339,11 @@ export const differentiators = [
   },
   {
     title: "Fluent in your systems",
-    body: "ServiceTitan, Housecall Pro, QuickBooks and Power BI. I work from the data you already have instead of making you switch.",
+    body: "ServiceTitan, Housecall Pro, QuickBooks and Power BI. We work from the data you already have instead of making you switch.",
   },
   {
     title: "Ready for a buyer when you are",
-    body: "Grow, step back or sell: whatever the goal, I build the books and the story a PE buyer pays a premium for.",
+    body: "Grow, step back or sell: whatever the goal, we build the books and the story a PE buyer pays a premium for.",
   },
 ] as const;
 

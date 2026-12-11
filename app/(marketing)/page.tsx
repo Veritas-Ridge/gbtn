@@ -48,7 +48,7 @@ export default function HomePage() {
               <span className="text-gradient">{positioning.hero.accent}</span>
             </h1>
             <p className="animate-fade-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-              {positioning.hero.subhead} Built by Tyler Briggs, former
+              {positioning.hero.subhead} Founded by Tyler Briggs, former
               President and CFO of a PE-backed HVAC company he scaled from{" "}
               <span className="font-semibold text-white">$30M to $100M+</span>.
             </p>
@@ -80,7 +80,7 @@ export default function HomePage() {
                 intro="Most home service companies have someone recording history and no one engineering the future. Clean books tell you what happened last month. They don't tell you which jobs lose money, whether you can afford the next truck and tech, or what a buyer would pay for the business."
               />
               <p className="mt-5 text-lg leading-relaxed text-muted">
-                That&apos;s the difference between accounting and a CFO. I sit
+                That&apos;s the difference between accounting and a CFO. We sit
                 on the strategy side of the numbers: forecasting cash,
                 pressure-testing decisions, and building the financial engine
                 that compounds value quarter after quarter.
@@ -213,7 +213,7 @@ export default function HomePage() {
           <SectionHeading
             eyebrow="The method"
             title="Four pillars. Every home service company runs them."
-            intro="Leads come in, calls get booked, quotes close, and crews deliver the work. Each step has a number that tells you whether it's working, and every dollar you spend funds one of them. I score all four, so you fix the leak that costs the most first."
+            intro="Leads come in, calls get booked, quotes close, and crews deliver the work. Each step has a number that tells you whether it's working, and every dollar you spend funds one of them. We score all four, so you fix the leak that costs the most first."
             dark
           />
 
@@ -245,7 +245,7 @@ export default function HomePage() {
                 The Gut Check scorecard
               </p>
               <p className="mt-3 text-sm leading-relaxed text-white/70">
-                The numbers I score for each pillar, plus the scoreboard they
+                The numbers we score for each pillar, plus the scoreboard they
                 add up to: growth, EBITDA margin and cash. Print it and run it
                 every week.
               </p>
@@ -267,8 +267,8 @@ export default function HomePage() {
           <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <SectionHeading
               eyebrow="The track record"
-              title="A résumé of value created, not just hours billed."
-              intro="I've spent my career inside the companies private equity builds, sitting in the President and CFO seats, integrating acquisitions, and answering to boards. This is the experience your business gets access to."
+              title="Built on value created, not hours billed."
+              intro="Our founder, Tyler Briggs, spent his career inside the companies private equity builds: sitting in the President and CFO seats, integrating acquisitions, and answering to boards. That playbook is how our team works with every client."
             />
             <div className="space-y-4">
               {trackRecord.slice(0, 3).map((t) => (

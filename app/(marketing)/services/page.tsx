@@ -215,7 +215,7 @@ export default function ServicesPage() {
         </Container>
       </Section>
 
-      {/* ── Who I serve ── */}
+      {/* ── Who we serve ── */}
       <Section>
         <Container>
           <SectionHeading

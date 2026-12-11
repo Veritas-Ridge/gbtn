@@ -74,7 +74,7 @@ export async function submitWaitlistAction(
   } catch {
     return {
       error:
-        "Something went wrong saving your spot. Please email me directly at " +
+        "Something went wrong saving your spot. Please email us directly at " +
         CONTACT_NOTIFY_TO +
         ".",
     };
@@ -96,8 +96,8 @@ export async function submitWaitlistAction(
         heading: "Your Gut Check scorecard",
         bodyHtml: `
       <p style="margin:0 0 12px">${greeting}</p>
-      <p style="margin:0 0 12px">You're on the list. Open the one-pager and print it (or save as PDF from the browser). You're also on the book waitlist — same list, I'll email you when the book is ready. No spam, no drip sequence.</p>
-      <p style="margin:0">Want me to score your four pillars for you? Submit your business for a free Gut Check at ${site.url.replace("https://", "")}/gut-check, or just reply to this email.</p>`,
+      <p style="margin:0 0 12px">You're on the list. Open the one-pager and print it (or save as PDF from the browser). You're also on the book waitlist (same list), and we'll email you when the book is ready. No spam, no drip sequence.</p>
+      <p style="margin:0">Want us to score your four pillars for you? Submit your business for a free Gut Check at ${site.url.replace("https://", "")}/gut-check, or just reply to this email.</p>`,
         ctaLabel: "Open the scorecard",
         ctaUrl: onePagerUrl,
         footnote: "Gut Check scorecard · also book waitlist · not a consultation request.",
@@ -106,7 +106,7 @@ export async function submitWaitlistAction(
         heading: "You're on the book waitlist",
         bodyHtml: `
       <p style="margin:0 0 12px">${greeting}</p>
-      <p style="margin:0 0 12px">You're on the list for the book — not a consultation. I'll email you when it's ready. No spam, no drip sequence.</p>
+      <p style="margin:0 0 12px">You're on the list for the book, not a consultation. We'll email you when it's ready. No spam, no drip sequence.</p>
       <p style="margin:0">If you meant to book a consult instead, reply to this email or use the contact page on growthbythenumbers.com.</p>`,
         footnote: "Book waitlist confirmation · not a consultation request.",
       });

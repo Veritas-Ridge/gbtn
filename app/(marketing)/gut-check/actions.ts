@@ -43,7 +43,7 @@ const schema = z.object({
   businessName: z.string().trim().min(1, "Please add your business name.").max(160),
   email: z.string().trim().toLowerCase().email("Enter a valid email."),
   phone: optText(40),
-  industry: z.string().trim().min(1, "Tell me your industry.").max(120),
+  industry: z.string().trim().min(1, "Tell us your industry.").max(120),
   servicesSold: optText(1000),
   revenueBand: z.enum(valuesOf(REVENUE_BANDS), { error: "Pick a revenue band." }),
   teamSize: optNumber(0, 100000, "Team size should be a whole number."),
@@ -67,7 +67,7 @@ const schema = z.object({
   featurePreference: z.enum(valuesOf(FEATURE_PREFERENCES), {
     error: "Choose how you'd like to be featured.",
   }),
-  consent: z.literal("yes", { error: "Please confirm I can use your answers to prepare your snapshot." }),
+  consent: z.literal("yes", { error: "Please confirm we can use your answers to prepare your snapshot." }),
 });
 
 type Parsed = z.infer<typeof schema>;
@@ -184,7 +184,7 @@ export async function submitGutCheckAction(
     console.error("[gut-check] save failed:", e);
     return {
       error:
-        "Something went wrong saving your submission. Please email me directly at " +
+        "Something went wrong saving your submission. Please email us directly at " +
         CONTACT_NOTIFY_TO +
         ".",
     };
@@ -231,8 +231,8 @@ export async function submitGutCheckAction(
       heading: `Your ${GUT_CHECK.name} submission is in`,
       bodyHtml: `
         <p style="margin:0 0 12px">Hi ${esc(first)},</p>
-        <p style="margin:0 0 12px">Thanks for sending in ${esc(d.businessName)}. I read every submission myself.</p>
-        <p style="margin:0 0 12px">Next step: I'll reach out with a secure way to share your P&amp;L and balance sheet so I can build your snapshot across the four pillars: Attract, Book, Convert, Deliver.</p>
+        <p style="margin:0 0 12px">Thanks for sending in ${esc(d.businessName)}. We read every submission ourselves.</p>
+        <p style="margin:0 0 12px">Next step: we'll reach out with a secure way to share your P&amp;L and balance sheet so we can build your snapshot across the four pillars: Attract, Book, Convert, Deliver.</p>
         <p style="margin:0">Nothing goes on the show without your sign off on a separate guest release. You picked: <strong>${esc(labelOf(FEATURE_PREFERENCES, d.featurePreference))}</strong>. You can change that any time by replying to this email.</p>`,
       footnote: `${GUT_CHECK.name} submission confirmation.`,
     }),
