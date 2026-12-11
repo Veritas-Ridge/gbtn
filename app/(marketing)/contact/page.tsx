@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Book a consultation",
   description:
-    "Request a 30-minute consultation with Tyler Briggs about your numbers, your goals, and whether Growth by the Numbers is the right fit.",
+    "Book a 30 minute call with Tyler Briggs, fractional CFO for home service companies, about your margin, your cash and whether Growth by the Numbers is the right fit.",
 };
 
 const contactItems = [
@@ -31,13 +31,13 @@ export default function ContactPage() {
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow>Consultation</Eyebrow>
             <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              Book a 30-minute consult.
+              Book a 30 minute call.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/70">
               Tell me the decision in front of you and what you want out of the
               call. If there&apos;s a fit, we&apos;ll set a time. If there
-              isn&apos;t, I&apos;ll point you in a better direction. This is not
-              the book waitlist.
+              isn&apos;t, I&apos;ll point you in a better direction. Best fit:
+              home service companies doing $5M to $50M.
             </p>
           </div>
         </Container>
@@ -82,11 +82,22 @@ export default function ContactPage() {
                 ))}
               </dl>
 
-              <div className="mt-10 rounded-2xl border border-dashed border-line bg-paper-soft p-5">
-                <p className="text-sm text-muted">
-                  Prefer to self-schedule? A booking link can live right here.
-                </p>
-              </div>
+              {site.founder.calendly ? (
+                <div className="mt-10 rounded-2xl border border-line bg-paper-soft p-5">
+                  <p className="text-sm text-muted">
+                    Prefer to self-schedule?{" "}
+                    <a
+                      href={site.founder.calendly}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-brand-700 underline-offset-4 hover:underline"
+                    >
+                      Pick a time on my calendar
+                    </a>
+                    .
+                  </p>
+                </div>
+              ) : null}
             </div>
 
             <div className="rounded-3xl border border-line bg-white p-7 ring-card sm:p-9">

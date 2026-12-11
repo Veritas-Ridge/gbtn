@@ -11,7 +11,7 @@ export const site = {
   /** Legal entity behind the brand — used in legal notices and copyright. */
   legalName: "Tyler M Briggs Inc",
   tagline:
-    "Build a finance engine your team actually uses, and that sponsors trust.",
+    "Fractional CFO for home service companies. Know your margin by job, crew and branch.",
   domain: "growthbythenumbers.com",
   url: "https://growthbythenumbers.com",
   founder: {
@@ -23,47 +23,55 @@ export const site = {
     phoneHref: "tel:+14804078503",
     linkedin: "https://www.linkedin.com/in/tylermarkbriggs",
     youtube: "https://www.youtube.com/@Growthbythenumbers",
-    calendly: "", // TODO: add scheduling link
+    calendly: "", // TODO: add scheduling link. When set, every "Book a call" button goes straight to it.
   },
 } as const;
 
-// ── Firm positioning (Gut Check model) ──────────────────────────────────────
-// Every service business runs four pillars: Attract, Book, Convert, Deliver
-// (lib/gut-check.ts). The free Gut Check scores them from real numbers; the
-// paid ladder gets the business Dialed In. Home services is a proof point,
-// not the fence.
+// ── Firm positioning ────────────────────────────────────────────────────────
+// One buyer: owner-led home service companies doing $5M to $50M (HVAC,
+// plumbing, electrical, roofing and the trades around them). PE-backed home
+// services platforms are the second audience, reached through the top rung of
+// the ladder. The four pillars (lib/gut-check.ts) are the method; the free Gut
+// Check is the secondary, lower-commitment path, not the headline offer.
 export const positioning = {
-  badge: "Attract · Book · Convert · Deliver",
+  badge: "Fractional CFO for home services · $5M to $50M",
   hero: {
-    headline: "You're growing on gut.",
-    accent: `Get a ${GUT_CHECK.name}.`,
+    headline: "You're booking more jobs than ever.",
+    accent: "So where's the profit?",
     subhead:
-      "Every service business runs on four pillars: Attract, Book, Convert and Deliver. Send in your numbers and I'll score all four, show you where the money is leaking, and lay out the plan to get you dialed in.",
+      "I'm a fractional CFO for HVAC, plumbing, electrical and roofing companies. I show you margin by job, crew and branch, forecast your cash 13 weeks out, and run the weekly numbers alongside your team, so growth finally turns into profit.",
   },
 } as const;
 
 /** The primary call to action, used by the nav, hero and closing band. */
 export const primaryCta = {
-  label: `Get your ${GUT_CHECK.name}`,
+  label: "Book a 30 minute call",
+  href: site.founder.calendly || "/contact",
+} as const;
+
+/** The secondary, lower-commitment path: send in your numbers for a score. */
+export const gutCheckCta = {
+  label: `Get a free ${GUT_CHECK.name}`,
   href: GUT_CHECK.path,
 } as const;
 
 export const nav = [
-  { label: GUT_CHECK.name, href: GUT_CHECK.path },
   { label: "Services", href: "/services" },
   { label: "Results", href: "/results" },
+  { label: GUT_CHECK.name, href: GUT_CHECK.path },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;
 
-// Top-line credibility stats (founder's resume figures).
+// Top-line credibility stats (founder's resume figures), ordered for a home
+// services owner: margin and cash first, deal experience last.
 export const stats = [
-  { value: "$1B+", label: "In acquisitions I've led" },
-  { value: "$5B+", label: "In exits I've led" },
-  { value: "$30M → $100M+", label: "Revenue scaled as President & CFO" },
+  { value: "$30M → $100M+", label: "HVAC revenue scaled as President & CFO" },
   { value: "18%", label: "Annualized EBITDA growth driven" },
-  { value: "20+", label: "M&A deals, diligence to integration" },
-  { value: "12+ yrs", label: "Inside PE-backed & founder-led operators" },
+  { value: "$2M+", label: "In annual savings from banking, insurance and vendor terms" },
+  { value: "~30%", label: "Faster reporting after a ServiceTitan and Power BI rollout" },
+  { value: "20+", label: "Acquisitions taken from diligence to integration" },
+  { value: "12+ yrs", label: "Inside PE-backed and owner-led operators" },
 ] as const;
 
 // Logos / platforms the founder has operated inside (real associations).
@@ -109,9 +117,9 @@ export const services = [
     rungLabel: "Diagnose",
     eyebrow: "Start here",
     title: "Profit by the Numbers",
-    timeline: "2-4 weeks",
+    timeline: "2 to 4 weeks",
     summary:
-      "A fast, forensic read on where margin and cash are leaking, and the prioritized plan to stop it. Most clients see measurable improvement inside 30 days.",
+      "A fast, forensic read on where margin and cash are leaking: by job type, crew, technician and branch. You get the ranked plan to stop it, and most owners see measurable improvement inside 30 days.",
     deliverables: [
       "Margin bridge + root-cause driver tree (price / mix / labor / material / overhead)",
       "13-week cash forecast baseline + working-capital opportunities",
@@ -119,7 +127,7 @@ export const services = [
       "Top-10 action plan with owners, timing, and expected impact",
       "Leadership- and sponsor-ready readout",
     ],
-    forWho: "Operators who need clarity on margin and cash, fast.",
+    forWho: "Owners whose revenue is up but whose profit isn't.",
     fixes: ["convert", "deliver"],
   },
   {
@@ -129,9 +137,9 @@ export const services = [
     rungLabel: "Install",
     eyebrow: "Build the engine",
     title: "Scale by the Numbers",
-    timeline: "6-12 weeks + retainer",
+    timeline: "6 to 12 weeks, then a retainer",
     summary:
-      "The planning and reporting cadence your leadership runs every week, not just month-end financials. We install the operating system and the rhythm that makes it stick.",
+      "The weekly scorecard your GMs, dispatch and sales managers actually run, not just month-end financials. We install the operating system and the rhythm that makes it stick.",
     deliverables: [
       "Budget + rolling forecast (best / base / downside)",
       "Unit economics by branch / crew / channel",
@@ -139,7 +147,7 @@ export const services = [
       "Weekly KPI dashboard + decision rhythm",
       "Pricing + compensation alignment workshop",
     ],
-    forWho: "Growth-stage operators ready for a repeatable operating system.",
+    forWho: "Companies with multiple crews or locations ready to run on a weekly scorecard.",
     fixes: ["attract", "book", "convert", "deliver"],
   },
   {
@@ -149,7 +157,7 @@ export const services = [
     rungLabel: "Institutionalize",
     eyebrow: "Institutional grade",
     title: "Institutional-Grade Scale",
-    timeline: "3-6+ months",
+    timeline: "3 to 6+ months",
     summary:
       "The full investor-grade finance stack (board reporting, controls, systems, and M&A integration) so value creation becomes repeatable and the platform is ready for its next phase.",
     deliverables: [
@@ -159,7 +167,7 @@ export const services = [
       "M&A diligence + 30/60/90 integration playbook",
       "Lender package + covenant-ready reporting",
     ],
-    forWho: "PE-backed platforms preparing for a recap, add-ons, or exit.",
+    forWho: "Home services platforms preparing for PE, add-ons, a recap or an exit.",
     fixes: ["company"],
   },
 ] as const;
@@ -174,36 +182,44 @@ export const addOns = [
   { name: "Post-acquisition integration sprint (30/60/90)" },
 ] as const;
 
-// Who GBTN serves: two related audiences.
+// Who GBTN serves: one primary buyer, one adjacent audience.
 export const audiences = [
   {
-    title: "Founder-led operators",
-    body: "Home & field services and multi-location businesses ($5M-$150M) where execution and unit economics decide whether growth turns into profit.",
-    points: ["HVAC, plumbing, electrical, roofing, landscaping", "Multi-location & regional branch models", "Asset-heavy, job-level profitability"],
+    title: "Home service companies, $5M to $50M",
+    body: "Owner-led HVAC, plumbing, electrical, roofing and other trade companies where revenue is growing faster than profit, and the owner is still the finance department.",
+    points: [
+      "Margin by job, crew, technician and branch",
+      "Cash that keeps up with growth and the seasons",
+      "Pricing, memberships and close rates that pay off",
+    ],
   },
   {
-    title: "PE-backed platforms",
-    body: "Sponsors and portfolio CEOs who need investor-grade visibility, covenant-ready cash, and repeatable value-creation workstreams across a roll-up.",
-    points: ["Roll-up & integration-heavy platforms", "Board / IC reporting and KPI bridges", "Recap, add-on, or exit readiness"],
+    title: "Home services platforms and their sponsors",
+    body: "Owners getting ready to sell, and PE-backed roll-ups that need investor-grade reporting, add-ons that actually integrate, and covenant-ready cash.",
+    points: [
+      "Exit and quality of earnings readiness",
+      "Board, sponsor and lender reporting",
+      "Add-on acquisition integration",
+    ],
   },
 ] as const;
 
-// "How it works": Gut Check, then Dialed In, then run it every week.
+// "How it works": a call, a diagnostic, then run it every week.
 export const process = [
   {
     step: "01",
-    title: `Get your ${GUT_CHECK.name}`,
-    body: "Send in your numbers. I score Attract, Book, Convert and Deliver and show you which pillar is leaking the most money.",
+    title: "Book a 30 minute call",
+    body: "Tell me the number that keeps you up at night. If I can move it, I'll show you how. If I can't, I'll point you somewhere better.",
   },
   {
     step: "02",
-    title: `Get ${GUT_CHECK.fixName}`,
-    body: "We fix the leaks in order of dollars: pricing, booking, close rates, job margin and cash. Each fix has an owner and a date.",
+    title: "Find the leaks",
+    body: "In 2 to 4 weeks you see margin by job, crew and branch, a 13 week cash forecast, and the top 10 fixes ranked by dollars, each with an owner and a date.",
   },
   {
     step: "03",
     title: "Run on the numbers",
-    body: "We install the weekly scorecard for all four pillars and run it alongside your team, so margin and cash compound quarter over quarter.",
+    body: "We install the weekly scorecard and run it alongside your team, so margin and cash compound quarter after quarter.",
   },
 ] as const;
 
@@ -314,20 +330,20 @@ export const results = [
 // What makes GBTN different.
 export const differentiators = [
   {
-    title: "Operator-first",
-    body: "I translate finance into daily actions for GMs, dispatch, sales, and production, not slide decks nobody opens.",
+    title: "I've run a home services P&L",
+    body: "As President and CFO of an HVAC company I owned the numbers behind techs, dispatch, sales and install crews. I know where the margin hides.",
   },
   {
-    title: "PE-fluent",
-    body: "IC-level models, KPI bridges, covenant reporting, and value-creation workstreams sponsors actually trust.",
+    title: "Numbers your team actually uses",
+    body: "Job costing, close rates and tech productivity your GMs and dispatchers check every week, not a slide deck nobody opens.",
   },
   {
-    title: "I've actually done it",
-    body: "I sat in the President and CFO seats of PE-backed companies and scaled one past $100M. This isn't theory.",
+    title: "Fluent in your systems",
+    body: "ServiceTitan, Housecall Pro, QuickBooks and Power BI. I work from the data you already have instead of making you switch.",
   },
   {
-    title: "Hands-on, not hand-off",
-    body: "We build the models and the cadence with you and run them alongside your team — founder-led by Tyler, delivered as a firm, not a slide deck tossed over the wall.",
+    title: "Ready for a buyer when you are",
+    body: "Grow, step back or sell: whatever the goal, I build the books and the story a PE buyer pays a premium for.",
   },
 ] as const;
 

@@ -10,7 +10,7 @@ import {
 import { CtaBand } from "@/components/sections";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { metricGroups } from "@/lib/metric-guide";
-import { book, primaryCta } from "@/lib/site";
+import { book, gutCheckCta } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "The Gut Check scorecard",
@@ -103,8 +103,8 @@ export default function MetricsPage() {
               title="A sheet on the wall is the start. The cadence is the system."
               intro="Not sure which pillar is leaking? Send in your numbers and I'll score all four for free."
             />
-            <Button href={primaryCta.href} variant="primary">
-              {primaryCta.label} <Arrow />
+            <Button href={gutCheckCta.href} variant="primary">
+              {gutCheckCta.label} <Arrow />
             </Button>
           </div>
         </Container>

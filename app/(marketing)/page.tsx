@@ -19,6 +19,7 @@ import { WaitlistForm } from "@/components/waitlist-form";
 import {
   positioning,
   primaryCta,
+  gutCheckCta,
   services,
   gutCheckStep,
   fixLabels,
@@ -47,16 +48,16 @@ export default function HomePage() {
               <span className="text-gradient">{positioning.hero.accent}</span>
             </h1>
             <p className="animate-fade-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-              {positioning.hero.subhead} Founded by Tyler Briggs, who scaled a
-              PE-backed platform from{" "}
+              {positioning.hero.subhead} Built by Tyler Briggs, former
+              President and CFO of a PE-backed HVAC company he scaled from{" "}
               <span className="font-semibold text-white">$30M to $100M+</span>.
             </p>
             <div className="animate-fade-up mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button href={primaryCta.href} variant="primary">
                 {primaryCta.label} <Arrow />
               </Button>
-              <Button href="/contact" variant="light">
-                Book a consultation
+              <Button href={gutCheckCta.href} variant="light">
+                {gutCheckCta.label}
               </Button>
             </div>
           </div>
@@ -76,7 +77,7 @@ export default function HomePage() {
               <SectionHeading
                 eyebrow="The gap"
                 title="Your bookkeeper keeps score. You need someone who can change it."
-                intro="Most growing companies have someone recording history, and no one engineering the future. Clean books tell you what happened. They don't tell you where the margin is hiding, whether you can afford the next hire, or what your business is worth to a buyer."
+                intro="Most home service companies have someone recording history and no one engineering the future. Clean books tell you what happened last month. They don't tell you which jobs lose money, whether you can afford the next truck and tech, or what a buyer would pay for the business."
               />
               <p className="mt-5 text-lg leading-relaxed text-muted">
                 That&apos;s the difference between accounting and a CFO. I sit
@@ -118,7 +119,7 @@ export default function HomePage() {
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <SectionHeading
               eyebrow="The offer ladder"
-              title={`Start with a free ${GUT_CHECK.name}. Then three engagements to get you ${GUT_CHECK.fixName}.`}
+              title={`Three ways to get ${GUT_CHECK.fixName}. Or start with a free ${GUT_CHECK.name}.`}
             />
             <Button href="/services" variant="ghost">
               All services <Arrow />
@@ -142,8 +143,8 @@ export default function HomePage() {
                 {gutCheckStep.summary}
               </p>
             </div>
-            <Button href={primaryCta.href} variant="primary" className="shrink-0">
-              {primaryCta.label} <Arrow />
+            <Button href={gutCheckCta.href} variant="primary" className="shrink-0">
+              {gutCheckCta.label} <Arrow />
             </Button>
           </div>
 
@@ -211,8 +212,8 @@ export default function HomePage() {
         <Container className="relative py-20 sm:py-28">
           <SectionHeading
             eyebrow="The method"
-            title="Four pillars. Every service business runs them."
-            intro="Leads come in, get booked, close, and get delivered. Each step has a number that tells you whether it's working, and every dollar you spend funds one of them. The Gut Check scores all four, so you fix the leak that costs the most first."
+            title="Four pillars. Every home service company runs them."
+            intro="Leads come in, calls get booked, quotes close, and crews deliver the work. Each step has a number that tells you whether it's working, and every dollar you spend funds one of them. I score all four, so you fix the leak that costs the most first."
             dark
           />
 
@@ -250,8 +251,8 @@ export default function HomePage() {
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-              <Button href={primaryCta.href} variant="primary">
-                {primaryCta.label} <Arrow />
+              <Button href={gutCheckCta.href} variant="primary">
+                {gutCheckCta.label} <Arrow />
               </Button>
               <Button href="/metrics" variant="light">
                 Get the scorecard

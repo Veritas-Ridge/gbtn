@@ -16,13 +16,14 @@ import {
   gutCheckStep,
   fixLabels,
   primaryCta,
+  gutCheckCta,
 } from "@/lib/site";
 import { GUT_CHECK } from "@/lib/gut-check";
 
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Start with a free Gut Check of your four pillars (Attract, Book, Convert, Deliver), then a productized ladder that gets the business dialed in: Diagnose, Install, Institutionalize.",
+    "Fractional CFO engagements for home service companies: a 2 to 4 week profit diagnostic, a weekly operating scorecard, and investor-grade finance for platforms preparing for PE.",
 };
 
 export default function ServicesPage() {
@@ -40,10 +41,11 @@ export default function ServicesPage() {
               <span className="text-gradient">{GUT_CHECK.fixName}.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-              Start with a free Gut Check of your four pillars. Then a
-              diagnostic, a build phase, and an optional cadence retainer, each
-              aimed at the pillars that are leaking. Every engagement is scoped
-              to one outcome: predictable profit and cash.
+              Built for HVAC, plumbing, electrical and roofing companies doing
+              $5M to $50M. A diagnostic, a build phase, and an optional weekly
+              cadence retainer, each aimed at the pillars that are leaking.
+              Every engagement is scoped to one outcome: predictable profit and
+              cash.
             </p>
           </div>
         </Container>
@@ -76,8 +78,8 @@ export default function ServicesPage() {
                   {gutCheckStep.summary}
                 </p>
                 <div className="mt-6">
-                  <Button href={primaryCta.href} variant="primary">
-                    {primaryCta.label} <Arrow />
+                  <Button href={gutCheckCta.href} variant="primary">
+                    {gutCheckCta.label} <Arrow />
                   </Button>
                 </div>
               </div>
@@ -205,10 +207,10 @@ export default function ServicesPage() {
             ))}
           </div>
           <p className="mt-6 text-sm text-muted-soft">
-            Scope depends on entity complexity: locations, acquisitions, data
-            cleanliness, and systems. We size each engagement to fit — pricing is
-            a conversation, not a rate card. Optional success-fee and
-            advisory-equity structures available for the right fit.
+            Scope depends on locations, acquisitions, data cleanliness and
+            systems, so we size each engagement to fit on the first call.
+            Success fee and advisory equity structures are available for the
+            right fit.
           </p>
         </Container>
       </Section>
@@ -218,7 +220,7 @@ export default function ServicesPage() {
         <Container>
           <SectionHeading
             eyebrow="Who we serve"
-            title="Operator-led companies. One operating system."
+            title="Built for home services. Ready for the buyer."
             align="center"
           />
           <div className="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-2">
@@ -261,7 +263,7 @@ export default function ServicesPage() {
           </div>
           <div className="mt-12 text-center">
             <Button href={primaryCta.href} variant="primary">
-              Start with a {GUT_CHECK.name} <Arrow />
+              {primaryCta.label} <Arrow />
             </Button>
           </div>
         </Container>

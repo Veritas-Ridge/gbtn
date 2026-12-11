@@ -69,7 +69,7 @@ export default function GutCheckPage() {
 
               <h2 className="mt-12 text-xl font-bold tracking-tight text-ink">The four pillars</h2>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Every service business runs the same four stages. I score each one.
+                Every home service company runs the same four stages. I score each one.
               </p>
               <dl className="mt-6 space-y-4">
                 {PILLARS.map((p) => (

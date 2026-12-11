@@ -1,4 +1,4 @@
-import { stats, platforms, process, site, primaryCta } from "@/lib/site";
+import { stats, platforms, process, site, primaryCta, gutCheckCta } from "@/lib/site";
 import { Container, Button, Arrow, Eyebrow } from "./ui";
 
 export function StatBar({ dark = false }: { dark?: boolean }) {
@@ -38,7 +38,7 @@ export function LogoWall() {
     <div className="border-y border-line bg-paper-soft">
       <Container className="py-12">
         <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-soft">
-          Forged inside PE-backed and founder-led companies
+          Forged inside PE-backed and owner-led companies
         </p>
         <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           {platforms.map((p) => (
@@ -94,16 +94,16 @@ export function CtaBand() {
           that.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">
-          Start with a free Gut Check. Two minutes to submit, and I&apos;ll score
-          your four pillars from your real numbers. Prefer to talk first? Book a
-          30 minute call.
+          Book a 30 minute call. Tell me the number that keeps you up at night
+          and I&apos;ll tell you straight whether I can move it. Rather start
+          with data? Send in your numbers for a free Gut Check.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button href={primaryCta.href} variant="primary">
             {primaryCta.label} <Arrow />
           </Button>
-          <Button href="/contact" variant="light">
-            Book a consultation
+          <Button href={gutCheckCta.href} variant="light">
+            {gutCheckCta.label}
           </Button>
         </div>
         <p className="mt-6 text-sm text-white/40">

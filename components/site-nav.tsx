@@ -21,7 +21,7 @@ function Logo() {
           Growth by the Numbers
         </span>
         <span className="font-label mt-1 text-[10px] font-medium uppercase tracking-[0.2em] text-crimson">
-          Fractional CFO &amp; Value Creation
+          Fractional CFO for Home Services
         </span>
       </span>
     </Link>

@@ -82,8 +82,8 @@ export function ContactForm() {
               Select one
             </option>
             <option>Under $5M</option>
-            <option>$5M - $20M</option>
-            <option>$20M - $50M</option>
+            <option>$5M to $20M</option>
+            <option>$20M to $50M</option>
             <option>$50M+</option>
             <option>PE-backed platform</option>
           </select>

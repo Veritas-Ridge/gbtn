@@ -21,9 +21,8 @@ export function SiteFooter() {
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
-              Fractional CFO and scale consulting built on four pillars:
-              Attract, Book, Convert and Deliver. For founder led and PE backed
-              service businesses.
+              Fractional CFO for home service companies doing $5M to $50M,
+              built on four pillars: Attract, Book, Convert and Deliver.
             </p>
             <p className="mt-6 text-sm text-white/50">
               {site.founder.location}

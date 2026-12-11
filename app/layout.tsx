@@ -24,26 +24,28 @@ const spectral = Spectral({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} · Fractional CFO & Value Creation`,
+    default: `${site.name} · Fractional CFO for Home Services`,
     template: `%s · ${site.name}`,
   },
   description:
-    "Fractional CFO and scale consulting led by Tyler Briggs, who scaled a PE-backed platform from $30M to $100M+. Get a free Gut Check of your four pillars: Attract, Book, Convert and Deliver.",
+    "Fractional CFO for HVAC, plumbing, electrical and roofing companies doing $5M to $50M. Margin by job, crew and branch, 13 week cash forecasts and a weekly scorecard, led by Tyler Briggs, former President and CFO of a PE-backed HVAC company he scaled from $30M to $100M+.",
   keywords: [
     "fractional CFO",
-    "value creation",
-    "private equity CFO",
-    "FP&A",
-    "M&A advisory",
     "home services CFO",
+    "fractional CFO for HVAC",
+    "plumbing company CFO",
+    "electrical contractor CFO",
+    "roofing company CFO",
+    "ServiceTitan financial reporting",
+    "job costing",
+    "home services private equity",
     "EBITDA growth",
     "Tyler Briggs",
-    "Gut Check",
   ],
   openGraph: {
-    title: `${site.name} · Fractional CFO & Value Creation`,
+    title: `${site.name} · Fractional CFO for Home Services`,
     description:
-      "The private-equity value-creation playbook, applied to your business. Led by an operator who scaled a PE-backed platform past $100M.",
+      "Fractional CFO for home service companies doing $5M to $50M. Led by the former President and CFO of a PE-backed HVAC company he scaled past $100M.",
     url: site.url,
     siteName: site.name,
     type: "website",
@@ -51,9 +53,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} · Fractional CFO & Value Creation`,
+    title: `${site.name} · Fractional CFO for Home Services`,
     description:
-      "Operator-grade fractional CFO. The PE value-creation playbook, applied to your business.",
+      "Fractional CFO for HVAC, plumbing, electrical and roofing companies. Know your margin by job, crew and branch.",
     images: ["/brand/social/og-card-1200x630.png"],
   },
 };
