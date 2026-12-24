@@ -10,6 +10,7 @@ import {
   getContactDeals,
   getContactCases,
   getLastEnrollment,
+  listCompanies,
 } from "@/lib/crm/service";
 import { contactName, contactInitials } from "@/lib/crm/types";
 
@@ -19,12 +20,13 @@ export default async function ContactDetail({ params }: { params: Promise<{ id: 
   const contact = await getContact(db, id);
   if (!contact) notFound();
 
-  const [timeline, tasks, deals, cases, lastEnrollment] = await Promise.all([
+  const [timeline, tasks, deals, cases, lastEnrollment, companies] = await Promise.all([
     getContactTimeline(db, id),
     getContactTasks(db, id),
     getContactDeals(db, id),
     getContactCases(db, id),
     getLastEnrollment(db, id),
+    listCompanies(db),
   ]);
 
   return (
@@ -59,6 +61,7 @@ export default async function ContactDetail({ params }: { params: Promise<{ id: 
         deals={deals}
         cases={cases}
         lastEnrollment={lastEnrollment}
+        companies={companies.map((c) => ({ id: c.id, name: c.name }))}
       />
     </PortalShell>
   );

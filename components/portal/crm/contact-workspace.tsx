@@ -12,6 +12,7 @@ import {
   createTask,
   setTaskStatus,
   updateContact,
+  setContactOptOut,
   createCase,
   closeCase,
 } from "@/lib/crm/actions";
@@ -50,6 +51,7 @@ export function ContactWorkspace({
   deals,
   cases,
   lastEnrollment,
+  companies,
 }: {
   contact: CrmContactWithCompany;
   timeline: CrmActivity[];
@@ -57,6 +59,7 @@ export function ContactWorkspace({
   deals: CrmDeal[];
   cases: CrmCase[];
   lastEnrollment: CrmEnrollmentWithCampaign | null;
+  companies: { id: string; name: string }[];
 }) {
   return (
     <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_340px]">
@@ -66,8 +69,8 @@ export function ContactWorkspace({
         <Timeline items={timeline} />
       </div>
       <div className="flex flex-col gap-5">
+        <Details contact={contact} companies={companies} />
         <AiPanel contact={contact} />
-        <Details contact={contact} />
         <Cases contactId={contact.id} cases={cases} />
         <Tasks contactId={contact.id} tasks={tasks} />
         <Deals contactId={contact.id} deals={deals} />
@@ -348,60 +351,153 @@ function AiPanel({ contact }: { contact: CrmContactWithCompany }) {
   );
 }
 
-function Details({ contact }: { contact: CrmContactWithCompany }) {
+function Details({
+  contact,
+  companies,
+}: {
+  contact: CrmContactWithCompany;
+  companies: { id: string; name: string }[];
+}) {
   const router = useRouter();
-  const [, start] = useTransition();
-  const save = (patch: Record<string, unknown>) =>
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
+  const run = (action: () => Promise<{ ok: true } | { ok: false; error: string }>, then?: () => void) => {
+    setError("");
     start(async () => {
-      await updateContact(contact.id, patch);
+      const res = await action();
+      if (!res.ok) return setError(res.error);
+      then?.();
       router.refresh();
     });
+  };
 
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <h2 className="text-sm font-bold text-ink">Details</h2>
-      <div className="mt-3 flex flex-col gap-3">
-        <Field label="Lifecycle stage">
-          <Select defaultValue={contact.lifecycle_stage} onChange={(e) => save({ lifecycle_stage: e.target.value })}>
-            {LIFECYCLE_STAGES.map((s) => (
-              <option key={s} value={s}>
-                {LIFECYCLE_LABEL[s]}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <dl className="flex flex-col gap-1.5 text-sm">
-          <Row label="Email" value={contact.email} />
-          <Row label="Phone" value={contact.phone} />
-          <Row label="Title" value={contact.title} />
-          <Row label="Company" value={contact.company?.name} />
-          <Row label="Source" value={contact.source} />
-          <Row label="Last attempt" value={contact.last_attempt_at ? relativeTime(contact.last_attempt_at) : "—"} />
-          <Row label="Last connected" value={contact.last_contacted_at ? relativeTime(contact.last_contacted_at) : "—"} />
-          <Row label="Lifetime value" value={formatCurrency(Number(contact.lifetime_value || 0))} />
-          <Row label="MRR" value={formatCurrency(Number(contact.mrr || 0))} />
-          <Row label="Won deals" value={String(contact.won_deal_count ?? 0)} />
-        </dl>
-        <div className="flex flex-col gap-2 border-t border-line pt-3">
-          <label className="flex items-center justify-between text-sm text-muted">
-            Do not email
-            <input
-              type="checkbox"
-              defaultChecked={contact.do_not_email}
-              onChange={(e) => save({ do_not_email: e.target.checked })}
-            />
-          </label>
-          <label className="flex items-center justify-between text-sm text-muted">
-            Do not SMS
-            <input
-              type="checkbox"
-              defaultChecked={contact.do_not_sms}
-              onChange={(e) => save({ do_not_sms: e.target.checked })}
-            />
-          </label>
-        </div>
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-bold text-ink">Details</h2>
+        {editing ? null : (
+          <Button variant="secondary" size="sm" onClick={() => { setError(""); setEditing(true); }}>
+            Edit
+          </Button>
+        )}
       </div>
+      {editing ? (
+        <EditDetails
+          contact={contact}
+          companies={companies}
+          pending={pending}
+          onCancel={() => { setError(""); setEditing(false); }}
+          onSave={(patch) => run(() => updateContact(contact.id, patch), () => setEditing(false))}
+        />
+      ) : (
+        <div className="mt-3 flex flex-col gap-3">
+          <Field label="Lifecycle stage">
+            <Select
+              value={contact.lifecycle_stage}
+              disabled={pending}
+              onChange={(e) => {
+                const lifecycle_stage = e.target.value;
+                run(() => updateContact(contact.id, { lifecycle_stage }));
+              }}
+            >
+              {LIFECYCLE_STAGES.map((s) => (
+                <option key={s} value={s}>
+                  {LIFECYCLE_LABEL[s]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <dl className="flex flex-col gap-1.5 text-sm">
+            <Row label="Email" value={contact.email} />
+            <Row label="Phone" value={contact.phone} />
+            <Row label="Title" value={contact.title} />
+            <Row label="Company" value={contact.company?.name} />
+            <Row label="Source" value={contact.source} />
+            <Row label="Last attempt" value={contact.last_attempt_at ? relativeTime(contact.last_attempt_at) : "—"} />
+            <Row label="Last connected" value={contact.last_contacted_at ? relativeTime(contact.last_contacted_at) : "—"} />
+            <Row label="Lifetime value" value={formatCurrency(Number(contact.lifetime_value || 0))} />
+            <Row label="MRR" value={formatCurrency(Number(contact.mrr || 0))} />
+            <Row label="Won deals" value={String(contact.won_deal_count ?? 0)} />
+          </dl>
+          <div className="flex flex-col gap-2 border-t border-line pt-3">
+            {(["email", "sms"] as const).map((channel) => (
+              <label key={channel} className="flex items-center justify-between text-sm text-muted">
+                {channel === "email" ? "Do not email" : "Do not SMS"}
+                <input
+                  type="checkbox"
+                  checked={channel === "email" ? contact.do_not_email : contact.do_not_sms}
+                  disabled={pending}
+                  onChange={(e) => {
+                    const on = e.target.checked;
+                    run(() => setContactOptOut(contact.id, channel, on));
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+      <ErrorText>{error}</ErrorText>
     </div>
+  );
+}
+
+function EditDetails({
+  contact,
+  companies,
+  pending,
+  onCancel,
+  onSave,
+}: {
+  contact: CrmContactWithCompany;
+  companies: { id: string; name: string }[];
+  pending: boolean;
+  onCancel: () => void;
+  onSave: (patch: Record<string, unknown>) => void;
+}) {
+  const [f, setF] = useState({
+    first_name: contact.first_name ?? "",
+    last_name: contact.last_name ?? "",
+    email: contact.email ?? "",
+    phone: contact.phone ?? "",
+    title: contact.title ?? "",
+    company_id: contact.company_id ?? "",
+  });
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
+    setF((x) => ({ ...x, [k]: e.target.value }));
+  // An archived company is off the list, but the contact may still belong to it.
+  const options =
+    contact.company && !companies.some((c) => c.id === contact.company!.id)
+      ? [contact.company, ...companies]
+      : companies;
+
+  return (
+    <form
+      className="mt-3 flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave({ ...f, company_id: f.company_id || null });
+      }}
+    >
+      <Field label="First name"><TextInput value={f.first_name} onChange={set("first_name")} /></Field>
+      <Field label="Last name"><TextInput value={f.last_name} onChange={set("last_name")} /></Field>
+      <Field label="Email"><TextInput type="email" value={f.email} onChange={set("email")} /></Field>
+      <Field label="Phone"><TextInput type="tel" value={f.phone} onChange={set("phone")} /></Field>
+      <Field label="Title"><TextInput value={f.title} onChange={set("title")} /></Field>
+      <Field label="Company">
+        <Select value={f.company_id} onChange={set("company_id")}>
+          <option value="">No company</option>
+          {options.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </Select>
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" disabled={pending}>{pending ? "Saving…" : "Save"}</Button>
+        <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={onCancel}>Cancel</Button>
+      </div>
+    </form>
   );
 }
 

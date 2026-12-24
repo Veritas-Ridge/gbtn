@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { assertStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { sendContactEmail, sendContactSms, applyEmailUnsubscribe } from "./comms";
+import { sendContactEmail, sendContactSms } from "./comms";
 import { placeCall, toE164, getTwilioConfig } from "./twilio";
 import { getContact } from "./service";
 import { appBaseUrl } from "./comms";
@@ -135,29 +135,53 @@ export async function updateContact(
     await assertStaff();
     const db = await createClient();
     const clean = pickAllowed(patch, CONTACT_PATCH_KEYS);
-    if (typeof clean.email === "string") clean.email = clean.email.trim().toLowerCase() || null;
+    for (const k of ["first_name", "last_name", "title", "phone", "email"]) {
+      if (typeof clean[k] === "string") clean[k] = (clean[k] as string).trim() || null;
+    }
+    if (typeof clean.email === "string") {
+      clean.email = clean.email.toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email as string)) {
+        return { ok: false, error: "That email address doesn't look right." };
+      }
+    }
     if (typeof clean.phone === "string") clean.phone = toE164(clean.phone) ?? clean.phone;
-    const { error } = await db.from("crm_contacts").update(clean).eq("id", id);
+    // A key that isn't on the list used to report success and save nothing.
+    if (!Object.keys(clean).length) return { ok: false, error: "Nothing to save." };
+    const { data, error } = await db.from("crm_contacts").update(clean).eq("id", id).select("id");
+    if (error?.code === "23505") return { ok: false, error: "Another contact already uses that email." };
     if (error) throw error;
+    if (!data?.length) return { ok: false, error: "That contact no longer exists." };
     revalidatePath(`${CRM}/contacts/${id}`);
     revalidatePath(`${CRM}/contacts`);
+    revalidatePath(`${CRM}/companies`, "layout");
     return { ok: true };
   } catch (e) {
     return fail(e);
   }
 }
 
-export async function optOutContact(
+/**
+ * Staff setting or clearing "do not contact". `unsubscribed_at` stays reserved
+ * for the person's own opt out, which staff can't undo from here.
+ */
+export async function setContactOptOut(
   id: string,
-  channels: { email?: boolean; sms?: boolean } = { email: true }
+  channel: "email" | "sms",
+  optedOut: boolean
 ): Promise<ActionResult> {
   try {
     await assertStaff();
     const db = await createClient();
-    if (channels.email) await applyEmailUnsubscribe(db, id);
-    if (channels.sms) {
-      const { error } = await db.from("crm_contacts").update({ do_not_sms: true }).eq("id", id);
-      if (error) throw error;
+    const column = channel === "sms" ? "do_not_sms" : "do_not_email";
+    let q = db.from("crm_contacts").update({ [column]: Boolean(optedOut) }).eq("id", id);
+    if (!optedOut) q = q.is("unsubscribed_at", null);
+    const { data, error } = await q.select("id");
+    if (error) throw error;
+    if (!data?.length) {
+      return {
+        ok: false,
+        error: optedOut ? "That contact no longer exists." : "They opted out themselves, so this can't be turned off here.",
+      };
     }
     revalidatePath(`${CRM}/contacts/${id}`);
     return { ok: true };
