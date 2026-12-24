@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { companyName } from "@/lib/crm/company-name";
 import type {
   CampaignStats,
   CrmActivity,
@@ -397,8 +398,8 @@ export async function ingestFormSubmission(
     const email = input.email.trim().toLowerCase();
     const source = input.source ?? "contact_form";
     let companyId: string | null = null;
-    if (input.company?.trim()) {
-      const name = input.company.trim();
+    const name = companyName(input.company);
+    if (name) {
       const { data: existing } = await db
         .from("crm_companies")
         .select("id")

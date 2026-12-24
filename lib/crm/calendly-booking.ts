@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { channelOf } from "@/lib/attribution";
+import { companyName } from "@/lib/crm/company-name";
 
 // Reads what Calendly sends. Nothing here touches the network or the database,
 // so it can be checked on its own.
@@ -115,7 +116,7 @@ export function toBooking(d: CalendlyDelivery, opts: { connectedAt: string; owne
     first_name: first,
     last_name: last,
     phone: oneLine(p.text_reminder_number, 40) || oneLine(answerTo(/\b(phone|cell|mobile)\b/i), 40),
-    company: oneLine(answerTo(/\bcompany\b|business name|name of (your|the) business/i), 160),
+    company: companyName(oneLine(answerTo(/\bcompany\b|business name|name of (your|the) business/i), 160)),
     starts_at: ev.start_time,
     ends_at: ev.end_time ?? null,
     booked_at: p.created_at ?? null,
