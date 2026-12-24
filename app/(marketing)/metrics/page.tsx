@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import {
   Container,
   Section,
@@ -11,12 +10,14 @@ import { CtaBand } from "@/components/sections";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { metricGroups } from "@/lib/metric-guide";
 import { book, gutCheckCta } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "The Gut Check scorecard",
+export const metadata = pageMetadata({
+  title: "Home Services KPI Scorecard, Free One Pager · GBTN",
   description:
-    "The operator one-pager: the numbers behind Attract, Book, Convert and Deliver, plus the scoreboard they add up to. Email unlocks the printable sheet and the book waitlist.",
-};
+    "The weekly KPIs home service companies should run on: cost per lead, booking rate, close rate and delivery margin. Get the free printable scorecard.",
+  path: "/metrics",
+});
 
 export default function MetricsPage() {
   return (
@@ -26,7 +27,7 @@ export default function MetricsPage() {
         <div className="glow absolute inset-x-0 -top-24 h-80" />
         <Container className="relative py-20 sm:py-28">
           <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow>Lead magnet</Eyebrow>
+            <Eyebrow dark>Free scorecard</Eyebrow>
             <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
               The Gut Check scorecard.
             </h1>
@@ -46,8 +47,8 @@ export default function MetricsPage() {
               Print it. Stick it on the wall. Run it every week.
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Same waitlist as {book.title}. Source tagged as metrics so we know
-              how you found us.
+              Enter your email and the printable sheet is yours. We&apos;ll also let
+              you know when our book, {book.title}, is ready.
             </p>
             <WaitlistForm source="metrics" idPrefix="metrics" />
           </div>
@@ -82,16 +83,6 @@ export default function MetricsPage() {
               </div>
             ))}
           </div>
-          <p className="mt-10 text-sm text-muted">
-            After you submit, you&apos;ll get a print ready sheet. Or go straight to{" "}
-            <a
-              href="/metrics/print"
-              className="font-semibold text-brand-700 underline-offset-4 hover:underline"
-            >
-              the one-pager
-            </a>{" "}
-            once you&apos;re on the list.
-          </p>
         </Container>
       </Section>
 

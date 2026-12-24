@@ -22,7 +22,7 @@ const spectral = Spectral({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(site.canonicalUrl),
   title: {
     default: `${site.name} · Fractional CFO for Home Services`,
     template: `%s · ${site.name}`,
@@ -46,7 +46,6 @@ export const metadata: Metadata = {
     title: `${site.name} · Fractional CFO for Home Services`,
     description:
       "Fractional CFO for home service companies doing $5M to $50M. Led by the former President and CFO of a PE-backed HVAC company he scaled past $100M.",
-    url: site.url,
     siteName: site.name,
     type: "website",
     images: ["/brand/social/og-card-1200x630.png"],

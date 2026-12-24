@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import {
   Container,
@@ -11,12 +10,14 @@ import {
 } from "@/components/ui";
 import { CtaBand } from "@/components/sections";
 import { trackRecord, site } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About the firm",
+export const metadata = pageMetadata({
+  title: "About Tyler Briggs and Our Fractional CFO Firm · GBTN",
   description:
-    "Growth by the Numbers is a fractional CFO firm for home service companies, founded by Tyler Briggs, who scaled a PE-backed HVAC company from $30M to $100M+ as President and CFO.",
-};
+    "A fractional CFO firm for home service companies, founded by Tyler Briggs, who scaled a PE-backed HVAC company from $30M to $100M+ as President and CFO.",
+  path: "/about",
+});
 
 const credentials = [
   "B.A. in Accounting, University of Phoenix",
@@ -47,7 +48,7 @@ export default function AboutPage() {
         <Container className="relative py-20 sm:py-28">
           <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
-              <Eyebrow>About</Eyebrow>
+              <Eyebrow dark>About</Eyebrow>
               <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
                 A CFO firm built by someone who has sat in your seat.
               </h1>
@@ -59,7 +60,7 @@ export default function AboutPage() {
                 managers actually run, without the cost of a full-time CFO.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <Button href="/contact" variant="primary">
+                <Button href="/contact" variant="onDark">
                   Work with us <Arrow />
                 </Button>
                 <Button href="/results" variant="light">

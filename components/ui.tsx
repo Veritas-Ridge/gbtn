@@ -31,10 +31,21 @@ export function Section({
   );
 }
 
-export function Eyebrow({ children }: { children: ReactNode }) {
+/** Pass `dark` on navy sections: crimson on navy is under 2:1 contrast. */
+export function Eyebrow({
+  children,
+  dark = false,
+}: {
+  children: ReactNode;
+  dark?: boolean;
+}) {
   return (
-    <span className="font-label inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-crimson">
-      <span className="h-px w-8 bg-crimson" />
+    <span
+      className={`font-label inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] ${
+        dark ? "text-rose" : "text-crimson"
+      }`}
+    >
+      <span className={`h-px w-8 ${dark ? "bg-rose" : "bg-crimson"}`} />
       {children}
     </span>
   );
@@ -48,7 +59,7 @@ export function Button({
 }: {
   children: ReactNode;
   href: string;
-  variant?: "primary" | "secondary" | "ghost" | "light";
+  variant?: "primary" | "onDark" | "secondary" | "ghost" | "light";
   className?: string;
 }) {
   const base =
@@ -56,6 +67,9 @@ export function Button({
   const variants: Record<string, string> = {
     primary:
       "bg-gradient-brand text-cream ring-soft hover:brightness-110 hover:-translate-y-0.5",
+    // The primary action on a navy section, where navy "primary" disappears.
+    onDark:
+      "bg-cream text-navy ring-soft hover:bg-white hover:-translate-y-0.5",
     secondary:
       "bg-crimson text-cream hover:brightness-110 hover:-translate-y-0.5",
     ghost:
@@ -126,7 +140,7 @@ export function SectionHeading({
     <div
       className={`max-w-2xl ${align === "center" ? "mx-auto text-center" : ""}`}
     >
-      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+      {eyebrow ? <Eyebrow dark={dark}>{eyebrow}</Eyebrow> : null}
       <h2
         className={`mt-5 text-balance text-3xl font-semibold leading-[1.12] sm:text-[2.6rem] ${
           dark ? "text-cream" : "text-navy-2"

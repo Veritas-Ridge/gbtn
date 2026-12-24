@@ -15,8 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/sms",
   ];
   return routes.map((route) => ({
-    url: `${site.url}${route}`,
-    lastModified: new Date(),
+    url: `${site.canonicalUrl}${route}`,
     changeFrequency: "monthly" as const,
     priority: route === "" ? 1 : 0.8,
   }));

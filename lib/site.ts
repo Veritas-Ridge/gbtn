@@ -14,6 +14,9 @@ export const site = {
     "Fractional CFO for home service companies. Know your margin by job, crew and branch.",
   domain: "growthbythenumbers.com",
   url: "https://growthbythenumbers.com",
+  /** The host that actually serves the site (the bare domain 308s here). Search
+   *  signals (canonicals, sitemap, share cards, schema) must name this one. */
+  canonicalUrl: "https://www.growthbythenumbers.com",
   founder: {
     name: "Tyler Briggs",
     title: "Founder, President & CFO",

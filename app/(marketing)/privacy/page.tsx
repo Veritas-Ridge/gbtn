@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import { GUT_CHECK } from "@/lib/gut-check";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description:
     "How Growth by the Numbers collects, uses, and protects your information, including our SMS/text messaging practices and consent.",
@@ -30,7 +31,7 @@ export default function PrivacyPage() {
         <div className="absolute inset-0 grid-texture opacity-50" />
         <div className="glow absolute inset-x-0 -top-24 h-80" />
         <Container className="relative py-16 sm:py-20">
-          <Eyebrow>Legal</Eyebrow>
+          <Eyebrow dark>Legal</Eyebrow>
           <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Privacy Policy
           </h1>
