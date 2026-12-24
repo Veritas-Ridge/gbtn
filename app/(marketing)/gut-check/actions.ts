@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail, emailLayout, CONTACT_NOTIFY_TO } from "@/lib/email";
 import { ingestFormSubmission } from "@/lib/crm/service";
+import { attributionMeta, describeAttribution, parseAttribution } from "@/lib/attribution";
 import {
   GUT_CHECK,
   REVENUE_BANDS,
@@ -67,6 +68,7 @@ const schema = z.object({
   featurePreference: z.enum(valuesOf(FEATURE_PREFERENCES), {
     error: "Choose how you'd like to be featured.",
   }),
+  heardFrom: optText(200),
   consent: z.literal("yes", { error: "Please confirm we can use your answers to prepare your snapshot." }),
 });
 
@@ -81,7 +83,7 @@ const FIELDS = [
   "teamSize", "yearsInBusiness", "leadSources", "marketingSpend", "bookProcess",
   "closeRate", "deliveryHeadache", "deliveryNotes", "sleeplessNumber", "dialedInVision",
   "ownerGoal", "bookkeeper", "accountingSystem", "accountingSystemOther",
-  "featurePreference", "consent",
+  "featurePreference", "heardFrom", "consent",
 ] as const;
 
 // Plain text recap for the CRM activity body.
@@ -126,7 +128,14 @@ export async function submitGutCheckAction(
   }
   const d = parsed.data;
   const userAgent = (await headers()).get("user-agent")?.slice(0, 500) ?? null;
-  const recap = summary(d);
+  // Never a reason to reject a lead: a bad value just reads as unknown.
+  const visit = parseAttribution(formData.get("attribution"));
+  const recap = [
+    summary(d),
+    describeAttribution(visit, d.heardFrom).map(([k, v]) => `${k}: ${v}`).join("\n"),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
   // 1. Persist first: the submission must survive even if email later fails.
   let submissionId: string | null = null;
@@ -175,7 +184,10 @@ export async function submitGutCheckAction(
       submissionId,
       source: "gut_check",
       subject: `${GUT_CHECK.name} submission`,
-      meta: { feature_preference: d.featurePreference },
+      meta: {
+        feature_preference: d.featurePreference,
+        attribution: attributionMeta(visit, d.heardFrom),
+      },
     });
     if (contactId && submissionId) {
       await admin.from("gut_check_submissions").update({ crm_contact_id: contactId }).eq("id", submissionId);

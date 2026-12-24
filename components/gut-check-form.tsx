@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { AttributionField } from "./attribution";
 import { Check } from "./ui";
 import {
   submitGutCheckAction,
@@ -100,6 +101,7 @@ export function GutCheckForm() {
 
   return (
     <form action={action} onInvalidCapture={revealInvalid} className="grid gap-8">
+      <AttributionField />
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
@@ -135,6 +137,10 @@ export function GutCheckForm() {
         <div>
           <Label htmlFor="sleeplessNumber" optional>The one number that keeps you up at night</Label>
           <input id="sleeplessNumber" name="sleeplessNumber" className={field} placeholder="Cash in the bank on payroll Friday" />
+        </div>
+        <div>
+          <Label htmlFor="heardFrom" optional>How did you hear about us?</Label>
+          <input id="heardFrom" name="heardFrom" maxLength={200} className={field} placeholder="A friend, LinkedIn, Google, a podcast…" />
         </div>
         <div>
           <p className={labelCls}>How would you like to be featured?</p>
