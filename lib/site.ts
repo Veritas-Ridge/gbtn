@@ -106,6 +106,17 @@ export const platforms = [
   { name: "Copper Mountain Capital", note: "Founder" },
 ] as const;
 
+// GBTN clients, past and present (scrolling band on Home and Results).
+export const clients: readonly { name: string; note?: string; href: string }[] = [
+  { name: "Floor Daddy", note: "Flooring sales & installation", href: "https://floordaddy.com/" },
+  { name: "Best Landscaping Groups", note: "Landscaping", href: "https://bestlandscapinggroups.com/" },
+  { name: "Air Lily", note: "Heating & cooling", href: "https://airlily.com/" },
+  { name: "Tempe Design Center", note: "Building materials", href: "https://tempedesigncenter.com/" },
+  { name: "Hungry Investments", note: "Real estate development", href: "https://hungry-inc.com/" },
+  { name: "Empresarios", href: "https://joinempresarios.com/" },
+  { name: "MarcorSEN Engineering", note: "Forensic structural engineering", href: "https://www.marcorforensicexpert.com/" },
+];
+
 // ── Productized engagements (the real GBTN offer ladder) ────────────────────
 // The free Gut Check is step zero; these are the paid rungs after it. `fixes`
 // tags each rung with the pillars it works on ("company" = company level).
