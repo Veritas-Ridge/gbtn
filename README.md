@@ -80,6 +80,7 @@ lib/
 supabase/
   migrations/         Ordered SQL migrations (see SETUP.md — apply all in order)
   email-templates/    Branded Supabase auth email HTML
+  functions/meta-publish/   Instagram + Facebook publishing (Edge Function, own README)
 ```
 
 ## Editing marketing content
