@@ -55,7 +55,7 @@ git push origin main   # this is the deploy — Vercel auto-builds main
 ## Secrets — three tiers, not interchangeable
 
 1. **Env vars**: Supabase keys, Resend, the five `QBO_*`, `CRON_SECRET`, `UNSUBSCRIBE_SECRET`, `NEXT_PUBLIC_*`.
-2. **Supabase Vault, platform-wide** (`store_/read_platform_secret`): the Anthropic key, Twilio, CallRail — entered through the app UI (Admin → Integrations, CRM → Settings). Adding `TWILIO_AUTH_TOKEN` to env creates a second source of truth the code never reads.
+2. **Supabase Vault, platform-wide** (`store_/read_platform_secret`): the Anthropic key, Twilio, CallRail, Calendly — entered through the app UI (Admin → Integrations, CRM → Settings). Adding `TWILIO_AUTH_TOKEN` to env creates a second source of truth the code never reads.
 3. **Supabase Vault, per client** (`store_/read_connection_secret`, keyed on `marketing_connections.id`): marketing/GHL tokens.
 
 QBO OAuth tokens are the exception to both Vault patterns — AES-256-GCM ciphertext in ordinary columns. `.env.example` sets only 6 vars (plus 2 commented-out optionals) of the ~27 `process.env.` names across `app/`, `lib/` and `scripts/`, and omits every `QBO_*`; a grep of `process.env.` plus SETUP.md is the real inventory. `UNSUBSCRIBE_SECRET` falls back to `CRON_SECRET`, and in production `sendContactEmail` refuses to send with neither set.
