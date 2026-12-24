@@ -10,7 +10,7 @@ import {
   Card,
 } from "@/components/ui";
 import { ProcessSteps, CtaBand } from "@/components/sections";
-import { site, stats, primaryCta, gutCheckCta, hvacPage } from "@/lib/site";
+import { site, stats, primaryCta, gutCheckCta, hvacPage, valuationGuide } from "@/lib/site";
 import { pageMetadata, serviceSchema } from "@/lib/seo";
 
 const DESCRIPTION =
@@ -334,6 +334,12 @@ export default function HvacPage() {
                 </div>
               ))}
             </dl>
+            <Link
+              href={valuationGuide.href}
+              className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
+            >
+              Estimate what your HVAC business is worth <Arrow />
+            </Link>
           </div>
         </Container>
       </Section>

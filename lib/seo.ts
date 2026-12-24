@@ -106,3 +106,32 @@ export function serviceSchema({
     audience: { "@type": "BusinessAudience", audienceType: audience },
   };
 }
+
+/** schema.org description of a guide, published by the firm. */
+export function articleSchema({
+  headline,
+  description,
+  path,
+  published,
+  modified,
+}: {
+  headline: string;
+  description: string;
+  path: string;
+  /** ISO dates, e.g. "2026-12-24". */
+  published: string;
+  modified: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline,
+    description,
+    image: `${site.canonicalUrl}${OG_IMAGE}`,
+    datePublished: published,
+    dateModified: modified,
+    mainEntityOfPage: `${site.canonicalUrl}${path}`,
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+  };
+}
