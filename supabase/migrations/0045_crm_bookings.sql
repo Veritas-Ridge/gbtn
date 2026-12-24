@@ -128,7 +128,8 @@ begin
   end if;
 
   -- Whoever connected Calendly owns what it creates, while they have a login.
-  select id into v_owner from auth.users where id = nullif(p->>'owner', '')::uuid;
+  -- Read from profiles: the service role can't read auth.users.
+  select id into v_owner from public.profiles where id = nullif(p->>'owner', '')::uuid;
 
   select * into v_contact from public.crm_contacts where lower(email) = v_email limit 1;
 
