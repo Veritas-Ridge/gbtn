@@ -16,6 +16,7 @@ import {
   ProcessSteps,
   CtaBand,
 } from "@/components/sections";
+import { ClientCarousel } from "@/components/client-carousel";
 import { WaitlistForm } from "@/components/waitlist-form";
 import {
   positioning,
@@ -78,6 +79,7 @@ export default function HomePage() {
       </section>
 
       <LogoWall />
+      <ClientCarousel />
 
       <Section>
         <Container>
