@@ -66,6 +66,12 @@ export const nav = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
+/** Trade landing page. Linked from the footer, homepage and services page. */
+export const hvacPage = {
+  label: "Fractional CFO for HVAC",
+  href: "/fractional-cfo-for-hvac",
+} as const;
+
 // Top-line credibility stats (the founder's resume figures), ordered for a home
 // services owner: margin and cash first, deal experience last.
 export const stats = [

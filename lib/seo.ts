@@ -81,3 +81,28 @@ export const firmSchema = {
     },
   ],
 };
+
+/** schema.org description of one service page, tied back to the firm. */
+export function serviceSchema({
+  name,
+  description,
+  path,
+  audience,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  audience: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name,
+    description,
+    serviceType: "Fractional CFO",
+    url: `${site.canonicalUrl}${path}`,
+    provider: { "@id": ORG_ID },
+    areaServed: { "@type": "Country", name: "United States" },
+    audience: { "@type": "BusinessAudience", audienceType: audience },
+  };
+}

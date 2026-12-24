@@ -27,6 +27,7 @@ import {
   differentiators,
   trackRecord,
   book,
+  hvacPage,
 } from "@/lib/site";
 import { GUT_CHECK, PILLARS } from "@/lib/gut-check";
 
@@ -99,6 +100,12 @@ export default function HomePage() {
                   className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
                 >
                   See how we work <Arrow />
+                </Link>
+                <Link
+                  href={hvacPage.href}
+                  className="mt-3 flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
+                >
+                  Run an HVAC company? Start here <Arrow />
                 </Link>
               </div>
             </div>
