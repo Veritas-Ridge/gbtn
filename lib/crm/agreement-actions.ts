@@ -13,11 +13,11 @@ import { inspectSourcePdf } from "@/lib/esign/seal";
 import { draftSowFromNotes, improveSowText, type SowDraft } from "./agreements/ai";
 import {
   FEE_BASES, addDays, hasMsa, hasSow, isEditable, isIsoDate, packetTitle, parseMoney, renderDocs, termDays,
-  type AgreementKind,
+  type AgreementKind, type AgreementPerson,
 } from "./agreements/model";
 import { buildPacketPdf } from "./agreements/pdf";
 import {
-  applyCompletedEnvelope, currentTemplate, getAgreement, getEnvelopeView, kindPatch, runChecks, startAgreement, toContent,
+  applyCompletedEnvelope, currentTemplate, getAgreement, getEnvelopeView, kindPatch, runChecks, startAgreement, toContent, toPerson,
   type AgreementRow,
 } from "./agreements/service";
 import { moveDealStageCore } from "./deal-stage";
@@ -117,6 +117,43 @@ export async function startAgreementAction(dealId: string): Promise<ActionResult
     revalidatePath(`${CRM}/deals/${dealId}`);
     revalidatePath(`${CRM}/agreements`);
     return { ok: true, data: { id } };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+const personSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  title: z.string().trim().max(120),
+  email: z.string().trim().toLowerCase().max(254).email().or(z.literal("")),
+});
+
+/**
+ * Add someone at the client while writing. No revalidatePath: refreshing the
+ * page would restart the builder in the middle of an edit.
+ */
+export async function addAgreementContactAction(
+  agreementId: string, input: { name: string; title: string; email: string }
+): Promise<ActionResult<AgreementPerson>> {
+  try {
+    const session = await assertStaff();
+    const parsed = personSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "Check the name and email address." };
+    const db = createAdminClient();
+    const a = await load(db, agreementId);
+    const { name, title, email } = parsed.data;
+    const [first, ...rest] = name.split(/\s+/);
+    const { data, error } = await db
+      .from("crm_contacts")
+      .insert({
+        company_id: a.company_id, first_name: first, last_name: rest.join(" ") || null, title: title || null, email: email || null,
+        lifecycle_stage: "opportunity", source: "manual", owner: session.user.id,
+      })
+      .select("id, first_name, last_name, title, email")
+      .single();
+    if (error?.code === "23505") return { ok: false, error: "A contact with that email already exists. Link them to this company in Contacts." };
+    if (error) throw new UserError("Couldn't add them. Try again.");
+    return { ok: true, data: toPerson(data) };
   } catch (e) {
     return fail(e);
   }

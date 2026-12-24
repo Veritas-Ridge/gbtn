@@ -5,7 +5,7 @@ import { Badge } from "@/components/portal/crm/ui";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { requireStaff } from "@/lib/auth";
 import { KIND_LABEL, STATUS_LABEL } from "@/lib/crm/agreements/model";
-import { currentTemplate, getAgreementForDeal, getEnvelopeView, loadCheckBase, toContent } from "@/lib/crm/agreements/service";
+import { currentTemplate, getAgreementForDeal, getEnvelopeView, loadCheckBase, loadOptions, toContent } from "@/lib/crm/agreements/service";
 import { listLinkableClients } from "@/lib/crm/engagements";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -20,7 +20,7 @@ export default async function AgreementPage({ params }: { params: Promise<{ id: 
   const a = await getAgreementForDeal(db, id);
   if (!a) redirect(`/portal/crm/deals/${id}`);
 
-  const [base, envelope, sowT, companyRes, clients, linkedRes, dealRes] = await Promise.all([
+  const [base, envelope, sowT, companyRes, clients, linkedRes, dealRes, options] = await Promise.all([
     loadCheckBase(db, a),
     getEnvelopeView(db, a.envelope_id),
     currentTemplate(db, "sow"),
@@ -28,6 +28,7 @@ export default async function AgreementPage({ params }: { params: Promise<{ id: 
     session.isAdmin ? listLinkableClients(db) : Promise.resolve([]),
     db.from("crm_companies").select("client_id").not("client_id", "is", null),
     db.from("crm_deals").select("title").eq("id", id).maybeSingle(),
+    loadOptions(db, a),
   ]);
   const linked = new Set((linkedRes.data ?? []).map((r) => r.client_id as string));
   const companyName = (companyRes.data?.name as string | undefined) ?? "Company";
@@ -56,6 +57,7 @@ export default async function AgreementPage({ params }: { params: Promise<{ id: 
         workspace={workspace}
         workspaces={clients.filter((c) => !linked.has(c.id))}
         companyName={companyName}
+        options={options}
       />
     </PortalShell>
   );

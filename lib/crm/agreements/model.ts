@@ -118,6 +118,17 @@ export const EMPTY_WORKSTREAM: Omit<Workstream, "id"> = {
 
 export type Details = Record<string, string>;
 
+/** A CRM contact as the builder's pickers show them. */
+export type AgreementPerson = { id: string; name: string; title: string; email: string };
+/** What the CRM already knows, offered as choices while writing. */
+export type AgreementOptions = {
+  people: AgreementPerson[];
+  /** The company record's own legal details, by detail key. */
+  company: Details;
+  /** Earlier answers to the same blank on other agreements, newest first. */
+  past: Record<string, string[]>;
+};
+
 export type AgreementContent = {
   kind: AgreementKind;
   sow_number: number | null;

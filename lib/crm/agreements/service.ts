@@ -3,6 +3,7 @@ import { startOnboarding } from "@/lib/engagements/onboarding";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { effectiveEnvelopeStatus, type EnvelopeStatus, type RecipientStatus } from "@/lib/esign/types";
 import { moveDealStageCore } from "../deal-stage";
+import { contactName } from "../types";
 import {
   EMPTY_ADVISOR,
   arizonaToday,
@@ -14,6 +15,8 @@ import {
   splitDeliverable,
   type Advisor,
   type AgreementContent,
+  type AgreementOptions,
+  type AgreementPerson,
   type AgreementKind,
   type AgreementStatus,
   type Check,
@@ -213,6 +216,47 @@ export async function runChecks(db: DB, a: AgreementRow): Promise<Check[]> {
   return checkAgreement(content, { ...base, changed: changedFromStandard(content, base.std) });
 }
 
+// ── Choices ─────────────────────────────────────────────────────────────────
+
+type ContactRow = { id: string; first_name: string | null; last_name: string | null; title: string | null; email: string | null };
+export const toPerson = (c: ContactRow): AgreementPerson => ({
+  id: c.id, name: contactName(c), title: c.title?.trim() ?? "", email: c.email?.trim() ?? "",
+});
+
+/** Facts about one client. An earlier answer for someone else is never a useful choice. */
+const clientOnly = (key: string) =>
+  /^(client|signer|msa)_/.test(key) || key === "effective_date" || key === "monthly_fee";
+
+/** What the CRM can offer while writing. Choices are a convenience, so a failed read just offers fewer. */
+export async function loadOptions(db: DB, a: AgreementRow): Promise<AgreementOptions> {
+  const [contacts, company, others] = await Promise.all([
+    db.from("crm_contacts").select("id, first_name, last_name, title, email").eq("company_id", a.company_id).order("first_name").limit(200),
+    db.from("crm_companies").select("legal_name, entity_type, address").eq("id", a.company_id).maybeSingle(),
+    db.from("crm_agreements").select("details, company:crm_companies(name)").neq("id", a.id).order("updated_at", { ascending: false }).limit(50),
+  ]);
+  for (const r of [contacts, company, others]) if (r.error) console.error("[agreements] choices", r.error.code ?? "no-code");
+  const past: Record<string, string[]> = {};
+  for (const o of (others.data ?? []) as unknown as { details: Details | null; company: { name: string } | null }[]) {
+    const other = o.company?.name.trim().toLowerCase();
+    for (const [k, raw] of Object.entries(o.details ?? {})) {
+      const v = String(raw ?? "").trim();
+      // A title or blank written around another client by name stays theirs.
+      if (!v || clientOnly(k) || (other && v.toLowerCase().includes(other))) continue;
+      const list = (past[k] ??= []);
+      if (list.length < 10 && !list.includes(v)) list.push(v);
+    }
+  }
+  return {
+    people: ((contacts.data as ContactRow[] | null) ?? []).filter((c) => c.first_name || c.last_name).map(toPerson),
+    company: {
+      client_legal_name: (company.data?.legal_name as string | null)?.trim() ?? "",
+      client_entity: (company.data?.entity_type as string | null)?.trim() ?? "",
+      client_address: addressLine(company.data?.address),
+    },
+    past,
+  };
+}
+
 // ── Start ───────────────────────────────────────────────────────────────────
 
 const addressLine = (a: unknown): string => {
@@ -251,19 +295,22 @@ export async function startAgreement(db: DB, input: { dealId: string; actorId: s
   if (!deal) throw new Error("Deal not found.");
   if (!deal.company_id) throw new Error("Link this deal to a company first.");
 
-  const [companyRes, msaT, sowT, parent, prior] = await Promise.all([
+  const [companyRes, msaT, sowT, parent, prior, staffed] = await Promise.all([
     db.from("crm_companies").select("id, name, legal_name, entity_type, address").eq("id", deal.company_id).maybeSingle(),
     currentTemplate(db, "msa"),
     currentTemplate(db, "sow"),
     signedMsaFor(db, deal.company_id),
     db.from("crm_agreements").select("sow_number").eq("company_id", deal.company_id).not("sow_number", "is", null)
       .order("sow_number", { ascending: false }).limit(1).maybeSingle(),
+    db.from("crm_contacts").select("first_name, last_name, email, title").eq("company_id", deal.company_id).limit(2),
   ]);
+  // A deal with no contact still has an obvious one when the company has exactly one.
+  const contact = deal.contact ?? (staffed.data?.length === 1 ? staffed.data[0] : null);
   const company = must(companyRes, "the company");
   if (!company) throw new Error("Company not found.");
   if (!msaT || !sowT) throw new Error("Add the standard MSA and SOW wording first, under Agreements.");
 
-  const name = [deal.contact?.first_name, deal.contact?.last_name].filter(Boolean).join(" ").trim();
+  const name = [contact?.first_name, contact?.last_name].filter(Boolean).join(" ").trim();
   const carried = parent?.details ?? {};
   const details: Details = {
     ...carried,
@@ -272,8 +319,8 @@ export async function startAgreement(db: DB, input: { dealId: string; actorId: s
     client_address: addressLine(company.address) || carried.client_address || "",
     client_contact: carried.client_contact || name,
     signer_name: carried.signer_name || name,
-    signer_title: carried.signer_title || deal.contact?.title || "",
-    signer_email: carried.signer_email || deal.contact?.email || "",
+    signer_title: carried.signer_title || contact?.title || "",
+    signer_email: carried.signer_email || contact?.email || "",
     signer_for: carried.signer_for ?? "",
     effective_date: deal.start_date ?? "",
     initial_term_days: deal.term_days ? String(deal.term_days) : "",

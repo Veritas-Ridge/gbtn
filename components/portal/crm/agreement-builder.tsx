@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Badge, Button, ErrorText, Field, Modal, Select, TextArea, TextInput } from "./ui";
+import { Choice, PersonPicker, type Option } from "./agreement-fields";
 import { AgreementPreview } from "./agreement-preview";
 import {
   aiDraftSowAction, aiImproveSowAction, reviseAgreementAction, saveAgreementAction, sendAgreementAction,
@@ -13,7 +14,7 @@ import { resendRecipientAction, voidEnvelopeAction } from "@/app/portal/document
 import {
   DETAIL_FIELDS, EMPTY_WORKSTREAM, FEE_BASES, FEE_BASIS_LABEL, KIND_LABEL, SOW_SECTIONS, STATUS_LABEL,
   changedFromStandard, checkAgreement, customDetailKeys, hasMsa, hasSow, humanizeKey, isEditable, renderDocs,
-  type AgreementContent, type AgreementKind, type AgreementStatus, type Check, type Details, type MsaContent,
+  type AgreementContent, type AgreementKind, type AgreementOptions, type AgreementPerson, type AgreementStatus, type Check, type Details, type MsaContent,
   type Section, type SowContent, type SowTextKey, type Workstream,
 } from "@/lib/crm/agreements/model";
 import type { CheckBase, EnvelopeView } from "@/lib/crm/agreements/service";
@@ -33,6 +34,7 @@ type Props = {
   workspace: { id: string; name: string } | null;
   workspaces: { id: string; name: string }[];
   companyName: string;
+  options: AgreementOptions;
 };
 type Draft = { details: Details; sowNumber: number | null; msa: MsaContent | null; sow: SowContent | null };
 type SaveState = "saved" | "dirty" | "saving" | "error";
@@ -79,6 +81,7 @@ function Builder(p: Props & { onSent: (r: SendAgreementResult) => void }) {
   const [save, setSave] = useState<SaveState>("saved");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
+  const [people, setPeople] = useState(p.options.people);
 
   // ── Autosave: one save in flight, always the newest draft ──
   const root = useRef<HTMLDivElement>(null);
@@ -154,7 +157,7 @@ function Builder(p: Props & { onSent: (r: SendAgreementResult) => void }) {
   const custom = useMemo(() => customDetailKeys(content), [content]);
   const doc = docs.find((d) => d.key === previewKey) ?? docs[0];
 
-  const setDetail = (k: string, v: string) => change((d) => ({ ...d, details: { ...d.details, [k]: v } }));
+  const setDetails = (patch: Details) => change((d) => ({ ...d, details: { ...d.details, ...patch } }));
   const setSow = (patch: Partial<SowContent>) => change((d) => (d.sow ? { ...d, sow: { ...d.sow, ...patch } } : d));
   const setMsa = (patch: Partial<MsaContent>) => change((d) => (d.msa ? { ...d, msa: { ...d.msa, ...patch } } : d));
 
@@ -243,7 +246,8 @@ function Builder(p: Props & { onSent: (r: SendAgreementResult) => void }) {
             {tab === "details" ? (
               <DetailsTab
                 kind={p.content.kind} details={draft.details} sowNumber={draft.sowNumber} custom={custom} hasParent={p.base.hasParent}
-                busy={busy === "kind"} onKind={switchKind} onDetail={setDetail}
+                busy={busy === "kind"} onKind={switchKind} onDetails={setDetails}
+                agreementId={p.id} options={p.options} people={people} onAdded={(x) => setPeople((all) => [...all, x])}
                 onSowNumber={(n) => change((d) => ({ ...d, sowNumber: n }))}
               />
             ) : null}
@@ -310,10 +314,48 @@ function Panel({ title, hint, children, actions }: { title: string; hint?: strin
 
 // ── Details ─────────────────────────────────────────────────────────────────
 
+const ENTITIES: Option[] = [
+  "an Arizona limited liability company", "an Arizona professional limited liability company", "an Arizona corporation",
+  "an Arizona nonprofit corporation", "a Delaware limited liability company", "a Delaware corporation",
+  "a Nevada limited liability company", "a Nevada corporation", "a sole proprietor",
+].map((value) => ({ value }));
+const TITLES: Option[] = [
+  "Owner", "Member", "Managing Member", "Manager", "President", "Chief Executive Officer", "Chief Financial Officer",
+  "Chief Operating Officer", "General Manager", "Executive Director",
+].map((value) => ({ value }));
+const TERMS: Option[] = ["30", "60", "90", "120", "180", "365"].map((value) => ({ value, label: `${value} days` }));
+const SOW_TITLES: Option[] = ["Fractional Chief Financial Officer"].map((value) => ({ value }));
+const TIMINGS: Option[] = ["ongoing", "first 30 days", "first 60 days", "first 90 days", "monthly", "quarterly"].map((value) => ({ value }));
+
 function DetailsTab(p: {
   kind: AgreementKind; details: Details; sowNumber: number | null; custom: string[]; hasParent: boolean; busy: boolean;
-  onKind: (k: AgreementKind) => void; onDetail: (k: string, v: string) => void; onSowNumber: (n: number | null) => void;
+  onKind: (k: AgreementKind) => void; onDetails: (patch: Details) => void; onSowNumber: (n: number | null) => void;
+  agreementId: string; options: AgreementOptions; people: AgreementPerson[]; onAdded: (p: AgreementPerson) => void;
 }) {
+  const d = p.details;
+  const choice = (key: string, known: Option[], empty?: string) => {
+    const f = DETAIL_FIELDS.find((x) => x.key === key)!;
+    return (
+      <Choice
+        key={key} label={f.label} hint={f.hint} value={d[key] ?? ""} empty={empty} numeric={f.type === "number"}
+        options={[...known, ...(p.options.past[key] ?? []).map((value) => ({ value }))]}
+        onChange={(v) => p.onDetails({ [key]: v })}
+      />
+    );
+  };
+  const person = (key: "client_contact" | "signer_name") => {
+    const f = DETAIL_FIELDS.find((x) => x.key === key)!;
+    return (
+      <PersonPicker
+        key={key} label={f.label} hint={f.hint} agreementId={p.agreementId} people={p.people} name={d[key] ?? ""}
+        email={key === "signer_name" ? d.signer_email : undefined} onAdded={p.onAdded}
+        onName={(v) => p.onDetails({ [key]: v })}
+        // A new signer never keeps the last one's title or email, even if theirs isn't on file.
+        onPick={(x) => p.onDetails(key === "signer_name" ? { signer_name: x.name, signer_title: x.title, signer_email: x.email } : { [key]: x.name })}
+      />
+    );
+  };
+  const record = Object.fromEntries(Object.entries(p.options.company).filter(([k, v]) => v && v !== (d[k] ?? "").trim()));
   const input = (key: string) => {
     const f = DETAIL_FIELDS.find((x) => x.key === key)!;
     return (
@@ -321,8 +363,8 @@ function DetailsTab(p: {
         <TextInput
           type={f.type === "date" ? "date" : f.type === "email" ? "email" : "text"}
           inputMode={f.type === "number" ? "decimal" : undefined}
-          value={p.details[key] ?? ""}
-          onChange={(e) => p.onDetail(key, e.target.value)}
+          value={d[key] ?? ""}
+          onChange={(e) => p.onDetails({ [key]: e.target.value })}
         />
       </Field>
     );
@@ -337,15 +379,30 @@ function DetailsTab(p: {
           <div className="mt-3 grid gap-3 sm:grid-cols-2">{["msa_date", "msa_fee"].map(input)}</div>
         ) : null}
       </Panel>
-      <Panel title="Client">
-        <div className="grid gap-3 sm:grid-cols-2">{["client_legal_name", "client_entity", "client_address", "client_contact"].map(input)}</div>
+      <Panel
+        title="Client"
+        hint={Object.keys(record).length ? `Different from the company record: ${Object.keys(record).map((k) => DETAIL_FIELDS.find((f) => f.key === k)!.label.toLowerCase()).join(", ")}.` : undefined}
+        actions={Object.keys(record).length ? <Button size="sm" variant="secondary" onClick={() => p.onDetails(record)}>Use the company record</Button> : null}
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          {input("client_legal_name")}
+          {choice("client_entity", [...(p.options.company.client_entity ? [{ value: p.options.company.client_entity }] : []), ...ENTITIES])}
+          {input("client_address")}
+          {person("client_contact")}
+        </div>
       </Panel>
       <Panel title="Signer" hint="They get the signing link by email. GBTN countersigns after them.">
-        <div className="grid gap-3 sm:grid-cols-2">{["signer_name", "signer_title", "signer_email", "signer_for"].map(input)}</div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {person("signer_name")}
+          {choice("signer_title", TITLES)}
+          {input("signer_email")}
+          {choice("signer_for", [], "Nobody else")}
+        </div>
       </Panel>
       <Panel title="Terms" hint="The MSA and the SOW both print these, so they always agree.">
         <div className="grid gap-3 sm:grid-cols-2">
-          {["monthly_fee", "effective_date", "initial_term_days"].map(input)}
+          {["monthly_fee", "effective_date"].map(input)}
+          {choice("initial_term_days", TERMS)}
           {hasSow(p.kind) ? (
             <>
               <Field label="SOW number">
@@ -357,7 +414,7 @@ function DetailsTab(p: {
                   }}
                 />
               </Field>
-              <div className="sm:col-span-2">{input("sow_title")}</div>
+              <div className="sm:col-span-2">{choice("sow_title", SOW_TITLES)}</div>
             </>
           ) : null}
         </div>
@@ -365,9 +422,11 @@ function DetailsTab(p: {
       {p.custom.length ? (
         <Panel title="Other blanks" hint="The wording asks for these.">
           <div className="grid gap-3">
-            {p.custom.map((k) => (
+            {p.custom.map((k) => p.options.past[k]?.length ? (
+              <Choice key={k} label={humanizeKey(k)} value={d[k] ?? ""} area options={p.options.past[k].map((value) => ({ value }))} onChange={(v) => p.onDetails({ [k]: v })} />
+            ) : (
               <Field key={k} label={humanizeKey(k)}>
-                <TextArea className="!min-h-[44px]" rows={2} value={p.details[k] ?? ""} onChange={(e) => p.onDetail(k, e.target.value)} />
+                <TextArea className="!min-h-[44px]" rows={2} value={d[k] ?? ""} onChange={(e) => p.onDetails({ [k]: e.target.value })} />
               </Field>
             ))}
           </div>
@@ -490,7 +549,7 @@ function SowTab({ id, sow, std, library, canChangeFee, editable, onChange, befor
           <div key={w.id} className="mb-4 rounded-xl border border-line p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Name"><TextInput value={w.name} onChange={(e) => setWs(w.id, { name: e.target.value })} /></Field>
-              <Field label="Timing"><TextInput value={w.timing} placeholder="ongoing" onChange={(e) => setWs(w.id, { timing: e.target.value })} /></Field>
+              <Choice label="Timing" value={w.timing} options={[...library.filter((x) => x.timing).map((x) => ({ value: x.timing })), ...TIMINGS]} onChange={(timing) => setWs(w.id, { timing })} />
             </div>
             <div className="mt-3 grid gap-3">
               <Field label="Purpose"><TextInput value={w.purpose} onChange={(e) => setWs(w.id, { purpose: e.target.value })} /></Field>
