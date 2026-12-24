@@ -1,5 +1,6 @@
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { firmSchema } from "@/lib/seo";
 
 // Public marketing chrome (header + footer). The portal and login pages live
 // outside this group and render without it.
@@ -10,6 +11,12 @@ export default function MarketingLayout({
 }) {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(firmSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       <SiteNav />
       <main>{children}</main>
       <SiteFooter />

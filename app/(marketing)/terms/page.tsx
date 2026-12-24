@@ -4,6 +4,7 @@ import { Container, Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service",
   description:
     "The terms that govern your use of the Growth by the Numbers website, client portal, and services.",
@@ -28,7 +29,7 @@ export default function TermsPage() {
         <div className="absolute inset-0 grid-texture opacity-50" />
         <div className="glow absolute inset-x-0 -top-24 h-80" />
         <Container className="relative py-16 sm:py-20">
-          <Eyebrow>Legal</Eyebrow>
+          <Eyebrow dark>Legal</Eyebrow>
           <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
             Terms of Service
           </h1>

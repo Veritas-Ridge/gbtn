@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import { site } from "./site";
+
+const OG_IMAGE = "/brand/social/og-card-1200x630.png";
+
+/**
+ * Metadata for one public marketing page: canonical URL plus share cards that
+ * describe this page. Next replaces a parent's openGraph object wholesale
+ * rather than merging it, so every field has to be restated here.
+ */
+export function pageMetadata({
+  title,
+  description,
+  path,
+}: {
+  title: string;
+  description: string;
+  /** Site-relative path, e.g. "/services". */
+  path: string;
+}): Metadata {
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title,
+      description,
+      url: path,
+      siteName: site.name,
+      type: "website",
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [OG_IMAGE],
+    },
+  };
+}
+
+const ORG_ID = `${site.canonicalUrl}/#organization`;
+const FOUNDER_ID = `${site.canonicalUrl}/#founder`;
+
+/** schema.org description of the firm, its founder and the site. */
+export const firmSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": ORG_ID,
+      name: site.name,
+      alternateName: site.shortName,
+      legalName: site.legalName,
+      url: site.canonicalUrl,
+      logo: `${site.canonicalUrl}/brand/favicon/icon-512.png`,
+      image: `${site.canonicalUrl}${OG_IMAGE}`,
+      description: site.tagline,
+      telephone: "+1-480-407-8503",
+      email: site.founder.email,
+      address: { "@type": "PostalAddress", addressRegion: "AZ", addressCountry: "US" },
+      areaServed: { "@type": "Country", name: "United States" },
+      founder: { "@id": FOUNDER_ID },
+      sameAs: [site.founder.youtube],
+    },
+    {
+      "@type": "Person",
+      "@id": FOUNDER_ID,
+      name: site.founder.name,
+      jobTitle: site.founder.title,
+      url: `${site.canonicalUrl}/about`,
+      worksFor: { "@id": ORG_ID },
+      sameAs: [site.founder.linkedin],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site.canonicalUrl}/#website`,
+      name: site.name,
+      url: site.canonicalUrl,
+      publisher: { "@id": ORG_ID },
+    },
+  ],
+};

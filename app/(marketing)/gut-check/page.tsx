@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Eyebrow } from "@/components/ui";
 import { GutCheckForm } from "@/components/gut-check-form";
 import { GUT_CHECK, PILLARS } from "@/lib/gut-check";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `Get your ${GUT_CHECK.name}`,
+export const metadata = pageMetadata({
+  title: "Free Gut Check for Home Service Companies · GBTN",
   description:
-    "Submit your business for a Gut Check: Tyler Briggs walks through your four pillars (Attract, Book, Convert, Deliver) and what it takes to get dialed in. On the show named, anonymous, or as a private review.",
-};
+    "Get a free financial score for your home service company. We review your leads, booking, close rate and margin, then rank the fixes by dollars.",
+  path: "/gut-check",
+});
 
 const steps = [
   { n: "1", title: "Tell us about the business", body: "About two minutes. Rough answers are fine." },
@@ -24,7 +25,7 @@ export default function GutCheckPage() {
         <div className="glow absolute inset-x-0 -top-24 h-72" />
         <Container className="relative py-20 sm:py-24">
           <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>The show</Eyebrow>
+            <Eyebrow dark>The show</Eyebrow>
             <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Want your {GUT_CHECK.name}?
             </h1>

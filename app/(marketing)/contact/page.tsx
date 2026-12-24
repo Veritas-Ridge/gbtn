@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import { Container, Eyebrow } from "@/components/ui";
 import { ContactForm } from "@/components/contact-form";
 import { site } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Book a consultation",
+export const metadata = pageMetadata({
+  title: "Book a Fractional CFO Call · Growth by the Numbers",
   description:
-    "Book a 30 minute call with Growth by the Numbers, the fractional CFO firm for home service companies, about your margin, your cash and whether we're the right fit.",
-};
+    "Book a 30 minute call with a fractional CFO firm built for HVAC, plumbing, electrical and roofing companies. Talk through your margin and your cash.",
+  path: "/contact",
+});
 
 const contactItems = [
   {
@@ -29,7 +30,7 @@ export default function ContactPage() {
         <div className="glow absolute inset-x-0 -top-24 h-72" />
         <Container className="relative py-20 sm:py-24">
           <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>Consultation</Eyebrow>
+            <Eyebrow dark>Consultation</Eyebrow>
             <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
               Book a 30 minute call.
             </h1>

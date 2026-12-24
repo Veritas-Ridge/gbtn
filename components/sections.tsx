@@ -88,7 +88,7 @@ export function CtaBand() {
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/50 to-transparent" />
       <div className="glow absolute inset-x-0 -top-20 h-64" />
       <Container className="relative py-20 text-center">
-        <Eyebrow>Let&apos;s talk numbers</Eyebrow>
+        <Eyebrow dark>Let&apos;s talk numbers</Eyebrow>
         <h2 className="mx-auto mt-5 max-w-2xl text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Your business is bigger than your finance function. Let&apos;s fix
           that.
@@ -99,7 +99,7 @@ export function CtaBand() {
           with data? Send in your numbers for a free Gut Check.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button href={primaryCta.href} variant="primary">
+          <Button href={primaryCta.href} variant="onDark">
             {primaryCta.label} <Arrow />
           </Button>
           <Button href={gutCheckCta.href} variant="light">

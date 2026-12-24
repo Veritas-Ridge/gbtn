@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { Check } from "./ui";
@@ -10,6 +10,7 @@ import {
 } from "@/app/(marketing)/gut-check/actions";
 import {
   GUT_CHECK,
+  TRADES,
   REVENUE_BANDS,
   DELIVERY_HEADACHES,
   OWNER_GOALS,
@@ -34,12 +35,11 @@ function Label({ htmlFor, children, optional }: { htmlFor: string; children: Rea
   );
 }
 
-function Group({ step, title, intro, first, children }: { step: string; title: string; intro: string; first?: boolean; children: ReactNode }) {
+function Group({ title, intro, first, children }: { title: string; intro: string; first?: boolean; children: ReactNode }) {
   return (
     <fieldset className={first ? "grid gap-4" : "grid gap-4 border-t border-line pt-8"}>
       <legend className="contents">
-        <span className="text-xs font-semibold uppercase tracking-wide text-brand-700">{step}</span>
-        <span className="mt-1 block text-lg font-bold tracking-tight text-ink">{title}</span>
+        <span className="block text-lg font-bold tracking-tight text-ink">{title}</span>
       </legend>
       <p className="-mt-2 text-sm text-muted">{intro}</p>
       {children}
@@ -65,6 +65,14 @@ function Select({ id, options, required }: { id: string; options: readonly { val
 export function GutCheckForm() {
   const [state, action, pending] = useActionState(submitGutCheckAction, initial);
   const [system, setSystem] = useState("");
+  const extraRef = useRef<HTMLDetailsElement>(null);
+
+  // A browser can't focus an invalid field inside a closed <details>, so the
+  // submit button would silently do nothing. Open the section first.
+  const revealInvalid = (e: FormEvent<HTMLFormElement>) => {
+    const extra = extraRef.current;
+    if (extra && extra.contains(e.target as Node)) extra.open = true;
+  };
 
   if (state.ok) {
     return (
@@ -91,13 +99,13 @@ export function GutCheckForm() {
   }
 
   return (
-    <form action={action} className="grid gap-8">
+    <form action={action} onInvalidCapture={revealInvalid} className="grid gap-8">
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <Group first step="Section 1" title="The basics" intro="Who you are and the size of the business.">
+      <Group first title="The basics" intro="About two minutes. Your books fill in the real numbers later.">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="name">Your name</Label>
@@ -116,102 +124,18 @@ export function GutCheckForm() {
             <input id="phone" name="phone" type="tel" autoComplete="tel" className={field} placeholder="(555) 555 0123" />
           </div>
           <div>
-            <Label htmlFor="industry">Industry</Label>
-            <input id="industry" name="industry" required className={field} placeholder="HVAC, engineering, real estate…" />
+            <Label htmlFor="industry">Your trade</Label>
+            <Select id="industry" options={TRADES} required />
           </div>
           <div>
             <Label htmlFor="revenueBand">Annual revenue</Label>
             <Select id="revenueBand" options={REVENUE_BANDS} required />
           </div>
-          <div>
-            <Label htmlFor="teamSize" optional>Team size</Label>
-            <input id="teamSize" name="teamSize" type="number" min={0} step={1} inputMode="numeric" className={field} placeholder="12" />
-          </div>
-          <div>
-            <Label htmlFor="yearsInBusiness" optional>Years in business</Label>
-            <input id="yearsInBusiness" name="yearsInBusiness" type="number" min={0} step={1} inputMode="numeric" className={field} placeholder="8" />
-          </div>
         </div>
-        <div>
-          <Label htmlFor="servicesSold" optional>Services you sell</Label>
-          <textarea id="servicesSold" name="servicesSold" rows={2} className={field} placeholder="Installs, repairs, maintenance agreements…" />
-        </div>
-      </Group>
-
-      <Group step="Section 2" title="The four pillars" intro="Rough answers are fine. Your books fill in the real numbers later.">
-        <div>
-          <Label htmlFor="leadSources" optional>Attract: where do most of your leads come from?</Label>
-          <textarea id="leadSources" name="leadSources" rows={2} className={field} placeholder="Google, referrals, Angi, repeat customers…" />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="marketingSpend" optional>Attract: monthly marketing spend ($)</Label>
-            <input id="marketingSpend" name="marketingSpend" inputMode="decimal" className={field} placeholder="5,000" />
-          </div>
-          <div>
-            <Label htmlFor="closeRate" optional>Convert: percent of quotes that close</Label>
-            <input id="closeRate" name="closeRate" inputMode="decimal" className={field} placeholder="35" />
-          </div>
-        </div>
-        <div>
-          <Label htmlFor="bookProcess" optional>Book: what happens when a lead comes in, and who handles it?</Label>
-          <textarea id="bookProcess" name="bookProcess" rows={2} className={field} placeholder="Calls go to our office manager, who books an estimate…" />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-[1fr_1.4fr]">
-          <div>
-            <Label htmlFor="deliveryHeadache" optional>Deliver: biggest headache</Label>
-            <Select id="deliveryHeadache" options={DELIVERY_HEADACHES} />
-          </div>
-          <div>
-            <Label htmlFor="deliveryNotes" optional>Tell us more</Label>
-            <input id="deliveryNotes" name="deliveryNotes" className={field} placeholder="We can't hire techs fast enough…" />
-          </div>
-        </div>
-      </Group>
-
-      <Group step="Section 3" title="The owner" intro="What the numbers can't tell us.">
         <div>
           <Label htmlFor="sleeplessNumber" optional>The one number that keeps you up at night</Label>
           <input id="sleeplessNumber" name="sleeplessNumber" className={field} placeholder="Cash in the bank on payroll Friday" />
         </div>
-        <div>
-          <Label htmlFor="dialedInVision" optional>What does &ldquo;{GUT_CHECK.fixName.toLowerCase()}&rdquo; look like 12 months from now?</Label>
-          <textarea id="dialedInVision" name="dialedInVision" rows={3} className={field} placeholder="15% net margin, a GM running the day to day, and Fridays off." />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <Label htmlFor="ownerGoal" optional>Your goal</Label>
-            <Select id="ownerGoal" options={OWNER_GOALS} />
-          </div>
-          <div>
-            <Label htmlFor="bookkeeper" optional>Who does the books?</Label>
-            <Select id="bookkeeper" options={BOOKKEEPERS} />
-          </div>
-          <div>
-            <Label htmlFor="accountingSystem" optional>Accounting system</Label>
-            <select
-              id="accountingSystem"
-              name="accountingSystem"
-              className={field}
-              value={system}
-              onChange={(e) => setSystem(e.target.value)}
-            >
-              <option value="">Select one</option>
-              {ACCOUNTING_SYSTEMS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        {system === "other" ? (
-          <div>
-            <Label htmlFor="accountingSystemOther" optional>Which system?</Label>
-            <input id="accountingSystemOther" name="accountingSystemOther" className={field} placeholder="Xero, Acumatica…" />
-          </div>
-        ) : null}
-
         <div>
           <p className={labelCls}>How would you like to be featured?</p>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -230,6 +154,104 @@ export function GutCheckForm() {
           </div>
         </div>
       </Group>
+
+      <details ref={extraRef} className="group rounded-2xl border border-line bg-paper-soft/60 p-5 sm:p-6">
+        <summary className="cursor-pointer text-sm font-semibold text-ink">
+          Want a sharper score? Add more detail
+          <span className="mt-1 block font-normal text-muted">
+            Every question in here is optional. We can also cover it when we talk.
+          </span>
+        </summary>
+        <div className="mt-6 grid gap-8">
+          <Group first title="The business" intro="A little more on size and services.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="teamSize" optional>Team size</Label>
+                <input id="teamSize" name="teamSize" type="number" min={0} step={1} inputMode="numeric" className={field} placeholder="12" />
+              </div>
+              <div>
+                <Label htmlFor="yearsInBusiness" optional>Years in business</Label>
+                <input id="yearsInBusiness" name="yearsInBusiness" type="number" min={0} step={1} inputMode="numeric" className={field} placeholder="8" />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="servicesSold" optional>Services you sell</Label>
+              <textarea id="servicesSold" name="servicesSold" rows={2} className={field} placeholder="Installs, repairs, maintenance agreements…" />
+            </div>
+          </Group>
+
+          <Group title="The four pillars" intro="Rough answers are fine.">
+            <div>
+              <Label htmlFor="leadSources" optional>Attract: where do most of your leads come from?</Label>
+              <textarea id="leadSources" name="leadSources" rows={2} className={field} placeholder="Google, referrals, Angi, repeat customers…" />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="marketingSpend" optional>Attract: monthly marketing spend ($)</Label>
+                <input id="marketingSpend" name="marketingSpend" inputMode="decimal" className={field} placeholder="5,000" />
+              </div>
+              <div>
+                <Label htmlFor="closeRate" optional>Convert: percent of quotes that close</Label>
+                <input id="closeRate" name="closeRate" inputMode="decimal" className={field} placeholder="35" />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="bookProcess" optional>Book: what happens when a lead comes in, and who handles it?</Label>
+              <textarea id="bookProcess" name="bookProcess" rows={2} className={field} placeholder="Calls go to our office manager, who books an estimate…" />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-[1fr_1.4fr]">
+              <div>
+                <Label htmlFor="deliveryHeadache" optional>Deliver: biggest headache</Label>
+                <Select id="deliveryHeadache" options={DELIVERY_HEADACHES} />
+              </div>
+              <div>
+                <Label htmlFor="deliveryNotes" optional>Tell us more</Label>
+                <input id="deliveryNotes" name="deliveryNotes" className={field} placeholder="We can't hire techs fast enough…" />
+              </div>
+            </div>
+          </Group>
+
+          <Group title="The owner" intro="What the numbers can't tell us.">
+            <div>
+              <Label htmlFor="dialedInVision" optional>What does &ldquo;{GUT_CHECK.fixName.toLowerCase()}&rdquo; look like 12 months from now?</Label>
+              <textarea id="dialedInVision" name="dialedInVision" rows={3} className={field} placeholder="15% net margin, a GM running the day to day, and Fridays off." />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <Label htmlFor="ownerGoal" optional>Your goal</Label>
+                <Select id="ownerGoal" options={OWNER_GOALS} />
+              </div>
+              <div>
+                <Label htmlFor="bookkeeper" optional>Who does the books?</Label>
+                <Select id="bookkeeper" options={BOOKKEEPERS} />
+              </div>
+              <div>
+                <Label htmlFor="accountingSystem" optional>Accounting system</Label>
+                <select
+                  id="accountingSystem"
+                  name="accountingSystem"
+                  className={field}
+                  value={system}
+                  onChange={(e) => setSystem(e.target.value)}
+                >
+                  <option value="">Select one</option>
+                  {ACCOUNTING_SYSTEMS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {system === "other" ? (
+              <div>
+                <Label htmlFor="accountingSystemOther" optional>Which system?</Label>
+                <input id="accountingSystemOther" name="accountingSystemOther" className={field} placeholder="Xero, Acumatica…" />
+              </div>
+            ) : null}
+          </Group>
+        </div>
+      </details>
 
       <div className="grid gap-4 border-t border-line pt-8">
         <label className="flex items-start gap-3 text-sm text-muted">
