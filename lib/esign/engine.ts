@@ -6,6 +6,7 @@ import { z } from "zod";
 import { sessionCan, type SessionContext } from "@/lib/auth";
 import { toE164 } from "@/lib/crm/twilio";
 import { CONTACT_NOTIFY_TO } from "@/lib/email";
+import { applyCompletedEnvelope } from "@/lib/crm/agreements/service";
 import { site } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -2963,6 +2964,17 @@ async function ensureCompletionNotices(admin: Admin, envelopeId: string) {
   }
 }
 
+/**
+ * When the envelope carried an Acquire agreement packet, move the CRM along.
+ * After the response and best effort: the signing record is already complete,
+ * and a failure here is retried from the deal's agreement page.
+ */
+function agreementFollowThrough(admin: Admin, envelopeId: string) {
+  later("agreement_follow_through", envelopeId, async () => {
+    await applyCompletedEnvelope(admin, envelopeId);
+  });
+}
+
 /** Idempotent. `force` (staff Finish sealing) skips the backoff, never the lease. */
 export async function completeEnvelope(envelopeId: string, opts: { force: boolean }): Promise<FinishSealingResult> {
   const admin = createAdminClient();
@@ -2983,6 +2995,7 @@ export async function completeEnvelope(envelopeId: string, opts: { force: boolea
       break;
     case "completed":
       await ensureCompletionNotices(admin, envelopeId);
+      agreementFollowThrough(admin, envelopeId);
       return "already_completed";
     case "not_completing":
     case "not_found":
@@ -3319,6 +3332,7 @@ export async function completeEnvelope(envelopeId: string, opts: { force: boolea
 
   // ── 9. Revalidate; notices after the response ──
   revalidateDocuments();
+  agreementFollowThrough(admin, env.id);
   const completedAt = isoMs(new Date());
   later("completion_notices", env.id, () =>
     sendCompletionNotices(admin, {

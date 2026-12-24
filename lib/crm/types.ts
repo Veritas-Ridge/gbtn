@@ -31,6 +31,11 @@ export const LIFECYCLE_LABEL: Record<LifecycleStage, string> = {
 export type CrmCompany = {
   id: string;
   name: string;
+  legal_name: string | null;
+  /** As written in a contract, article included. */
+  entity_type: string | null;
+  /** The client workspace this company became, if any. */
+  client_id: string | null;
   domain: string | null;
   website: string | null;
   phone: string | null;
@@ -91,6 +96,7 @@ export type CrmStage = {
   probability: number;
   is_won: boolean;
   is_lost: boolean;
+  is_signature: boolean;
   created_at: string;
 };
 
@@ -124,6 +130,9 @@ export type CrmDeal = {
   expected_close: string | null;
   closed_at: string | null;
   lost_reason: string | null;
+  offer_rung: OfferRung | null;
+  start_date: string | null;
+  term_days: number | null;
   notes: string | null;
   custom: Record<string, unknown>;
   created_at: string;

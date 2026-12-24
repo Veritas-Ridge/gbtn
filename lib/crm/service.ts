@@ -171,6 +171,36 @@ export async function listDeals(db: DB, status = "open"): Promise<CrmDealJoined[
   return (data as CrmDealJoined[]) ?? [];
 }
 
+export async function getCompanyDeals(db: DB, companyId: string): Promise<(CrmDeal & { stage: { name: string } | null })[]> {
+  const { data } = await db
+    .from("crm_deals")
+    .select("*, stage:crm_stages(name)")
+    .eq("company_id", companyId)
+    .order("updated_at", { ascending: false });
+  return (data as (CrmDeal & { stage: { name: string } | null })[]) ?? [];
+}
+
+export async function getDealTasks(db: DB, dealId: string): Promise<CrmTask[]> {
+  const { data } = await db
+    .from("crm_tasks")
+    .select("*")
+    .eq("deal_id", dealId)
+    .eq("status", "open")
+    .order("due_at", { ascending: true, nullsFirst: false });
+  return (data as CrmTask[]) ?? [];
+}
+
+/** Newest first, for a deal or a company page. */
+export async function getActivities(
+  db: DB,
+  by: { dealId: string } | { companyId: string },
+  limit = 60
+): Promise<CrmActivity[]> {
+  const q = db.from("crm_activities").select("*").order("occurred_at", { ascending: false }).limit(limit);
+  const { data } = await ("dealId" in by ? q.eq("deal_id", by.dealId) : q.eq("company_id", by.companyId));
+  return (data as CrmActivity[]) ?? [];
+}
+
 export async function getDeal(db: DB, id: string): Promise<CrmDealJoined | null> {
   const { data } = await db
     .from("crm_deals")

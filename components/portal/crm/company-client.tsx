@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, ErrorText, Field, Modal, TextArea, TextInput } from "./ui";
-import { createCompany } from "@/lib/crm/actions";
+import { createCompany, updateCompany } from "@/lib/crm/actions";
 
 export function NewCompanyButton() {
   const router = useRouter();
@@ -65,5 +65,56 @@ export function NewCompanyButton() {
         </div>
       </Modal>
     </>
+  );
+}
+
+/** The facts an agreement prints, kept on the company so they're typed once. */
+export function CompanyDetailsForm({ id, initial }: {
+  id: string;
+  initial: { name: string; legal_name: string; entity_type: string; address: string; phone: string; website: string; notes: string };
+}) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [f, setF] = useState(initial);
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => {
+    setSaved(false);
+    setF((x) => ({ ...x, [k]: e.target.value }));
+  };
+  function save() {
+    setError("");
+    start(async () => {
+      const blank = (v: string) => v.trim() || null;
+      const res = await updateCompany(id, {
+        name: f.name.trim(),
+        legal_name: blank(f.legal_name),
+        entity_type: blank(f.entity_type),
+        // Untouched addresses keep whatever parts they were imported with.
+        ...(f.address === initial.address ? {} : { address: f.address.trim() ? { line: f.address.trim() } : {} }),
+        phone: blank(f.phone),
+        website: blank(f.website),
+        notes: blank(f.notes),
+      });
+      if (!res.ok) return setError(res.error);
+      setSaved(true);
+      router.refresh();
+    });
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <Field label="Name"><TextInput value={f.name} onChange={set("name")} /></Field>
+      <Field label="Legal name" hint="Exactly as registered with the state."><TextInput value={f.legal_name} onChange={set("legal_name")} /></Field>
+      <Field label="Entity type, as written" hint="Example: an Arizona limited liability company"><TextInput value={f.entity_type} onChange={set("entity_type")} /></Field>
+      <Field label="Address"><TextInput value={f.address} onChange={set("address")} /></Field>
+      <Field label="Phone"><TextInput value={f.phone} onChange={set("phone")} /></Field>
+      <Field label="Website"><TextInput value={f.website} onChange={set("website")} /></Field>
+      <Field label="Notes"><TextArea value={f.notes} onChange={set("notes")} /></Field>
+      <ErrorText>{error}</ErrorText>
+      <div className="flex items-center gap-3">
+        <Button disabled={pending || !f.name.trim()} onClick={save}>{pending ? "Saving…" : "Save"}</Button>
+        {saved ? <span className="text-xs text-muted" role="status">Saved</span> : null}
+      </div>
+    </div>
   );
 }

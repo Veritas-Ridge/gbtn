@@ -76,7 +76,7 @@ function slugify(s: string): string {
 }
 
 /** Create a client row from a name — same unique-slug loop as provision.ts. */
-async function provisionClientFromName(db: SupabaseClient, name: string): Promise<string> {
+export async function provisionClientFromName(db: SupabaseClient, name: string): Promise<string> {
   const base = name.trim() || "New client";
   let slug = slugify(base);
   for (let i = 1; ; i++) {

@@ -121,7 +121,9 @@ export function DealBoard({
                   onDragStart={() => setDragId(d.id)}
                   className="cursor-grab rounded-xl border border-line bg-white p-3 ring-soft active:cursor-grabbing"
                 >
-                  <p className="text-sm font-semibold text-ink">{d.title}</p>
+                  <Link href={`/portal/crm/deals/${d.id}`} draggable={false} className="text-sm font-semibold text-ink hover:underline">
+                    {d.title}
+                  </Link>
                   <p className="mt-0.5 text-xs text-muted">
                     {d.company?.name ?? (d.contact ? contactName(d.contact) : "—")}
                   </p>
@@ -132,7 +134,7 @@ export function DealBoard({
                         href={`/portal/crm/contacts/${d.contact.id}`}
                         className="text-xs text-brand-700 hover:underline"
                       >
-                        open
+                        contact
                       </Link>
                     ) : null}
                   </div>

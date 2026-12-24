@@ -8,6 +8,7 @@ const TABS = [
   { label: "Contacts", href: "/portal/crm/contacts", adminOnly: false },
   { label: "Companies", href: "/portal/crm/companies", adminOnly: false },
   { label: "Deals", href: "/portal/crm/deals", adminOnly: false },
+  { label: "Agreements", href: "/portal/crm/agreements", adminOnly: false },
   { label: "Tasks", href: "/portal/crm/tasks", adminOnly: false },
   { label: "Cases", href: "/portal/crm/cases", adminOnly: false },
   { label: "Campaigns", href: "/portal/crm/campaigns", adminOnly: false },
