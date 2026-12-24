@@ -6,10 +6,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // platform secret (e.g. the Anthropic key) can never reach the browser — these
 // only run server-side, behind an admin check.
 
-// Providers whose secret is stored in Vault under this one key. "twilio" and
-// "callrail" and "microsoft" store a JSON blob (see readPlatformJson) since they need several
+// Providers whose secret is stored in Vault under this one key. "twilio",
+// "callrail", "microsoft" and "calendly" store a JSON blob (see readPlatformJson) since they need several
 // values; "anthropic" stores a single API key string.
-export type PlatformProvider = "anthropic" | "twilio" | "callrail" | "microsoft";
+export type PlatformProvider = "anthropic" | "twilio" | "callrail" | "microsoft" | "calendly";
 
 export async function storePlatformSecret(
   provider: PlatformProvider,

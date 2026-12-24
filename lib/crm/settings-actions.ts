@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { readPlatformJson, storePlatformJson } from "@/lib/integrations/platform-secrets";
+import { connectCalendly, disconnectCalendly } from "./calendly";
 import type { MicrosoftConfig } from "./mail/microsoft";
 import type { TwilioConfig } from "./twilio";
 import type { ActionResult } from "./types";
@@ -64,6 +65,29 @@ export async function saveMicrosoftConfig(input: Partial<MicrosoftConfig>): Prom
     if (guid.test(next.clientSecret)) return { ok: false, error: "That's the secret's ID. Paste the secret's Value instead." };
     await storePlatformJson("microsoft", next);
     revalidatePath("/portal/crm", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Connects Calendly, or reconnects with the saved token when the field is blank. */
+export async function connectCalendlyAction(input: { token: string }): Promise<ActionResult<{ event: string }>> {
+  try {
+    const session = await assertAdmin();
+    const { eventName } = await connectCalendly(input.token.trim(), session.user.id);
+    revalidatePath("/portal/crm/settings");
+    return { ok: true, data: { event: eventName } };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function disconnectCalendlyAction(): Promise<ActionResult> {
+  try {
+    await assertAdmin();
+    await disconnectCalendly();
+    revalidatePath("/portal/crm/settings");
     return { ok: true };
   } catch (e) {
     return fail(e);

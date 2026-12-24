@@ -3,7 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Badge, Button, ErrorText, Field, TextInput } from "./ui";
-import { saveTwilioConfig, saveCallRailConfig, saveMicrosoftConfig } from "@/lib/crm/settings-actions";
+import {
+  connectCalendlyAction,
+  disconnectCalendlyAction,
+  saveCallRailConfig,
+  saveMicrosoftConfig,
+  saveTwilioConfig,
+} from "@/lib/crm/settings-actions";
+import type { CalendlyStatus } from "@/lib/crm/calendly";
 
 export function TwilioForm({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -160,6 +167,102 @@ export function MicrosoftForm({ configured, redirectUri }: { configured: boolean
         {msg ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700" role="status">{msg}</p> : null}
         <div className="flex justify-end">
           <Button onClick={submit} disabled={pending}>{pending ? "Saving…" : "Save Microsoft"}</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const CALENDLY_BADGE: Record<CalendlyStatus["state"], { tone: "green" | "amber" | "red" | "neutral"; label: string }> = {
+  off: { tone: "neutral", label: "Not connected" },
+  active: { tone: "green", label: "Connected" },
+  retrying: { tone: "amber", label: "Retrying" },
+  stopped: { tone: "red", label: "Stopped" },
+  unknown: { tone: "amber", label: "Can't check" },
+};
+
+const CALENDLY_NOTE: Partial<Record<CalendlyStatus["state"], string>> = {
+  retrying: "Some bookings haven't reached the CRM yet. Calendly keeps trying for 24 hours, then stops.",
+  stopped: "Calendly is no longer sending bookings here. Reconnect, then add any calls booked since by hand.",
+  unknown: "Calendly didn't answer just now. Bookings may still be coming through. Refresh in a minute.",
+};
+
+export function CalendlyForm({ status }: { status: CalendlyStatus }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  const [msg, setMsg] = useState("");
+  const [token, setToken] = useState("");
+  const saved = status.state !== "off";
+  const badge = CALENDLY_BADGE[status.state];
+  const note = CALENDLY_NOTE[status.state];
+
+  function run(work: () => Promise<{ ok: true; note: string } | { ok: false; error: string }>) {
+    setError("");
+    setMsg("");
+    start(async () => {
+      const res = await work();
+      if (!res.ok) return setError(res.error);
+      setMsg(res.note);
+      setToken("");
+      router.refresh();
+    });
+  }
+
+  const connect = () =>
+    run(async () => {
+      const res = await connectCalendlyAction({ token });
+      return res.ok ? { ok: true, note: `Connected. New bookings for "${res.data?.event}" will show up here.` } : res;
+    });
+
+  const disconnect = () => {
+    if (!window.confirm("Disconnect Calendly? New bookings will stop reaching the CRM.")) return;
+    run(async () => {
+      const res = await disconnectCalendlyAction();
+      return res.ok ? { ok: true, note: "Calendly disconnected." } : res;
+    });
+  };
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-bold text-ink">Calendly (booked calls)</h2>
+        <Badge tone={badge.tone}>{badge.label}</Badge>
+      </div>
+      <p className="mt-1 mb-4 text-sm text-muted">
+        {saved && status.eventName
+          ? `Bookings for "${status.eventName}" go to the contact's timeline, and new prospects get a deal.`
+          : "Puts every booked call on the contact's timeline and opens a deal for new prospects."}
+      </p>
+      <div className="flex flex-col gap-3">
+        {note ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">{note}</p> : null}
+        <Field
+          label="Personal access token"
+          hint={saved ? "leave blank to reconnect with the saved one" : "Calendly → Integrations → API and webhooks"}
+        >
+          <TextInput
+            type="password"
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            placeholder="••••••••"
+            autoComplete="off"
+          />
+        </Field>
+        <p className="text-xs text-muted">
+          Scopes to select: users:read, event_types:read, scheduled_events:read and webhooks:write. The token is stored
+          encrypted.
+        </p>
+        <ErrorText>{error}</ErrorText>
+        {msg ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">{msg}</p> : null}
+        <div className="flex justify-end gap-2">
+          {saved ? (
+            <Button variant="ghost" onClick={disconnect} disabled={pending}>
+              Disconnect
+            </Button>
+          ) : null}
+          <Button onClick={connect} disabled={pending || (!saved && !token.trim())}>
+            {pending ? "Working…" : saved ? "Reconnect" : "Connect Calendly"}
+          </Button>
         </div>
       </div>
     </div>

@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { readCalendlyConfig } from "@/lib/crm/calendly";
+import { parseDelivery, toBooking, verifyCalendlySignature } from "@/lib/crm/calendly-booking";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+// Bookings and cancellations from Calendly. The signature is the only gate.
+//
+// Status codes matter here. Calendly retries anything but a 2xx for 24 hours
+// and then turns the whole connection off, so only a failure that a retry can
+// fix may answer with an error. Never answer 410: that deletes the connection.
+export async function POST(req: Request) {
+  const signature = req.headers.get("calendly-webhook-signature");
+  if (!signature) return NextResponse.json({ error: "invalid signature" }, { status: 403 });
+
+  let config: Awaited<ReturnType<typeof readCalendlyConfig>>;
+  try {
+    config = await readCalendlyConfig();
+  } catch (e) {
+    console.error("calendly webhook: could not read the connection:", e);
+    return NextResponse.json({ error: "try again" }, { status: 503 });
+  }
+  if (!config) return NextResponse.json({ error: "not connected" }, { status: 503 });
+
+  const raw = await req.text();
+  if (!verifyCalendlySignature(raw, signature, config.signingKey)) {
+    return NextResponse.json({ error: "invalid signature" }, { status: 403 });
+  }
+
+  const delivery = parseDelivery(raw);
+  if (!delivery) {
+    // Signed by Calendly but not in a shape we know. A retry would be the same.
+    console.error("calendly webhook: unreadable delivery");
+    return NextResponse.json({ ok: true, result: "ignored" });
+  }
+  if (delivery.payload.scheduled_event.event_type !== config.eventTypeUri) {
+    return NextResponse.json({ ok: true, result: "ignored" });
+  }
+
+  const { data, error } = await createAdminClient().rpc("crm_ingest_booking", {
+    p: toBooking(delivery, { connectedAt: config.connectedAt, owner: config.owner || null }),
+  });
+  if (error) {
+    console.error("calendly webhook: could not save a booking:", error.code, error.message);
+    return NextResponse.json({ error: "try again" }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true, result: data });
+}
