@@ -107,14 +107,62 @@ export const platforms = [
 ] as const;
 
 // GBTN clients, past and present (scrolling band on Home and Results).
-export const clients: readonly { name: string; note?: string; href: string }[] = [
-  { name: "Floor Daddy", note: "Flooring sales & installation", href: "https://floordaddy.com/" },
-  { name: "Best Landscaping Groups", note: "Landscaping", href: "https://bestlandscapinggroups.com/" },
-  { name: "Air Lily", note: "Heating & cooling", href: "https://airlily.com/" },
-  { name: "Tempe Design Center", note: "Building materials", href: "https://tempedesigncenter.com/" },
-  { name: "Hungry Investments", note: "Real estate development", href: "https://hungry-inc.com/" },
-  { name: "Empresarios", href: "https://joinempresarios.com/" },
-  { name: "MarcorSEN Engineering", note: "Forensic structural engineering", href: "https://www.marcorforensicexpert.com/" },
+// Logos live in public/clients at 2x; width/height are the display size. `dark`
+// sets a light-on-dark logo on a navy tile; `withName` keeps the name beside an
+// icon-only mark. A client without a logo shows its name in type.
+export type ClientLogo = {
+  src: string;
+  width: number;
+  height: number;
+  dark?: boolean;
+  withName?: boolean;
+};
+
+export const clients: readonly {
+  name: string;
+  note?: string;
+  href: string;
+  logo?: ClientLogo;
+}[] = [
+  {
+    name: "Floor Daddy",
+    note: "Flooring sales & installation",
+    href: "https://floordaddy.com/",
+    logo: { src: "/clients/floor-daddy.webp", width: 210, height: 80 },
+  },
+  {
+    name: "Best Landscaping Groups",
+    note: "Landscaping",
+    href: "https://bestlandscapinggroups.com/",
+  },
+  {
+    name: "Air Lily",
+    note: "Heating & cooling",
+    href: "https://airlily.com/",
+    logo: { src: "/clients/air-lily.webp", width: 170, height: 64 },
+  },
+  {
+    name: "Tempe Design Center",
+    note: "Building materials",
+    href: "https://tempedesigncenter.com/",
+    logo: { src: "/clients/tempe-design-center.webp", width: 64, height: 64, withName: true },
+  },
+  {
+    name: "Hungry Investments",
+    note: "Real estate development",
+    href: "https://hungry-inc.com/",
+    logo: { src: "/clients/hungry-investments.webp", width: 165, height: 48, dark: true },
+  },
+  {
+    name: "Empresarios",
+    href: "https://joinempresarios.com/",
+  },
+  {
+    name: "MarcorSEN Engineering",
+    note: "Forensic structural engineering",
+    href: "https://www.marcorforensicexpert.com/",
+    logo: { src: "/clients/marcorsen.webp", width: 219, height: 56 },
+  },
 ];
 
 // ── Productized engagements (the real GBTN offer ladder) ────────────────────

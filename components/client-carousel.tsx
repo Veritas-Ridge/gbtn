@@ -4,7 +4,7 @@ import { useState } from "react";
 import { clients } from "@/lib/site";
 
 /**
- * Continuously scrolling band of client names. The list renders twice so the
+ * Continuously scrolling band of client logos (or names, where we have no logo). The list renders twice so the
  * loop is seamless; the second copy is hidden from assistive tech and the tab
  * order. Pauses on hover, on keyboard focus and via the button, and becomes a
  * plain wrapped list when the visitor prefers reduced motion (globals.css).
@@ -45,8 +45,23 @@ export function ClientCarousel() {
                   tabIndex={copy ? -1 : undefined}
                   className="flex flex-col items-center text-ink/80 hover:text-crimson"
                 >
-                  <span className="whitespace-nowrap text-xl font-bold tracking-tight">
-                    {c.name}
+                  <span className="flex h-20 items-center gap-3">
+                    {c.logo ? (
+                      <img
+                        src={c.logo.src}
+                        width={c.logo.width}
+                        height={c.logo.height}
+                        alt={c.logo.withName ? "" : c.name}
+                        className={`max-w-none ${
+                          c.logo.dark ? "box-content rounded-md bg-navy px-4 py-2" : ""
+                        }`}
+                      />
+                    ) : null}
+                    {!c.logo || c.logo.withName ? (
+                      <span className="whitespace-nowrap text-xl font-bold tracking-tight">
+                        {c.name}
+                      </span>
+                    ) : null}
                   </span>
                   {c.note ? (
                     <span className="mt-1 whitespace-nowrap text-[11px] font-medium uppercase tracking-wide text-muted">
