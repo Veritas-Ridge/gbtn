@@ -5,6 +5,7 @@ import { arizonaToday, daysBetween, engagementBucket, fmtDay, isDraftEngagementS
 import { addDays } from "./agreements/model";
 import { getEnvelopeView, listAgreements } from "./agreements/service";
 import { isOverdue } from "./billing/model";
+import { INBOUND_ACTIVITY } from "./lead-report";
 import { contactName } from "./types";
 
 // The Today screen: everything waiting on GBTN, in one list, worst first.
@@ -132,11 +133,14 @@ async function leads(db: DB, today: string): Promise<TodayItem[]> {
     }[];
   const latest = new Map<string, string>();
   if (rows.length) {
-    const subs = ok(await db.from("crm_activities").select("contact_id, body, occurred_at").eq("type", "form_submission")
+    const subs = ok(await db.from("crm_activities").select("contact_id, type, subject, body, occurred_at").or(INBOUND_ACTIVITY)
       .in("contact_id", rows.map((c) => c.id)).order("occurred_at", { ascending: false }).limit(500));
-    for (const s of subs) if (!latest.has(s.contact_id as string)) latest.set(s.contact_id as string, (s.body as string | null) ?? "");
+    for (const s of subs) if (!latest.has(s.contact_id as string)) {
+      // A booking's subject says when the call is. A form's only says which form.
+      latest.set(s.contact_id as string, ((s.type === "meeting" ? s.subject : s.body) as string | null) ?? "");
+    }
   }
-  // A lead is someone who wrote in, not a contact staff typed in or imported.
+  // A lead is someone who wrote in or booked a call, not a contact staff typed in or imported.
   return rows.filter((c) => latest.has(c.id)).map((c) => {
     const age = daysBetween(arizonaDay(c.created_at), today);
     const message = (latest.get(c.id) ?? "").replace(/\s+/g, " ").trim();
@@ -266,7 +270,7 @@ export async function loadToday(db: DB, session: SessionContext, opts: { everyon
     section("clients", "Clients", "/portal/crm/companies", () => clients(db, session.isAdmin, today)),
     ...(session.isAdmin ? [section("invoices", "Late invoices", "/portal/crm/profit", () => lateInvoices(db, today))] : []),
     section("deals", "Deals gone quiet", "/portal/crm/deals", () => quietDeals(db, today)),
-    section("leads", "New website leads", "/portal/crm/contacts?stage=lead", () => leads(db, today)),
+    section("leads", "New leads", "/portal/crm/contacts?stage=lead", () => leads(db, today)),
   ]);
   return { meetings: m, sections, openCount: sections.reduce((n, s) => n + s.items.length + s.more, 0) };
 }

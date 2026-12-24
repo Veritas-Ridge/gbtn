@@ -2,6 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
+import { LEAD_PERIODS, LeadSources } from "@/components/portal/crm/lead-sources";
+import { loadLeadReport } from "@/lib/crm/lead-report";
 import { getDashboard, getStages } from "@/lib/crm/service";
 import { getOpenEngagementRungCounts } from "@/lib/crm/engagements";
 import { formatCurrency, relativeTime } from "@/lib/format";
@@ -40,12 +42,16 @@ function CountRow({ label, value }: { label: string; value: number }) {
   );
 }
 
-export default async function CrmOverview() {
+export default async function CrmOverview({ searchParams }: { searchParams: Promise<{ leads?: string }> }) {
+  const { leads } = await searchParams;
+  const period = LEAD_PERIODS.find((p) => p.key === leads) ?? LEAD_PERIODS[0];
+  const since = period.days === null ? null : new Date(Date.now() - period.days * 864e5).toISOString();
   const db = await createClient();
-  const [d, stages, rungs] = await Promise.all([
+  const [d, stages, rungs, leadReport] = await Promise.all([
     getDashboard(db),
     getStages(db),
     getOpenEngagementRungCounts(db),
+    loadLeadReport(db, since),
   ]);
 
   // Open deals by stage. Every stage holding an open deal is listed — including
@@ -126,6 +132,8 @@ export default async function CrmOverview() {
           </p>
         </div>
       </div>
+
+      <LeadSources report={leadReport} period={period} />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         {/* Pipeline by lifecycle */}
