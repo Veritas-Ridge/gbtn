@@ -10,7 +10,7 @@ import {
   Card,
 } from "@/components/ui";
 import { ProcessSteps, CtaBand } from "@/components/sections";
-import { site, stats, primaryCta, gutCheckCta, hvacPage, valuationGuide } from "@/lib/site";
+import { site, stats, primaryCta, gutCheckCta, hvacPage, valuationGuide, cashGuide } from "@/lib/site";
 import { pageMetadata, serviceSchema } from "@/lib/seo";
 
 const DESCRIPTION =
@@ -253,6 +253,12 @@ export default function HvacPage() {
                 className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
               >
                 Get the free scorecard <Arrow />
+              </Link>
+              <Link
+                href={cashGuide.href}
+                className="mt-3 flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
+              >
+                Get the 13 week cash template <Arrow />
               </Link>
             </div>
             <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">

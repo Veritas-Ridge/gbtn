@@ -79,6 +79,13 @@ export const valuationGuide = {
   href: "/guides/hvac-business-valuation",
 } as const;
 
+/** Search guide with the free Excel template. */
+export const cashGuide = {
+  label: "13 week cash flow template",
+  href: "/guides/13-week-cash-flow-forecast",
+  template: "/downloads/gbtn-13-week-cash-flow-template.xlsx",
+} as const;
+
 // Top-line credibility stats (the founder's resume figures), ordered for a home
 // services owner: margin and cash first, deal experience last.
 export const stats = [
