@@ -26,7 +26,8 @@ export const site = {
     phoneHref: "tel:+14804078503",
     linkedin: "https://www.linkedin.com/in/tylermarkbriggs",
     youtube: "https://www.youtube.com/@Growthbythenumbers",
-    calendly: "", // TODO: add scheduling link. When set, every "Book a call" button goes straight to it.
+    // Every "Book a 30 minute call" button opens this. Blank falls back to /contact.
+    calendly: "https://calendly.com/tyler-tylermbriggs/30min",
   },
 } as const;
 
