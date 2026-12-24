@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import {
   Container,
   Section,
@@ -7,12 +6,14 @@ import {
 } from "@/components/ui";
 import { StatBar, CtaBand } from "@/components/sections";
 import { results } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Results",
+export const metadata = pageMetadata({
+  title: "Fractional CFO Results in Home Services · GBTN",
   description:
-    "Real outcomes from inside PE-backed and founder-led companies: $30M to $100M+ in revenue, 18% annual EBITDA growth, 20+ integrated acquisitions.",
-};
+    "What our founder's finance leadership produced: HVAC revenue scaled from $30M to $100M+, 18% annual EBITDA growth and $2M+ in annual savings.",
+  path: "/results",
+});
 
 export default function ResultsPage() {
   return (
@@ -23,7 +24,7 @@ export default function ResultsPage() {
         <div className="glow absolute inset-x-0 -top-24 h-80" />
         <Container className="relative py-20 sm:py-28">
           <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow>Results</Eyebrow>
+            <Eyebrow dark>Results</Eyebrow>
             <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
               The numbers behind the numbers.
             </h1>

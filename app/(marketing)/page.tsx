@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import {
   Container,
   Section,
@@ -29,6 +30,13 @@ import {
 } from "@/lib/site";
 import { GUT_CHECK, PILLARS } from "@/lib/gut-check";
 
+export const metadata = pageMetadata({
+  title: "Growth by the Numbers · Fractional CFO for Home Services",
+  description:
+    "Fractional CFO for HVAC, plumbing, electrical and roofing companies doing $5M to $50M. Know your margin by job and crew, and your cash 13 weeks out.",
+  path: "/",
+});
+
 export default function HomePage() {
   return (
     <>
@@ -45,7 +53,7 @@ export default function HomePage() {
             </span>
             <h1 className="animate-fade-up mt-6 text-balance text-4xl font-bold tracking-tight text-white sm:text-6xl">
               {positioning.hero.headline}{" "}
-              <span className="text-gradient">{positioning.hero.accent}</span>
+              <span className="text-rose">{positioning.hero.accent}</span>
             </h1>
             <p className="animate-fade-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
               {positioning.hero.subhead} Founded by Tyler Briggs, former
@@ -53,7 +61,7 @@ export default function HomePage() {
               <span className="font-semibold text-white">$30M to $100M+</span>.
             </p>
             <div className="animate-fade-up mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button href={primaryCta.href} variant="primary">
+              <Button href={primaryCta.href} variant="onDark">
                 {primaryCta.label} <Arrow />
               </Button>
               <Button href={gutCheckCta.href} variant="light">
@@ -223,7 +231,7 @@ export default function HomePage() {
                 key={p.key}
                 className="rounded-2xl border border-white/10 bg-white/[0.03] p-7 backdrop-blur"
               >
-                <span className="text-gradient text-3xl font-bold tracking-tight">
+                <span className="text-rose text-3xl font-bold tracking-tight">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="mt-3 text-lg font-semibold text-white">
@@ -232,7 +240,7 @@ export default function HomePage() {
                 <p className="mt-2 text-sm leading-relaxed text-white/60">
                   {p.body}
                 </p>
-                <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-400">
+                <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-brand-300">
                   {p.headline}
                 </p>
               </li>
@@ -241,7 +249,7 @@ export default function HomePage() {
 
           <div className="mt-10 flex flex-col gap-6 rounded-2xl border border-white/10 bg-white/[0.03] p-7 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-400">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
                 The Gut Check scorecard
               </p>
               <p className="mt-3 text-sm leading-relaxed text-white/70">
@@ -251,7 +259,7 @@ export default function HomePage() {
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-              <Button href={gutCheckCta.href} variant="primary">
+              <Button href={gutCheckCta.href} variant="onDark">
                 {gutCheckCta.label} <Arrow />
               </Button>
               <Button href="/metrics" variant="light">

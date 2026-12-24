@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import {
   Container,
   Section,
@@ -19,12 +18,14 @@ import {
   gutCheckCta,
 } from "@/lib/site";
 import { GUT_CHECK } from "@/lib/gut-check";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Services",
+export const metadata = pageMetadata({
+  title: "Fractional CFO Services for HVAC and the Trades · GBTN",
   description:
-    "Fractional CFO engagements for home service companies: a 2 to 4 week profit diagnostic, a weekly operating scorecard, and investor-grade finance for platforms preparing for PE.",
-};
+    "Fractional CFO services for home service companies doing $5M to $50M: a profit diagnostic, a weekly scorecard your team runs, and PE ready finance.",
+  path: "/services",
+});
 
 export default function ServicesPage() {
   return (
@@ -35,10 +36,10 @@ export default function ServicesPage() {
         <div className="glow absolute inset-x-0 -top-24 h-80" />
         <Container className="relative py-20 text-center sm:py-28">
           <div className="mx-auto max-w-3xl">
-            <Eyebrow>Services</Eyebrow>
+            <Eyebrow dark>Fractional CFO services</Eyebrow>
             <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
               From {GUT_CHECK.name} to{" "}
-              <span className="text-gradient">{GUT_CHECK.fixName}.</span>
+              <span className="text-rose">{GUT_CHECK.fixName}.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
               Built for HVAC, plumbing, electrical and roofing companies doing
