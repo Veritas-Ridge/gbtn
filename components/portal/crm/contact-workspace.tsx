@@ -16,6 +16,8 @@ import {
   createCase,
   closeCase,
 } from "@/lib/crm/actions";
+import { setContactChannel } from "@/lib/crm/lead-actions";
+import { CHANNELS, type FoundThrough } from "@/lib/crm/channels";
 import { aiSummarize, aiNextAction, aiDraft, aiScore } from "@/lib/crm/ai-actions";
 import {
   contactName,
@@ -51,6 +53,7 @@ export function ContactWorkspace({
   deals,
   cases,
   lastEnrollment,
+  found,
   companies,
 }: {
   contact: CrmContactWithCompany;
@@ -59,6 +62,8 @@ export function ContactWorkspace({
   deals: CrmDeal[];
   cases: CrmCase[];
   lastEnrollment: CrmEnrollmentWithCampaign | null;
+  /** Null when it couldn't load. */
+  found: FoundThrough | null;
   companies: { id: string; name: string }[];
 }) {
   return (
@@ -69,7 +74,7 @@ export function ContactWorkspace({
         <Timeline items={timeline} />
       </div>
       <div className="flex flex-col gap-5">
-        <Details contact={contact} companies={companies} />
+        <Details contact={contact} found={found} companies={companies} />
         <AiPanel contact={contact} />
         <Cases contactId={contact.id} cases={cases} />
         <Tasks contactId={contact.id} tasks={tasks} />
@@ -353,9 +358,11 @@ function AiPanel({ contact }: { contact: CrmContactWithCompany }) {
 
 function Details({
   contact,
+  found,
   companies,
 }: {
   contact: CrmContactWithCompany;
+  found: FoundThrough | null;
   companies: { id: string; name: string }[];
 }) {
   const router = useRouter();
@@ -408,7 +415,27 @@ function Details({
               ))}
             </Select>
           </Field>
+          {found ? (
+            <Field label="Found us through">
+              <Select
+                value={found.chosen ?? ""}
+                disabled={pending}
+                onChange={(e) => {
+                  const channel = e.target.value || null;
+                  run(() => setContactChannel(contact.id, channel));
+                }}
+              >
+                <option value="">{found.chosen ? `Undo my choice (${found.automatic})` : found.automatic}</option>
+                {CHANNELS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </Select>
+            </Field>
+          ) : null}
           <dl className="flex flex-col gap-1.5 text-sm">
+            {found?.heardFrom ? <Row label="In their words" value={found.heardFrom} /> : null}
+            {found?.page ? <Row label="First page" value={found.page} /> : null}
+            {found?.campaign ? <Row label="Campaign" value={found.campaign} /> : null}
             <Row label="Email" value={contact.email} />
             <Row label="Phone" value={contact.phone} />
             <Row label="Title" value={contact.title} />

@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { assertStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { CHANNEL_KEY, CHANNELS } from "./channels";
 import type { ActionResult } from "./types";
 
 // Sorting new leads, and putting companies away. Nothing here deletes: junk is
@@ -62,6 +63,30 @@ export async function junkLead(contactId: string): Promise<ActionResult> {
       }
     }
     refresh();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Staff know how someone found us better than a link does. Null goes back to what was recorded. */
+export async function setContactChannel(contactId: string, channel: string | null): Promise<ActionResult> {
+  try {
+    await assertStaff();
+    if (!Uuid.safeParse(contactId).success) return { ok: false, error: "Contact not found." };
+    if (channel !== null && !CHANNELS.includes(channel)) return { ok: false, error: "Pick one from the list." };
+    const db = await createClient();
+    const { data, error } = await db.from("crm_contacts").select("custom").eq("id", contactId).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) return { ok: false, error: "That contact no longer exists." };
+    const custom = { ...((data.custom as Record<string, unknown> | null) ?? {}) };
+    if (channel) custom[CHANNEL_KEY] = channel;
+    else delete custom[CHANNEL_KEY];
+    const { error: uErr } = await db.from("crm_contacts").update({ custom }).eq("id", contactId);
+    if (uErr) throw new Error(uErr.message);
+    refresh();
+    revalidatePath(`${CRM}/contacts/${contactId}`);
+    revalidatePath(`${CRM}/overview`);
     return { ok: true };
   } catch (e) {
     return fail(e);
