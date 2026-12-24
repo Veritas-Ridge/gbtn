@@ -1,20 +1,22 @@
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
-import { TwilioForm, CallRailForm, MicrosoftForm } from "@/components/portal/crm/settings-forms";
+import { TwilioForm, CalendlyForm, CallRailForm, MicrosoftForm } from "@/components/portal/crm/settings-forms";
 import { Badge } from "@/components/portal/crm/ui";
 import { platformIntegrationInfo } from "@/lib/integrations/platform-secrets";
 import { mailRedirectUri } from "@/lib/crm/mail/microsoft";
+import { calendlyStatus } from "@/lib/crm/calendly";
 import { appBaseUrl } from "@/lib/crm/comms";
 import { requireAdmin } from "@/lib/auth";
 
 export default async function CrmSettings() {
   // Integration credentials are admin-only; employees are bounced to CRM home.
   await requireAdmin();
-  const [twilio, callrail, anthropic, microsoft] = await Promise.all([
+  const [twilio, callrail, anthropic, microsoft, calendly] = await Promise.all([
     platformIntegrationInfo("twilio"),
     platformIntegrationInfo("callrail"),
     platformIntegrationInfo("anthropic"),
     platformIntegrationInfo("microsoft"),
+    calendlyStatus(),
   ]);
   const base = appBaseUrl();
 
@@ -28,11 +30,12 @@ export default async function CrmSettings() {
 
   return (
     <PortalShell wide>
-      <PortalHeader title="CRM Settings" subtitle="Connect email, calendar, texting and call tracking." />
+      <PortalHeader title="CRM Settings" subtitle="Connect email, calendar, booked calls, texting and call tracking." />
       <CrmNav />
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
         <MicrosoftForm configured={microsoft.configured} redirectUri={mailRedirectUri()} />
+        <CalendlyForm status={calendly} />
         <TwilioForm configured={twilio.configured} />
         <CallRailForm configured={callrail.configured} />
         <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
