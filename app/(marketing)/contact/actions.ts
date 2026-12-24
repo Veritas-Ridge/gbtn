@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail, emailLayout, CONTACT_NOTIFY_TO } from "@/lib/email";
 import { ingestFormSubmission } from "@/lib/crm/service";
+import { looksLikePitch } from "@/lib/spam";
 import { attributionMeta, describeAttribution, parseAttribution } from "@/lib/attribution";
 
 export type ContactState = { ok?: boolean; error?: string };
@@ -52,6 +53,7 @@ export async function submitContactAction(
 
   // 1. Persist first — the lead must survive even if email later fails.
   let submissionId: string | null = null;
+  let pitch = false;
   try {
     const admin = createAdminClient();
     const { data, error } = await admin
@@ -69,16 +71,22 @@ export async function submitContactAction(
     if (error) throw new Error(error.message);
     submissionId = data?.id ?? null;
 
+    // A sales pitch is still saved and emailed, so a wrong guess is never lost.
+    // It only gets a different subject and stays out of the CRM.
+    pitch = await looksLikePitch(d);
+
     // Mirror the lead into the CRM (best-effort; never blocks the submission).
-    await ingestFormSubmission(admin, {
-      name: d.name,
-      email: d.email,
-      company: d.company ?? null,
-      revenue: d.revenue ?? null,
-      message: [d.message, origin.map(([k, v]) => `${k}: ${v}`).join("\n")].filter(Boolean).join("\n\n"),
-      submissionId,
-      meta: { attribution: attributionMeta(visit, d.heardFrom) },
-    });
+    if (!pitch) {
+      await ingestFormSubmission(admin, {
+        name: d.name,
+        email: d.email,
+        company: d.company ?? null,
+        revenue: d.revenue ?? null,
+        message: [d.message, origin.map(([k, v]) => `${k}: ${v}`).join("\n")].filter(Boolean).join("\n\n"),
+        submissionId,
+        meta: { attribution: attributionMeta(visit, d.heardFrom) },
+      });
+    }
   } catch {
     return {
       error:
@@ -91,7 +99,7 @@ export async function submitContactAction(
   const row = (label: string, value: string) =>
     `<tr><td style="padding:4px 14px 4px 0;color:#9a958c;white-space:nowrap">${label}</td><td style="color:#11294a"><strong>${value}</strong></td></tr>`;
   const html = emailLayout({
-    heading: "New inquiry from the website",
+    heading: pitch ? "Likely spam from the website" : "New inquiry from the website",
     bodyHtml: `
       <table role="presentation" cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;">
         ${row("Name", esc(d.name))}
@@ -102,11 +110,13 @@ export async function submitContactAction(
       </table>
       <p style="margin:18px 0 6px;color:#9a958c;font-size:13px">Message</p>
       <p style="margin:0;white-space:pre-wrap;border-left:3px solid #9e2335;padding-left:14px;color:#3a4252">${esc(d.message)}</p>`,
-    footnote: "Reply directly to this email to reach the prospect.",
+    footnote: pitch
+      ? "This reads like a sales pitch, so it wasn't added to the CRM. If it's a real lead, reply to this email and add them there."
+      : "Reply directly to this email to reach the prospect.",
   });
 
   const sent = await sendEmail({
-    subject: `New inquiry from ${d.name}`,
+    subject: `${pitch ? "Likely spam" : "New inquiry"} from ${d.name}`,
     html,
     replyTo: d.email,
   });

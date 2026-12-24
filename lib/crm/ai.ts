@@ -19,16 +19,24 @@ async function anthropic(): Promise<Anthropic | null> {
 }
 
 /** One system + one user turn on the platform key. Used by the CRM's AI helpers. */
-export async function complete(system: string, prompt: string, maxTokens = 1200): Promise<AiText> {
+export async function complete(
+  system: string,
+  prompt: string,
+  maxTokens = 1200,
+  options?: { timeout?: number; maxRetries?: number }
+): Promise<AiText> {
   const c = await anthropic();
   if (!c) return { ok: false, reason: "no_key", message: "No Anthropic key configured." };
   try {
-    const msg = await c.messages.create({
-      model: CRM_MODEL,
-      max_tokens: maxTokens,
-      system,
-      messages: [{ role: "user", content: prompt }],
-    });
+    const msg = await c.messages.create(
+      {
+        model: CRM_MODEL,
+        max_tokens: maxTokens,
+        system,
+        messages: [{ role: "user", content: prompt }],
+      },
+      options
+    );
     if (msg.stop_reason === "refusal") {
       return { ok: false, reason: "refused", message: "The model declined." };
     }
