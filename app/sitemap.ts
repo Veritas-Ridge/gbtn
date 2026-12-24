@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/services",
     "/fractional-cfo-for-hvac",
     "/guides/hvac-business-valuation",
+    "/guides/13-week-cash-flow-forecast",
     "/results",
     "/contact",
     "/metrics",

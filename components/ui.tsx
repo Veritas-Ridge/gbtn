@@ -56,9 +56,12 @@ export function Button({
   href,
   variant = "primary",
   className = "",
+  download = false,
 }: {
   children: ReactNode;
   href: string;
+  /** The href is a file to save, not a page to visit. */
+  download?: boolean;
   variant?: "primary" | "onDark" | "secondary" | "ghost" | "light";
   className?: string;
 }) {
@@ -77,8 +80,16 @@ export function Button({
     light:
       "bg-white/10 text-cream border border-white/20 backdrop-blur hover:bg-white/15",
   };
+  const classes = `${base} ${variants[variant]} ${className}`;
+  if (download) {
+    return (
+      <a href={href} download className={classes}>
+        {children}
+      </a>
+    );
+  }
   return (
-    <Link href={href} className={`${base} ${variants[variant]} ${className}`}>
+    <Link href={href} className={classes}>
       {children}
     </Link>
   );
