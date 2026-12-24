@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail, emailLayout, CONTACT_NOTIFY_TO } from "@/lib/email";
 import { ingestFormSubmission } from "@/lib/crm/service";
+import { attributionMeta, describeAttribution, parseAttribution } from "@/lib/attribution";
 
 export type ContactState = { ok?: boolean; error?: string };
 
@@ -14,6 +15,7 @@ const schema = z.object({
   company: z.string().trim().max(160).optional(),
   revenue: z.string().trim().max(60).optional(),
   message: z.string().trim().min(1, "Add a short message.").max(5000),
+  heardFrom: z.string().trim().max(200).optional(),
 });
 
 function esc(s: string): string {
@@ -36,11 +38,15 @@ export async function submitContactAction(
     company: formData.get("company") || undefined,
     revenue: formData.get("revenue") || undefined,
     message: formData.get("message"),
+    heardFrom: formData.get("heardFrom") || undefined,
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
   }
   const d = parsed.data;
+  // Never a reason to reject a lead: a bad value just reads as unknown.
+  const visit = parseAttribution(formData.get("attribution"));
+  const origin = describeAttribution(visit, d.heardFrom);
 
   const userAgent = (await headers()).get("user-agent")?.slice(0, 500) ?? null;
 
@@ -69,8 +75,9 @@ export async function submitContactAction(
       email: d.email,
       company: d.company ?? null,
       revenue: d.revenue ?? null,
-      message: d.message,
+      message: [d.message, origin.map(([k, v]) => `${k}: ${v}`).join("\n")].filter(Boolean).join("\n\n"),
       submissionId,
+      meta: { attribution: attributionMeta(visit, d.heardFrom) },
     });
   } catch {
     return {
@@ -91,6 +98,7 @@ export async function submitContactAction(
         ${row("Email", `<a href="mailto:${esc(d.email)}" style="color:#16335b">${esc(d.email)}</a>`)}
         ${row("Company", esc(d.company ?? "—"))}
         ${row("Revenue stage", esc(d.revenue ?? "—"))}
+        ${origin.map(([k, v]) => row(k, esc(v))).join("")}
       </table>
       <p style="margin:18px 0 6px;color:#9a958c;font-size:13px">Message</p>
       <p style="margin:0;white-space:pre-wrap;border-left:3px solid #9e2335;padding-left:14px;color:#3a4252">${esc(d.message)}</p>`,

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "How Growth by the Numbers collects, uses, and protects your information, including our SMS/text messaging practices and consent.",
 };
 
-const UPDATED = "November 22, 2026";
+const UPDATED = "December 24, 2026";
 
 /** A section heading + body wrapper for the legal prose. */
 function Clause({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -215,6 +215,12 @@ export default function PrivacyPage() {
               Our website uses cookies and similar technologies to keep you signed in, remember your
               preferences, secure the site, and measure usage. You can control cookies through your
               browser settings; disabling them may affect how parts of the site work.
+            </p>
+            <p>
+              We also save a short note in your browser about how you found us: the first page you
+              visited, the site or campaign that sent you, and your latest visit. We stop using it
+              after 90 days. If you send us a form or open our booking calendar, that note goes with
+              it so we know which of our efforts are working. Clearing your browser data removes it.
             </p>
           </Clause>
 
