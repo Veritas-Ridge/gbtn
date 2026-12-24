@@ -134,6 +134,7 @@ export const clients: readonly {
     name: "Best Landscaping Groups",
     note: "Landscaping",
     href: "https://bestlandscapinggroups.com/",
+    logo: { src: "/clients/best-landscaping-groups.webp", width: 72, height: 72, withName: true },
   },
   {
     name: "Air Lily",
@@ -155,7 +156,9 @@ export const clients: readonly {
   },
   {
     name: "Empresarios",
+    note: "Home service owner community",
     href: "https://joinempresarios.com/",
+    logo: { src: "/clients/empresarios.webp", width: 220, height: 48, dark: true },
   },
   {
     name: "MarcorSEN Engineering",

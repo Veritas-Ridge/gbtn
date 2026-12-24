@@ -51,8 +51,9 @@ export function ClientCarousel() {
                         src={c.logo.src}
                         width={c.logo.width}
                         height={c.logo.height}
+                        style={{ height: c.logo.height }}
                         alt={c.logo.withName ? "" : c.name}
-                        className={`max-w-none ${
+                        className={`max-w-none object-contain ${
                           c.logo.dark ? "box-content rounded-md bg-navy px-4 py-2" : ""
                         }`}
                       />
