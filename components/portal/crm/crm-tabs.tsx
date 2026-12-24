@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { label: "Dashboard", href: "/portal/crm", adminOnly: false },
+  { label: "Today", href: "/portal/crm", adminOnly: false },
   { label: "Contacts", href: "/portal/crm/contacts", adminOnly: false },
   { label: "Companies", href: "/portal/crm/companies", adminOnly: false },
   { label: "Deals", href: "/portal/crm/deals", adminOnly: false },
@@ -12,6 +12,10 @@ const TABS = [
   { label: "Tasks", href: "/portal/crm/tasks", adminOnly: false },
   { label: "Cases", href: "/portal/crm/cases", adminOnly: false },
   { label: "Campaigns", href: "/portal/crm/campaigns", adminOnly: false },
+  { label: "Hours", href: "/portal/crm/hours", adminOnly: false },
+  // Billing and what people cost: platform admins only.
+  { label: "Profit", href: "/portal/crm/profit", adminOnly: true },
+  { label: "Overview", href: "/portal/crm/overview", adminOnly: false },
   // Integration credentials (Twilio/CallRail) are admin-only.
   { label: "Settings", href: "/portal/crm/settings", adminOnly: true },
 ];

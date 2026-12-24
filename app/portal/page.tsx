@@ -444,6 +444,7 @@ export default async function PortalHome({
             showStaffDetail={showStaffDetail}
             showOnboardingItems={canSeeFinancials}
             documentsHref={canSeeFinancials && canSeeDocuments ? docHref : null}
+            clientId={activeClient.id}
           />
         ) : null}
 

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Badge, Button, ErrorText, Field, TextInput } from "./ui";
-import { saveTwilioConfig, saveCallRailConfig } from "@/lib/crm/settings-actions";
+import { saveTwilioConfig, saveCallRailConfig, saveMicrosoftConfig } from "@/lib/crm/settings-actions";
 
 export function TwilioForm({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -101,6 +101,65 @@ export function CallRailForm({ configured }: { configured: boolean }) {
           <Button onClick={submit} disabled={pending}>
             {pending ? "Saving…" : "Save CallRail"}
           </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function MicrosoftForm({ configured, redirectUri }: { configured: boolean; redirectUri: string }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  const [msg, setMsg] = useState("");
+  const empty = { clientId: "", tenantId: "", clientSecret: "" };
+  const [f, setF] = useState(empty);
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
+
+  function submit() {
+    setError("");
+    setMsg("");
+    start(async () => {
+      const res = await saveMicrosoftConfig(f);
+      if (!res.ok) return setError(res.error);
+      setMsg("Saved. Each person can now connect their own email from the Today page.");
+      setF(empty);
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-bold text-ink">Microsoft 365 (email and calendar)</h2>
+        <Badge tone={configured ? "green" : "neutral"}>{configured ? "Set up" : "Not set up"}</Badge>
+      </div>
+      <p className="mt-1 text-sm text-muted">
+        Read only. Acquire keeps the subject, time and direction of email with people in your contacts, never the message itself.
+      </p>
+      <details className="mt-3 text-sm text-muted">
+        <summary className="cursor-pointer font-semibold text-ink">How to set it up</summary>
+        <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5">
+          <li>Open entra.microsoft.com, then App registrations, then New registration. Name it GBTN Acquire and choose this organization only.</li>
+          <li>
+            Set the redirect address type to Web and paste this:
+            <code className="mt-1 block overflow-x-auto rounded-lg bg-paper-soft px-3 py-2 text-xs text-ink">{redirectUri}</code>
+          </li>
+          <li>Under API permissions, add these Microsoft Graph delegated permissions: User.Read, Mail.ReadBasic, Calendars.ReadBasic, offline_access, openid.</li>
+          <li>Under Certificates and secrets, add a client secret and copy its Value.</li>
+          <li>From the Overview page, copy the application ID and the directory ID.</li>
+        </ol>
+      </details>
+      <div className="mt-4 flex flex-col gap-3">
+        <Field label="Application (client) ID"><TextInput value={f.clientId} onChange={set("clientId")} autoComplete="off" /></Field>
+        <Field label="Directory (tenant) ID"><TextInput value={f.tenantId} onChange={set("tenantId")} autoComplete="off" /></Field>
+        <Field label="Client secret value" hint={configured ? "Leave a field blank to keep what's saved." : undefined}>
+          <TextInput type="password" value={f.clientSecret} onChange={set("clientSecret")} autoComplete="off" />
+        </Field>
+        <ErrorText>{error}</ErrorText>
+        {msg ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700" role="status">{msg}</p> : null}
+        <div className="flex justify-end">
+          <Button onClick={submit} disabled={pending}>{pending ? "Saving…" : "Save Microsoft"}</Button>
         </div>
       </div>
     </div>

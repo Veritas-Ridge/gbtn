@@ -4,16 +4,26 @@ import { requireStaff } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { AgreementList } from "@/components/portal/crm/agreement-list";
-import { CompanyDetailsForm } from "@/components/portal/crm/company-client";
+import { ClientAccess } from "@/components/portal/crm/client-access";
+import { ArchiveButton, CompanyDetailsForm } from "@/components/portal/crm/company-client";
+import { Badge } from "@/components/portal/crm/ui";
 import { ActivityPanel } from "@/components/portal/crm/deal-detail";
+import { StaffOnboarding } from "@/components/portal/onboarding-list";
 import { PortalShell } from "@/components/portal/ui";
 import { addressLine, listAgreements } from "@/lib/crm/agreements/service";
 import { getActivities, getCompany, getCompanyContacts, getCompanyDeals } from "@/lib/crm/service";
+import { isOverdue } from "@/lib/crm/billing/model";
+import { companyBilling } from "@/lib/crm/billing/service";
+import { listOnboarding, onboardingView } from "@/lib/engagements/onboarding";
+import { arizonaToday, fmtDay } from "@/lib/engagements/portal-model";
+import { listPortalAccess } from "@/lib/portal-invites/service";
 import { formatCurrency } from "@/lib/format";
 import { contactName, contactInitials, LIFECYCLE_LABEL } from "@/lib/crm/types";
 
+const DOC_LABEL = { invoice: "Invoice", sales_receipt: "Receipt", credit_memo: "Credit", refund: "Refund" } as const;
+
 export default async function CompanyDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requireStaff();
+  const session = await requireStaff();
   const { id } = await params;
   const db = await createClient();
   const company = await getCompany(db, id);
@@ -25,6 +35,15 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
     // The company page still has to work if agreements can't be read.
     listAgreements(createAdminClient(), { companyId: id }).catch(() => []),
   ]);
+  // Logins, onboarding items and billing are for platform admins; employees never get them.
+  // Each is null when it can't be read, so one failure doesn't take the page down.
+  const admin = session.isAdmin ? createAdminClient() : null;
+  const [access, onboarding, billing] = await Promise.all([
+    admin && company.client_id ? listPortalAccess(admin, company.client_id).catch(() => null) : null,
+    admin && company.client_id ? listOnboarding(admin, company.client_id).catch(() => null) : null,
+    admin ? companyBilling(admin, id).catch(() => null) : null,
+  ]);
+  const today = arizonaToday();
 
   return (
     <PortalShell wide>
@@ -78,6 +97,39 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
             <AgreementList rows={agreements} empty="" hideCompany />
           </section>
         ) : null}
+        {admin && company.client_id ? (
+          <section id="onboarding" className="scroll-mt-6 rounded-2xl border border-line bg-white ring-soft">
+            <div className="border-b border-line px-5 py-3">
+              <h2 className="text-sm font-bold text-ink">Onboarding</h2>
+              <p className="mt-0.5 text-xs text-muted">The client sees this list in their portal.</p>
+            </div>
+            {onboarding ? <StaffOnboarding clientId={company.client_id} items={onboardingView(onboarding, session.user.id)} /> : <p className="px-5 py-4 text-sm text-muted">This couldn&apos;t load. Refresh to try again.</p>}
+          </section>
+        ) : null}
+        {billing?.length ? (
+          <section className="rounded-2xl border border-line bg-white ring-soft">
+            <div className="flex items-baseline justify-between border-b border-line px-5 py-3">
+              <h2 className="text-sm font-bold text-ink">Billing</h2>
+              <span className="text-xs text-muted">{formatCurrency(billing.reduce((n, d) => n + d.balance, 0))} owed. From QuickBooks.</span>
+            </div>
+            <ul className="divide-y divide-line">
+              {billing.slice(0, 12).map((d) => (
+                <li key={d.doc_key} className="flex items-center gap-3 px-5 py-3 text-sm">
+                  <span className="min-w-0 flex-1">
+                    <span className="font-semibold text-ink">{DOC_LABEL[d.kind]} {d.doc_number ?? ""}</span>
+                    <span className="block text-xs text-muted">{fmtDay(d.txn_date)}</span>
+                  </span>
+                  {d.kind === "invoice" ? (
+                    <Badge tone={d.balance === 0 ? "green" : isOverdue(d, today) ? "red" : "amber"}>
+                      {d.balance === 0 ? "Paid" : isOverdue(d, today) ? `${formatCurrency(d.balance)} late` : `${formatCurrency(d.balance)} open`}
+                    </Badge>
+                  ) : null}
+                  <span className="font-semibold tabular-nums text-ink">{formatCurrency(d.total)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <div className="rounded-2xl border border-line bg-white ring-soft">
           <div className="border-b border-line px-5 py-3">
             <h2 className="text-sm font-bold text-ink">
@@ -114,6 +166,18 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         </section>
         </div>
 
+        <div className="flex flex-col gap-5">
+        {admin && company.client_id ? (
+          <section id="portal" className="scroll-mt-6 rounded-2xl border border-line bg-white p-5 ring-soft">
+            <h2 className="mb-3 text-sm font-bold text-ink">Client portal</h2>
+            {access ? (
+              <ClientAccess
+                companyId={id} logins={access.logins} invites={access.invites}
+                people={contacts.filter((c) => c.email).map((c) => ({ id: c.id, name: contactName(c), email: c.email! }))}
+              />
+            ) : <p className="text-sm text-muted">This couldn&apos;t load. Refresh to try again.</p>}
+          </section>
+        ) : null}
         <section className="rounded-2xl border border-line bg-white p-5 ring-soft">
           <h2 className="mb-3 text-sm font-bold text-ink">Company details</h2>
           <CompanyDetailsForm
@@ -130,6 +194,8 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
             }}
           />
         </section>
+        {company.client_id && !company.archived_at ? null : <ArchiveButton id={id} archived={Boolean(company.archived_at)} />}
+        </div>
       </div>
     </PortalShell>
   );

@@ -47,6 +47,8 @@ export type CrmCompany = {
   owner: string | null;
   tags: string[];
   custom: Record<string, unknown>;
+  /** Set when staff put this company away, such as a junk lead. */
+  archived_at?: string | null;
   created_at: string;
   updated_at: string;
 };

@@ -431,6 +431,7 @@ export async function createTask(input: {
   title: string;
   contact_id?: string | null;
   deal_id?: string | null;
+  company_id?: string | null;
   due_at?: string | null;
   reminder_at?: string | null;
   remind_channel?: "none" | "email" | "sms";
@@ -445,6 +446,7 @@ export async function createTask(input: {
       title: input.title.trim(),
       contact_id: input.contact_id || null,
       deal_id: input.deal_id || null,
+      company_id: input.company_id || null,
       due_at: input.due_at || null,
       reminder_at: input.reminder_at || null,
       remind_channel: input.remind_channel ?? "none",
@@ -455,6 +457,7 @@ export async function createTask(input: {
     });
     if (error) throw error;
     revalidatePath(`${CRM}/tasks`);
+    revalidatePath(CRM);
     if (input.contact_id) revalidatePath(`${CRM}/contacts/${input.contact_id}`);
     return { ok: true };
   } catch (e) {

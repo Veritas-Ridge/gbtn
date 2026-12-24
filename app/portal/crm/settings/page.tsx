@@ -1,18 +1,20 @@
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
-import { TwilioForm, CallRailForm } from "@/components/portal/crm/settings-forms";
+import { TwilioForm, CallRailForm, MicrosoftForm } from "@/components/portal/crm/settings-forms";
 import { Badge } from "@/components/portal/crm/ui";
 import { platformIntegrationInfo } from "@/lib/integrations/platform-secrets";
+import { mailRedirectUri } from "@/lib/crm/mail/microsoft";
 import { appBaseUrl } from "@/lib/crm/comms";
 import { requireAdmin } from "@/lib/auth";
 
 export default async function CrmSettings() {
   // Integration credentials are admin-only; employees are bounced to CRM home.
   await requireAdmin();
-  const [twilio, callrail, anthropic] = await Promise.all([
+  const [twilio, callrail, anthropic, microsoft] = await Promise.all([
     platformIntegrationInfo("twilio"),
     platformIntegrationInfo("callrail"),
     platformIntegrationInfo("anthropic"),
+    platformIntegrationInfo("microsoft"),
   ]);
   const base = appBaseUrl();
 
@@ -26,15 +28,13 @@ export default async function CrmSettings() {
 
   return (
     <PortalShell wide>
-      <PortalHeader title="CRM Settings" subtitle="Connect Twilio, CallRail, and review your webhook URLs." />
+      <PortalHeader title="CRM Settings" subtitle="Connect email, calendar, texting and call tracking." />
       <CrmNav />
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-2">
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
+        <MicrosoftForm configured={microsoft.configured} redirectUri={mailRedirectUri()} />
         <TwilioForm configured={twilio.configured} />
         <CallRailForm configured={callrail.configured} />
-      </div>
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-ink">AI assistant</h2>

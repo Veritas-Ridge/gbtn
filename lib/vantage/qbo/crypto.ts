@@ -38,19 +38,20 @@ export function unseal(sealed: string): string {
   return Buffer.concat([decipher.update(Buffer.from(body, "base64url")), decipher.final()]).toString("utf8");
 }
 
-const signingKey = () => createHmac("sha256", key()).update("gbtn-vantage-qbo-state-v1").digest();
+const VANTAGE_STATE = "gbtn-vantage-qbo-state-v1";
+const signingKey = (label: string) => createHmac("sha256", key()).update(label).digest();
 
-/** "<payload>.<signature>", payload base64url JSON. */
-export function sign(payload: object): string {
+/** "<payload>.<signature>", payload base64url JSON. Another flow passes its own label. */
+export function sign(payload: object, label = VANTAGE_STATE): string {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  return `${body}.${createHmac("sha256", signingKey()).update(body).digest("base64url")}`;
+  return `${body}.${createHmac("sha256", signingKey(label)).update(body).digest("base64url")}`;
 }
 
 /** The payload if the signature is ours, else null. */
-export function verifySigned<T>(token: string): T | null {
+export function verifySigned<T>(token: string, label = VANTAGE_STATE): T | null {
   const [body, sig] = token.split(".");
   if (!body || !sig) return null;
-  const want = createHmac("sha256", signingKey()).update(body).digest();
+  const want = createHmac("sha256", signingKey(label)).update(body).digest();
   const got = Buffer.from(sig, "base64url");
   if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
   try {

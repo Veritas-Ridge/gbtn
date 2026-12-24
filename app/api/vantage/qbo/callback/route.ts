@@ -1,8 +1,12 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getSession, sessionCan } from "@/lib/auth";
-import { checkState, exchangeCode, STATE_COOKIE, STATE_COOKIE_PATH } from "@/lib/vantage/qbo/oauth";
+import { checkState, exchangeCode, FIRM, STATE_COOKIE, STATE_COOKIE_PATH } from "@/lib/vantage/qbo/oauth";
 import { saveConnection } from "@/lib/vantage/service";
+import { saveFirmConnection, syncFirmBilling } from "@/lib/crm/billing/service";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const maxDuration = 120;
 
 /**
  * Intuit sends the person back here after Sign in with Intuit. The signed
@@ -17,6 +21,7 @@ export async function GET(req: Request) {
   jar.delete({ name: STATE_COOKIE, path: STATE_COOKIE_PATH });
 
   const back = (clientId: string | null, q: string) =>
+    clientId === FIRM ? NextResponse.redirect(new URL(`/portal/crm/profit?${q}`, req.url)) :
     NextResponse.redirect(new URL(`/portal/vantage${clientId ? `?client=${encodeURIComponent(clientId)}&` : "?"}${q}`, req.url));
 
   const session = await getSession();
@@ -29,6 +34,19 @@ export async function GET(req: Request) {
   const code = url.searchParams.get("code");
   const realmId = url.searchParams.get("realmId");
   if (!state || !code || !realmId) return back(state?.c ?? null, "qbo=expired");
+  if (state.c === FIRM) {
+    if (!session.isAdmin) return NextResponse.redirect(new URL("/portal", req.url));
+    try {
+      const db = createAdminClient();
+      await saveFirmConnection(db, { realmId, tokens: await exchangeCode(code), userId: session.user.id });
+      // A first read that fails is recorded on the connection and shown on the page.
+      await syncFirmBilling(db).catch(() => undefined);
+      return back(FIRM, "qbo=connected");
+    } catch (e) {
+      console.error("[crm/firm-qbo] connect failed:", e instanceof Error ? e.message : "unknown");
+      return back(FIRM, `qbo=error&message=${encodeURIComponent((e instanceof Error ? e.message : "QuickBooks connection failed.").slice(0, 200))}`);
+    }
+  }
   if (!sessionCan(session, state.c, "manage_users")) return NextResponse.redirect(new URL("/portal", req.url));
 
   try {

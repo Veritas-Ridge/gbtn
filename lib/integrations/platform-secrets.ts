@@ -7,9 +7,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // only run server-side, behind an admin check.
 
 // Providers whose secret is stored in Vault under this one key. "twilio" and
-// "callrail" store a JSON blob (see readPlatformJson) since they need several
+// "callrail" and "microsoft" store a JSON blob (see readPlatformJson) since they need several
 // values; "anthropic" stores a single API key string.
-export type PlatformProvider = "anthropic" | "twilio" | "callrail";
+export type PlatformProvider = "anthropic" | "twilio" | "callrail" | "microsoft";
 
 export async function storePlatformSecret(
   provider: PlatformProvider,

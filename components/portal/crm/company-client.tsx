@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, ErrorText, Field, Modal, TextArea, TextInput } from "./ui";
+import { setCompanyArchived } from "@/lib/crm/lead-actions";
 import { createCompany, updateCompany } from "@/lib/crm/actions";
 
 export function NewCompanyButton() {
@@ -115,6 +116,25 @@ export function CompanyDetailsForm({ id, initial }: {
         <Button disabled={pending || !f.name.trim()} onClick={save}>{pending ? "Saving…" : "Save"}</Button>
         {saved ? <span className="text-xs text-muted" role="status">Saved</span> : null}
       </div>
+    </div>
+  );
+}
+
+export function ArchiveButton({ id, archived }: { id: string; archived: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button size="sm" variant="secondary" disabled={pending} onClick={() => {
+        setError("");
+        start(async () => {
+          const res = await setCompanyArchived(id, !archived);
+          if (!res.ok) return setError(res.error);
+          router.refresh();
+        });
+      }}>{archived ? "Bring back" : "Archive company"}</Button>
+      <ErrorText>{error}</ErrorText>
     </div>
   );
 }

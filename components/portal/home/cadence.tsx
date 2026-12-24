@@ -25,12 +25,14 @@ export function CadenceSection({
   showStaffDetail,
   showOnboardingItems,
   documentsHref,
+  clientId,
 }: {
   cadence: Cadence;
   showStaffDetail: boolean;
   /** Item names and categories — financials capability only. */
   showOnboardingItems: boolean;
   documentsHref: string | null;
+  clientId: string;
 }) {
   const { current } = cadence;
   // Staff see the Advantage OS module; clients keep the plain label.
@@ -62,6 +64,7 @@ export function CadenceSection({
         showStaffDetail={showStaffDetail}
         showItems={showOnboardingItems}
         documentsHref={documentsHref}
+        clientId={clientId}
       />
     );
   }
@@ -185,11 +188,13 @@ function OnboardingCard({
   showStaffDetail,
   showItems,
   documentsHref,
+  clientId,
 }: {
   onboarding: CadenceOnboarding;
   showStaffDetail: boolean;
   showItems: boolean;
   documentsHref: string | null;
+  clientId: string;
 }) {
   if (o.open === 0) {
     return (
@@ -251,6 +256,12 @@ function OnboardingCard({
             ))}
           </ul>
           {o.more > 0 ? <p className="mt-2 text-xs text-muted-soft">+{o.more} more</p> : null}
+          <Link
+            href={`/portal/onboarding?client=${encodeURIComponent(clientId)}`}
+            className="mt-3 mr-4 inline-block text-xs font-semibold text-brand-700 hover:underline"
+          >
+            {showStaffDetail ? "See the full list" : "See the full list and mark items done"} →
+          </Link>
           {documentsHref ? (
             <Link
               href={documentsHref}

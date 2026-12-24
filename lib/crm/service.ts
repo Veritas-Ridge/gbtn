@@ -137,11 +137,12 @@ export async function getContactMessages(
 }
 
 // ── Companies ────────────────────────────────────────────────────────────────
-export async function listCompanies(db: DB, search?: string): Promise<CrmCompany[]> {
+/** Archived companies are left out unless asked for. */
+export async function listCompanies(db: DB, search?: string, opts: { archived?: boolean } = {}): Promise<CrmCompany[]> {
   let q = db.from("crm_companies").select("*").order("name").limit(500);
   if (search) q = q.ilike("name", `%${search}%`);
   const { data } = await q;
-  return (data as CrmCompany[]) ?? [];
+  return ((data as CrmCompany[]) ?? []).filter((c) => Boolean(c.archived_at) === Boolean(opts.archived));
 }
 
 export async function getCompany(db: DB, id: string): Promise<CrmCompany | null> {

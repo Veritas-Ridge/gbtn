@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { readPlatformJson, storePlatformJson } from "@/lib/integrations/platform-secrets";
+import type { MicrosoftConfig } from "./mail/microsoft";
 import type { TwilioConfig } from "./twilio";
 import type { ActionResult } from "./types";
 
@@ -44,6 +45,25 @@ export async function saveCallRailConfig(input: { apiKey?: string; accountId?: s
     if (!merged.apiKey) return { ok: false, error: "CallRail API key is required." };
     await storePlatformJson("callrail", merged);
     revalidatePath("/portal/crm/settings");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function saveMicrosoftConfig(input: Partial<MicrosoftConfig>): Promise<ActionResult> {
+  try {
+    await assertAdmin();
+    const prev = (await readPlatformJson<Partial<MicrosoftConfig>>("microsoft")) ?? {};
+    const pick = (k: keyof MicrosoftConfig) => input[k]?.trim() || prev[k] || "";
+    const next = { clientId: pick("clientId"), clientSecret: pick("clientSecret"), tenantId: pick("tenantId") };
+    if (!next.clientId || !next.clientSecret || !next.tenantId) return { ok: false, error: "Fill in all three the first time." };
+    // Both ids are GUIDs. The usual slip is pasting the secret's ID in place of its value.
+    const guid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+    if (!guid.test(next.clientId) || !guid.test(next.tenantId)) return { ok: false, error: "The application ID and directory ID each look like 00000000-0000-0000-0000-000000000000." };
+    if (guid.test(next.clientSecret)) return { ok: false, error: "That's the secret's ID. Paste the secret's Value instead." };
+    await storePlatformJson("microsoft", next);
+    revalidatePath("/portal/crm", "layout");
     return { ok: true };
   } catch (e) {
     return fail(e);

@@ -26,12 +26,16 @@ export type QboRecord = Record<string, unknown> & { Id: string };
 /** The columns QboClient needs. Tokens are sealed. */
 export type QboConnectionRow = {
   id: string;
-  client_id: string;
+  /** Absent on GBTN's own connection (firm_qbo_connection). */
+  client_id?: string;
   realm_id: string;
   access_token: string | null;
   refresh_token: string | null;
   access_expires_at: string | null;
 };
+
+/** Where a connection's rotating tokens are saved. */
+export type QboTokenTable = "vantage_qbo_connections" | "firm_qbo_connection";
 
 export class QboApiError extends Error {
   readonly status: number;
@@ -45,9 +49,11 @@ export class QboApiError extends Error {
 
 export class QboClient {
   private conn: QboConnectionRow;
+  private table: QboTokenTable;
 
-  constructor(conn: QboConnectionRow) {
+  constructor(conn: QboConnectionRow, table: QboTokenTable = "vantage_qbo_connections") {
     this.conn = conn;
+    this.table = table;
   }
 
   get realmId() {
@@ -55,9 +61,9 @@ export class QboClient {
   }
 
   /** Persist freshly issued tokens on a connection, sealed. */
-  static async saveTokens(connectionId: string, t: Tokens): Promise<void> {
+  static async saveTokens(connectionId: string, t: Tokens, table: QboTokenTable = "vantage_qbo_connections"): Promise<void> {
     const { error } = await createAdminClient()
-      .from("vantage_qbo_connections")
+      .from(table)
       .update({
         access_token: seal(t.accessToken),
         refresh_token: seal(t.refreshToken),
@@ -77,7 +83,7 @@ export class QboClient {
     const expires = this.conn.access_expires_at ? Date.parse(this.conn.access_expires_at) : 0;
     if (force || expires < soon) {
       const t = await refreshTokens(unseal(this.conn.refresh_token));
-      await QboClient.saveTokens(this.conn.id, t);
+      await QboClient.saveTokens(this.conn.id, t, this.table);
       this.conn = {
         ...this.conn,
         access_token: seal(t.accessToken),

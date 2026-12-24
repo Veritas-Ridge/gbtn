@@ -14,7 +14,10 @@ export const STATE_COOKIE = "gbtn_vantage_qbo_state";
 export const STATE_COOKIE_PATH = "/api/vantage/qbo";
 export const STATE_TTL_MS = 10 * 60 * 1000;
 
-/** c: client being connected, u: person, n: nonce, t: time. */
+/** In place of a client id: GBTN's own QuickBooks company. */
+export const FIRM = "firm";
+
+/** c: client being connected (or FIRM), u: person, n: nonce, t: time. */
 export type QboState = { c: string; u: string; n: string; t: number };
 
 export function startAuthorization(who: { clientId: string; userId: string }): { url: string; nonce: string } {

@@ -1,4 +1,5 @@
 import "server-only";
+import { startOnboarding } from "@/lib/engagements/onboarding";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { effectiveEnvelopeStatus, type EnvelopeStatus, type RecipientStatus } from "@/lib/esign/types";
 import { moveDealStageCore } from "../deal-stage";
@@ -386,6 +387,9 @@ export async function applyCompletedEnvelope(db: DB, envelopeId: string): Promis
   if (a.client_id) {
     const { error: cErr } = await db.from("clients").update({ status: "active" }).eq("id", a.client_id).eq("status", "prospect");
     if (cErr) throw new Error("Couldn't activate the client workspace.");
+    // The list is a head start, not part of the agreement: if it fails, staff can add it by hand.
+    await startOnboarding(db, { clientId: a.client_id, engagementId: a.engagement_id, startsOn: a.details.effective_date || null })
+      .catch((e) => console.error("[agreements] onboarding", e instanceof Error ? e.message : "failed"));
   }
   const { data: won } = await db.from("crm_stages").select("id").eq("is_won", true).order("position").limit(1).maybeSingle();
   if (won?.id && a.sent_by) {
@@ -403,6 +407,14 @@ export async function applyCompletedEnvelope(db: DB, envelopeId: string): Promis
     await db.from("crm_activities").insert({
       company_id: a.company_id, deal_id: a.deal_id, type: "system", subject: "Agreement signed by both sides", meta: { agreement_id: a.id },
     });
+    // Nobody is emailed on their own: a person decides who at the client gets a login.
+    const { count } = !a.client_id ? { count: null } : await db.from("memberships").select("user_id", { count: "exact", head: true }).eq("client_id", a.client_id);
+    if (count === 0) {
+      await db.from("crm_tasks").insert({
+        title: "Invite the new client to their portal", company_id: a.company_id, deal_id: a.deal_id, priority: "high",
+        due_at: new Date().toISOString(), assignee: a.sent_by, created_by: a.sent_by,
+      });
+    }
   }
   return true;
 }
