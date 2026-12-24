@@ -1,0 +1,10 @@
+# Only Edge Function settings live here; the project itself is managed in the
+# dashboard. Never run `supabase config push`: it would overwrite the live Auth
+# and API settings with defaults for everything this file leaves out.
+#
+# verify_jwt is off because meta-publish checks its own bearer secret,
+# which is not a Supabase JWT. With it on, the gateway rejects every call.
+project_id = "yvzrtwswvdlxwtqetiqs"
+
+[functions.meta-publish]
+verify_jwt = false
