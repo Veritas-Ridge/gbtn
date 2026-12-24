@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { nav, site, hvacPage } from "@/lib/site";
+import { nav, site, hvacPage, valuationGuide } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -50,6 +50,14 @@ export function SiteFooter() {
                   className="text-sm text-white/70 transition-colors hover:text-white"
                 >
                   {hvacPage.label}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={valuationGuide.href}
+                  className="text-sm text-white/70 transition-colors hover:text-white"
+                >
+                  {valuationGuide.label}
                 </Link>
               </li>
               <li>

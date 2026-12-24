@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/services",
     "/fractional-cfo-for-hvac",
+    "/guides/hvac-business-valuation",
     "/results",
     "/contact",
     "/metrics",

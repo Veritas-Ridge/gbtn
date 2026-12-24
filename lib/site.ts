@@ -73,6 +73,12 @@ export const hvacPage = {
   href: "/fractional-cfo-for-hvac",
 } as const;
 
+/** Search guide with the valuation calculator. */
+export const valuationGuide = {
+  label: "HVAC valuation calculator",
+  href: "/guides/hvac-business-valuation",
+} as const;
+
 // Top-line credibility stats (the founder's resume figures), ordered for a home
 // services owner: margin and cash first, deal experience last.
 export const stats = [
