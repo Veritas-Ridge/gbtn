@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Container,
   Section,
@@ -16,6 +17,7 @@ import {
   fixLabels,
   primaryCta,
   gutCheckCta,
+  hvacPage,
 } from "@/lib/site";
 import { GUT_CHECK } from "@/lib/gut-check";
 import { pageMetadata } from "@/lib/seo";
@@ -248,6 +250,14 @@ export default function ServicesPage() {
               </div>
             ))}
           </div>
+          <p className="mt-8 text-center">
+            <Link
+              href={hvacPage.href}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
+            >
+              See how we work with HVAC companies <Arrow />
+            </Link>
+          </p>
         </Container>
       </Section>
 

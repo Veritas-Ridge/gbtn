@@ -26,7 +26,8 @@ export const site = {
     phoneHref: "tel:+14804078503",
     linkedin: "https://www.linkedin.com/in/tylermarkbriggs",
     youtube: "https://www.youtube.com/@Growthbythenumbers",
-    calendly: "", // TODO: add scheduling link. When set, every "Book a call" button goes straight to it.
+    // Every "Book a 30 minute call" button opens this. Blank falls back to /contact.
+    calendly: "https://calendly.com/tyler-tylermbriggs/30min",
   },
 } as const;
 
@@ -65,6 +66,12 @@ export const nav = [
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;
+
+/** Trade landing page. Linked from the footer, homepage and services page. */
+export const hvacPage = {
+  label: "Fractional CFO for HVAC",
+  href: "/fractional-cfo-for-hvac",
+} as const;
 
 // Top-line credibility stats (the founder's resume figures), ordered for a home
 // services owner: margin and cash first, deal experience last.
