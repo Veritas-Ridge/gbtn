@@ -5,6 +5,7 @@ import {
   SectionHeading,
 } from "@/components/ui";
 import { StatBar, CtaBand } from "@/components/sections";
+import { ClientCarousel } from "@/components/client-carousel";
 import { results } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -75,6 +76,8 @@ export default function ResultsPage() {
           </p>
         </Container>
       </Section>
+
+      <ClientCarousel />
 
       {/* ── What clients get from it ── */}
       <Section className="bg-paper-soft">

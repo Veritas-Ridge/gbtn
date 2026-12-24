@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { site } from "@/lib/site";
+import { AttributionField } from "./attribution";
 import { Check } from "./ui";
 import { submitContactAction, type ContactState } from "@/app/(marketing)/contact/actions";
 
@@ -40,6 +41,7 @@ export function ContactForm() {
 
   return (
     <form action={action} className="grid gap-4">
+      <AttributionField />
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
@@ -100,6 +102,19 @@ export function ContactForm() {
           required
           className={field}
           placeholder="Stage, the decision in front of you, and what you want out of a 30-minute consult."
+        />
+      </div>
+
+      <div>
+        <label htmlFor="heardFrom" className={label}>
+          How did you hear about us? <span className="font-normal text-muted-soft">(optional)</span>
+        </label>
+        <input
+          id="heardFrom"
+          name="heardFrom"
+          maxLength={200}
+          className={field}
+          placeholder="A friend, LinkedIn, Google, a podcast…"
         />
       </div>
 

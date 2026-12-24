@@ -1,5 +1,6 @@
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
+import { AttributionTracker } from "@/components/attribution";
 import { firmSchema } from "@/lib/seo";
 
 // Public marketing chrome (header + footer). The portal and login pages live
@@ -17,6 +18,7 @@ export default function MarketingLayout({
           __html: JSON.stringify(firmSchema).replace(/</g, "\\u003c"),
         }}
       />
+      <AttributionTracker />
       <SiteNav />
       <main>{children}</main>
       <SiteFooter />
