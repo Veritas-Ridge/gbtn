@@ -1,14 +1,15 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loaded } from "@/lib/supabase/read";
 import { DEFAULT_ASSUMPTIONS, type Assumptions } from "./engine";
 
 export async function getAssumptions(clientId: string): Promise<Assumptions> {
   const admin = createAdminClient();
-  const { data } = await admin
+  const { data } = loaded("pricing settings", await admin
     .from("pricing_assumptions")
     .select("commission, warranty, gm, finance_fee, tiers")
     .eq("client_id", clientId)
-    .maybeSingle();
+    .maybeSingle());
   if (!data) return DEFAULT_ASSUMPTIONS;
   return {
     commission: Number(data.commission),

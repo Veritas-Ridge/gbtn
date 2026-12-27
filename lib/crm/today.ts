@@ -26,7 +26,7 @@ export type TodayItem = {
 };
 export type TodaySection = { key: string; title: string; items: TodayItem[]; more: number; moreHref: string | null; failed: boolean };
 export type TodayMeeting = { id: string; subject: string; time: string; company: string | null; href: string | null; location: string | null; link: string | null };
-export type Today = { meetings: TodayMeeting[]; sections: TodaySection[]; openCount: number };
+export type Today = { /** Null when they failed to load. */ meetings: TodayMeeting[] | null; sections: TodaySection[]; openCount: number };
 
 const DAY = 86_400_000;
 const QUIET_DAYS = 14;
@@ -236,14 +236,14 @@ async function lateInvoices(db: DB, today: string): Promise<TodayItem[]> {
   }));
 }
 
-async function meetings(db: DB, me: string, today: string): Promise<TodayMeeting[]> {
+async function meetings(db: DB, me: string, today: string): Promise<TodayMeeting[] | null> {
   const start = `${today}T07:00:00.000Z`, end = `${addDays(today, 1)}T07:00:00.000Z`;
   const { data, error } = await db.from("crm_calendar_events")
     .select("id, subject, location, web_link, is_all_day, starts_at, ends_at, contact_id, company:crm_companies(id, name)")
     .eq("user_id", me).lt("starts_at", end).gt("ends_at", `${today}T00:00:00.000Z`).order("starts_at").limit(50);
   if (error) {
     console.error("[crm-today] meetings", error.code ?? "no-code");
-    return [];
+    return null;
   }
   const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { timeZone: "America/Phoenix", hour: "numeric", minute: "2-digit" });
   return ((data ?? []) as unknown as {

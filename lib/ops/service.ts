@@ -165,6 +165,7 @@ export async function lastImportedAt(clientId: string): Promise<string | null> {
     .order("imported_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (error || !data) return null;
+  if (error) throw new Error(error.message);
+  if (!data) return null;
   return data.imported_at as string;
 }

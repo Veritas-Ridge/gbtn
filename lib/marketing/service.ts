@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loaded } from "@/lib/supabase/read";
 import { storeConnectionSecret } from "./secrets";
 
 // Service-role helpers for managing a client's marketing connections. Always
@@ -25,13 +26,13 @@ export type ConnectionRow = {
 
 export async function listConnections(clientId: string): Promise<ConnectionRow[]> {
   const admin = createAdminClient();
-  const { data } = await admin
+  const { data } = loaded("marketing connections", await admin
     .from("marketing_connections")
     .select(
       "id, client_id, provider, status, external_account_id, display_name, last_synced_at"
     )
     .eq("client_id", clientId)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }));
   return (data ?? []) as ConnectionRow[];
 }
 

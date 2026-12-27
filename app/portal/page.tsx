@@ -70,7 +70,13 @@ export default async function PortalHome({
   // sessionCan check above is this page's inline gate).
   const [finSrc, engagementHome] =
     await Promise.all([
-      canSeeFinancials ? loadFinancialItems(supabase, activeClient.id) : Promise.resolve(null),
+      // Home has more on it than the numbers, so a failure here says so in place.
+      canSeeFinancials
+        ? loadFinancialItems(supabase, activeClient.id).catch((e) => {
+            console.error("[portal-home] financials", e instanceof Error ? e.message : "failed");
+            return null;
+          })
+        : Promise.resolve(null),
       canViewWorkspace
         ? loadPortalHomeEngagement(activeClient.id, { today, viewerIsAdmin: showStaffDetail }).catch(
             (): PortalHomeEngagement => ({ state: "unavailable", code: null })
@@ -110,6 +116,11 @@ export default async function PortalHome({
             <MarginHero board={board} driversHref={`/portal/fpa${q}`} />
             <ScoreTiles tiles={board.tiles} />
           </>
+        ) : canSeeFinancials && !finSrc ? (
+          <SoftNote
+            title="Your numbers didn't load"
+            body="Something went wrong on our side. Refresh the page to try again."
+          />
         ) : canSeeFinancials ? (
           <SoftNote
             title={hasData ? `No profit and loss for ${periods[periods.length - 1].label} yet` : "No month-end numbers loaded yet"}

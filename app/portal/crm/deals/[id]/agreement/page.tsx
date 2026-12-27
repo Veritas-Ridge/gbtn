@@ -4,6 +4,7 @@ import { AgreementBuilder } from "@/components/portal/crm/agreement-builder";
 import { Badge } from "@/components/portal/crm/ui";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { requireStaff } from "@/lib/auth";
+import { loaded } from "@/lib/supabase/read";
 import { KIND_LABEL, STATUS_LABEL } from "@/lib/crm/agreements/model";
 import { currentTemplate, getAgreementForDeal, getEnvelopeView, loadCheckBase, loadOptions, toContent } from "@/lib/crm/agreements/service";
 import { listLinkableClients } from "@/lib/crm/engagements";
@@ -30,6 +31,7 @@ export default async function AgreementPage({ params }: { params: Promise<{ id: 
     db.from("crm_deals").select("title").eq("id", id).maybeSingle(),
     loadOptions(db, a),
   ]);
+  for (const r of [companyRes, linkedRes, dealRes]) loaded("the agreement's deal and company", r);
   const linked = new Set((linkedRes.data ?? []).map((r) => r.client_id as string));
   const companyName = (companyRes.data?.name as string | undefined) ?? "Company";
   const workspace = clients.find((c) => c.id === companyRes.data?.client_id) ?? null;

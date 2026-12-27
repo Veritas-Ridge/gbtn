@@ -60,7 +60,12 @@ export default async function OpsBoardPage() {
           {error.message || "The board could not be loaded."}
         </p>
       ) : (
-        <OpsBoard items={items} ingestEvents={ingestEvents} />
+        <>
+          {ingested.error ? (
+            <p className="mt-6 text-sm text-muted">The list of cards added by email didn&apos;t load. Refresh to try again.</p>
+          ) : null}
+          <OpsBoard items={items} ingestEvents={ingestEvents} />
+        </>
       )}
     </PortalShell>
   );

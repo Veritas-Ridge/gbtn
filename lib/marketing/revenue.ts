@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loaded } from "@/lib/supabase/read";
 import type { RevenueImport } from "./revenue-import";
 
 export type RevenueRecord = {
@@ -11,11 +12,11 @@ export type RevenueRecord = {
 
 export async function listRevenue(clientId: string): Promise<RevenueRecord[]> {
   const admin = createAdminClient();
-  const { data } = await admin
+  const { data } = loaded("marketing revenue", await admin
     .from("marketing_revenue_daily")
     .select("metric_date, channel, revenue, jobs")
     .eq("client_id", clientId)
-    .order("metric_date", { ascending: true });
+    .order("metric_date", { ascending: true }));
   return (data ?? []).map((r) => ({
     metric_date: r.metric_date as string,
     channel: r.channel as string,

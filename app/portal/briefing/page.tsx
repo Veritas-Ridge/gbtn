@@ -1,5 +1,6 @@
 import { getSession, getActiveClient, requireCapability } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { loaded } from "@/lib/supabase/read";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PortalHeader, PortalShell, EmptyState, NoClientState } from "@/components/portal/ui";
 import { Briefing } from "@/components/portal/briefing/briefing";
@@ -42,14 +43,14 @@ export default async function BriefingPage({
 
   // Latest cached AI briefing (read via service role — the requireCapability
   // gate above is the real check, and a platform admin may not be a member).
-  const { data: summary } = await createAdminClient()
+  const { data: summary } = loaded("the briefing", await createAdminClient()
     .from("ai_summaries")
     .select("content, model, generated_at")
     .eq("client_id", activeClient.id)
     .eq("kind", "cfo_briefing")
     .order("generated_at", { ascending: false })
     .limit(1)
-    .maybeSingle();
+    .maybeSingle());
 
   // The financials' latest month, for the "two clocks" caption.
   const finThrough = src.through;
