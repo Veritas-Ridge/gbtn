@@ -36,7 +36,6 @@ export function TypedSignaturePreview({
     const done = () => {
       if (alive) setReady(true);
     };
-    // Passing the text loads the unicode-range subsets it needs (Cyrillic, Greek…).
     fonts.load(`48px ${greatVibes.style.fontFamily}`, normalized || "Signature").then(done, done);
     return () => {
       alive = false;
