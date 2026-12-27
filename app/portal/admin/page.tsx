@@ -214,7 +214,10 @@ export default async function AdminPage() {
       {isPlatformAdmin ? (
       <>
       <div className="mt-6">
-        <Integrations anthropic={await platformIntegrationInfo("anthropic")} />
+        <Integrations
+          anthropic={await platformIntegrationInfo("anthropic")}
+          razzle={await platformIntegrationInfo("razzle")}
+        />
       </div>
 
       <section className="mt-6 rounded-2xl border border-line bg-white ring-soft">
