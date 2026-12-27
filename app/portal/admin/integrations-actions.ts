@@ -1,9 +1,11 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { storePlatformSecret } from "@/lib/integrations/platform-secrets";
 import { testAnthropicKey } from "@/lib/ai/anthropic";
+import { fetchFunnel, FeedError } from "@/lib/ops/razzle-feed";
 
 export type IntegrationState = { ok?: boolean; error?: string; message?: string };
 
@@ -47,4 +49,40 @@ export async function testAnthropicKeyAction(): Promise<IntegrationState> {
   if (res.ok) return { ok: true, message: `Working — responded on ${res.model}.` };
   if (res.reason === "no_key") return { error: "No key stored yet." };
   return { error: res.message };
+}
+
+export type RazzleKeyState = IntegrationState & { key?: string };
+
+/**
+ * Make the key Razzle's read only feed checks. It is made here so nobody has to
+ * invent one, and returned this one time so it can be pasted into Razzle.
+ */
+export async function makeRazzleKeyAction(): Promise<RazzleKeyState> {
+  try {
+    await requireAdmin();
+  } catch {
+    return { error: "Admins only." };
+  }
+  const key = randomBytes(32).toString("hex");
+  try {
+    await storePlatformSecret("razzle", key);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Could not store the key." };
+  }
+  revalidatePath("/portal/admin");
+  return { ok: true, key };
+}
+
+export async function testRazzleKeyAction(): Promise<IntegrationState> {
+  try {
+    await requireAdmin();
+  } catch {
+    return { error: "Admins only." };
+  }
+  try {
+    const rows = await fetchFunnel();
+    return { ok: true, message: `Working. Razzle sent ${rows.length} scorecard figures.` };
+  } catch (e) {
+    return { error: e instanceof FeedError ? e.message : "The test could not run." };
+  }
 }

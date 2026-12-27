@@ -1,4 +1,4 @@
-import { getSession, getActiveClient, requireCapability } from "@/lib/auth";
+import { getSession, getActiveClient, requireCapability, sessionCan } from "@/lib/auth";
 import {
   PortalHeader,
   PortalShell,
@@ -6,6 +6,8 @@ import {
   NoClientState,
 } from "@/components/portal/ui";
 import { OperatingModel } from "@/components/portal/levers/operating-model";
+import { getFeed, phoenixToday } from "@/lib/ops/feed";
+import { leversFromFunnel } from "@/lib/ops/levers";
 
 // Client-specific interactive tool. Currently scoped to Floor Daddy.
 const ENABLED_SLUGS = new Set(["floor-daddy"]);
@@ -47,6 +49,17 @@ export default async function OperationalLeversPage({
     );
   }
 
+  // The model works without the feed, so a feed that can't be read costs the
+  // real starting points and nothing else.
+  const feed = await getFeed(activeClient.id).catch((e) => {
+    console.error("levers feed:", e);
+    return null;
+  });
+  const start = leversFromFunnel(feed?.funnel ?? null, phoenixToday(), {
+    marketing: Boolean(session && sessionCan(session, activeClient.id, "marketing")),
+    financials: Boolean(session && sessionCan(session, activeClient.id, "financials")),
+  });
+
   return (
     <PortalShell>
       <PortalHeader
@@ -54,7 +67,7 @@ export default async function OperationalLeversPage({
         subtitle={`${activeClient.name} · daily operating model`}
       />
       <div className="mt-8">
-        <OperatingModel />
+        <OperatingModel start={start} />
       </div>
     </PortalShell>
   );

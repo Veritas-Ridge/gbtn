@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { OpsReportsNav } from "./reports-nav";
 import { OrdersUploader } from "./uploader";
+import { FeedStatus } from "./feed-status";
 
 /** Shared chrome for every Ops report: header, import button, secondary menu. */
 export function OpsShell({
@@ -22,6 +23,7 @@ export function OpsShell({
         subtitle={`${client} · ${subtitle}`}
         actions={<OrdersUploader clientId={clientId} />}
       />
+      <FeedStatus clientId={clientId} />
       <div className="mt-4">
         <OpsReportsNav />
       </div>
