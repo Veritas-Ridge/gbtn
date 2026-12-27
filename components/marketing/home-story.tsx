@@ -1,0 +1,87 @@
+import { Container, Button, Arrow } from "@/components/ui";
+import { positioning, primaryCta, gutCheckCta, story } from "@/lib/site";
+import { PILLARS } from "@/lib/gut-check";
+import type { ReactNode } from "react";
+import { SceneCanvas } from "./scene-canvas";
+
+function Chapter({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
+  return (
+    <div data-chapter className="flex min-h-[125svh] items-end pb-[7svh] md:items-center md:pb-0">
+      <Container>
+        <div className="max-w-xl rounded-lg bg-stage/80 p-5 backdrop-blur-sm md:max-w-lg md:bg-transparent md:p-0 md:backdrop-blur-none lg:max-w-xl">
+          <h2 className="text-balance text-[2.1rem] font-semibold leading-[1.05] tracking-[-0.02em] text-cream sm:text-5xl lg:text-6xl">
+            {title}
+          </h2>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-cream/85 sm:text-xl">{body}</p>
+          {children}
+        </div>
+      </Container>
+    </div>
+  );
+}
+
+/**
+ * Home hero plus the scroll story. The canvas is sticky and the copy scrolls over
+ * it as ordinary page content, so the story reads top to bottom without the 3D.
+ */
+export function HomeStory() {
+  return (
+    <section data-stage className="relative -mt-[77px] bg-stage">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <SceneCanvas
+          formations={["field", "sales", "margin", "pillars", "growth"]}
+          labels={PILLARS.map((p) => p.name)}
+        />
+        <div className="stage-scrim pointer-events-none absolute inset-0" />
+      </div>
+
+      <div className="pointer-events-none relative -mt-[100svh] [&_a]:pointer-events-auto">
+        <div data-chapter className="flex min-h-[100svh] items-start pt-[calc(77px+5svh)] md:items-center md:pt-[77px]">
+          <Container>
+            <div className="hero-in max-w-4xl">
+              <h1 className="text-balance text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.03em] text-cream sm:text-7xl lg:text-[5rem]">
+                {positioning.hero.headline}{" "}
+                <span className="text-rose-bright sm:block">{positioning.hero.accent}</span>
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/85 sm:text-xl">
+                {positioning.hero.subhead}
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Button href={primaryCta.href} variant="onDark">
+                  {primaryCta.label} <Arrow />
+                </Button>
+                <Button href={gutCheckCta.href} variant="light">
+                  {gutCheckCta.label}
+                </Button>
+              </div>
+            </div>
+          </Container>
+        </div>
+
+        <Chapter {...story.sales} />
+        <Chapter {...story.margin} />
+        <Chapter {...story.pillars}>
+          <dl className="mt-7 grid max-w-lg grid-cols-2 gap-x-8 gap-y-4 border-t border-cream/20 pt-5">
+            {PILLARS.map((p) => (
+              <div key={p.key}>
+                <dt className="font-label text-lg font-medium text-cream">{p.name}</dt>
+                <dd className="mt-0.5 text-base leading-snug text-cream/75">{p.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </Chapter>
+        <Chapter {...story.growth}>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button href={gutCheckCta.href} variant="onDark">
+              {gutCheckCta.label} <Arrow />
+            </Button>
+            <Button href="/metrics" variant="light">
+              Get the scorecard
+            </Button>
+          </div>
+          <p className="mt-6 text-sm text-cream/65">{story.note}</p>
+        </Chapter>
+      </div>
+    </section>
+  );
+}

@@ -1,93 +1,82 @@
-import { stats, platforms, process, seats, site, primaryCta, gutCheckCta } from "@/lib/site";
-import { Container, Button, Arrow, Check, Eyebrow } from "./ui";
+import { stats, process, seats, site, trackRecord, primaryCta, gutCheckCta } from "@/lib/site";
+import { Container, Button, Arrow, Check } from "./ui";
+import { SeatVisual } from "./marketing/seat-visuals";
 
-export function StatBar({ dark = false }: { dark?: boolean }) {
+/** The founder's record: one number at full size, the rest in a ruled list. */
+export function Proof() {
+  const [lead, ...rest] = stats;
   return (
-    <div
-      className={`grid grid-cols-2 gap-px overflow-hidden rounded-lg lg:grid-cols-3 ${
-        dark ? "bg-white/10 ring-1 ring-white/10" : "bg-line ring-1 ring-line"
-      }`}
-    >
-      {stats.map((s) => (
-        <div
-          key={s.label}
-          className={`flex flex-col gap-1.5 p-6 ${dark ? "bg-navy" : "bg-white"}`}
+    <div>
+      <p className="wipe font-label whitespace-nowrap text-[clamp(3rem,13.2vw,12rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-navy">
+        {lead.value}
+      </p>
+      <p className="mt-6 max-w-xl text-xl leading-relaxed text-muted sm:text-2xl">{lead.label}</p>
+      <dl className="mt-14 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-5">
+        {rest.map((s) => (
+          <div key={s.label} className="flex flex-col-reverse justify-end border-t border-stone py-6">
+            <dt className="mt-2 text-base leading-snug text-muted">{s.label}</dt>
+            <dd className="font-label text-4xl font-semibold tracking-[-0.01em] text-navy">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** Where the playbook came from, as a ruled index rather than a logo wall. */
+export function TrackRecordIndex() {
+  return (
+    <ol className="border-t border-stone">
+      {trackRecord.map((t) => (
+        <li
+          key={t.company}
+          className="rise grid gap-2 border-b border-stone py-7 md:grid-cols-[1.1fr_1.5fr_12rem] md:gap-10"
         >
-          <div
-            className={`font-label text-2xl font-semibold sm:text-3xl ${
-              dark ? "text-cream" : "text-crimson"
-            }`}
-          >
-            {s.value}
+          <div>
+            <h3 className="text-2xl font-semibold tracking-[-0.01em] text-navy">{t.company}</h3>
+            <p className="mt-1 text-base text-muted">{t.role}</p>
           </div>
-          <div
-            className={`text-sm leading-snug ${
-              dark ? "text-cream/55" : "text-muted"
-            }`}
-          >
-            {s.label}
-          </div>
-        </div>
+          <p className="max-w-xl text-lg leading-relaxed text-paper-ink/85">{t.highlight}</p>
+          <p className="text-base text-muted md:text-right">
+            {t.backer}
+            <br />
+            {t.period.replace("-", " to ")}
+          </p>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 
-export function LogoWall() {
-  return (
-    <div className="border-y border-line bg-paper-soft">
-      <Container className="py-12">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-soft">
-          Forged inside PE-backed and owner-led companies
-        </p>
-        <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
-          {platforms.map((p) => (
-            <div
-              key={p.name}
-              className="flex flex-col items-center justify-center text-center"
-            >
-              <span className="text-[15px] font-bold tracking-tight text-ink/80">
-                {p.name}
-              </span>
-              <span className="mt-1 text-[11px] font-medium uppercase tracking-wide text-muted-soft">
-                {p.note}
-              </span>
-            </div>
-          ))}
-        </div>
-      </Container>
-    </div>
-  );
-}
-
-/** The three things a client gets: CFO seat, COO seat, software and AI. */
+/** The three things a client gets. On wide screens the panels stack like cards. */
 export function SeatCards() {
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      {seats.map((s) => (
+    <div className="space-y-6 lg:space-y-10">
+      {seats.map((s, i) => (
         <div
           key={s.id}
           id={s.id}
-          className="flex scroll-mt-24 flex-col rounded-lg border border-line bg-white p-7 ring-card"
+          className="grid scroll-mt-28 overflow-hidden rounded-lg border border-line bg-white shadow-[0_-18px_50px_-30px_rgba(11,28,52,0.45)] lg:sticky lg:min-h-[34rem] lg:grid-cols-2"
+          style={{ top: `${6.5 + i * 1.25}rem` }}
         >
-          <p className="font-label text-xs font-semibold uppercase tracking-[0.16em] text-crimson">
-            {s.label}
-          </p>
-          <h3 className="mt-3 text-xl font-bold tracking-tight text-ink">
-            {s.title}
-          </h3>
-          <p className="mt-3 text-base leading-relaxed text-muted">{s.body}</p>
-          <ul className="mt-6 space-y-2.5">
-            {s.points.map((p) => (
-              <li
-                key={p}
-                className="flex items-start gap-2.5 text-sm text-ink/80"
-              >
-                <Check className="text-brand-500" />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col p-7 sm:p-12">
+            <p className="font-label text-lg font-medium text-crimson">{s.label}</p>
+            <h3 className="mt-3 text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-navy sm:text-[2.75rem]">
+              {s.title}
+            </h3>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">{s.body}</p>
+            <ul className="mt-8 space-y-3 lg:mt-auto lg:pt-8">
+              {s.points.map((p) => (
+                <li key={p} className="flex items-start gap-3 text-lg leading-snug text-paper-ink/85">
+                  <Check className="mt-0.5 text-brand-500" />
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col justify-center bg-navy p-7 sm:p-12">
+            <SeatVisual id={s.id} />
+          </div>
         </div>
       ))}
     </div>
@@ -96,43 +85,45 @@ export function SeatCards() {
 
 export function ProcessSteps() {
   return (
-    <div className="grid gap-6 md:grid-cols-3">
-      {process.map((p, i) => (
-        <div key={p.step} className="relative">
-          <div className="flex items-center gap-3">
-            <span className="text-gradient text-4xl font-bold tracking-tight">
-              {p.step}
-            </span>
-            {i < process.length - 1 ? (
-              <span className="hidden h-px flex-1 bg-gradient-to-r from-line to-transparent md:block" />
-            ) : null}
-          </div>
-          <h3 className="mt-4 text-lg font-semibold text-ink">{p.title}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{p.body}</p>
-        </div>
+    <ol className="grid gap-x-12 gap-y-10 md:grid-cols-3">
+      {process.map((p) => (
+        <li key={p.step} className="rise border-t-2 border-navy pt-6">
+          <span className="font-label text-6xl font-semibold leading-none text-navy">
+            {Number(p.step)}
+          </span>
+          <h3 className="mt-6 text-2xl font-semibold tracking-[-0.01em] text-navy">{p.title}</h3>
+          <p className="mt-3 text-lg leading-relaxed text-muted">{p.body}</p>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 
+const SKYLINE = Array.from({ length: 28 }, (_, i) => 6 + Math.pow(1.098, i) * 6.2);
+
 export function CtaBand() {
   return (
-    <section className="relative overflow-hidden bg-ink">
-      <div className="absolute inset-0 grid-texture opacity-60" />
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-400/50 to-transparent" />
-      <div className="glow absolute inset-x-0 -top-20 h-64" />
-      <Container className="relative py-20 text-center">
-        <Eyebrow dark>Let&apos;s talk numbers</Eyebrow>
-        <h2 className="mx-auto mt-5 max-w-2xl text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Your business has outgrown the way it runs. Let&apos;s fix
-          that.
+    <section className="bars relative overflow-hidden bg-stage">
+      {/* The growth curve again, in plain CSS. */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-full items-end gap-1 sm:gap-2">
+        {SKYLINE.map((h, i) => (
+          <div
+            key={i}
+            className="bar flex-1 rounded-t-[2px] bg-gradient-to-t from-navy to-brand-700"
+            style={{ height: `${h}%`, "--i": i } as React.CSSProperties}
+          />
+        ))}
+      </div>
+      <Container className="relative py-28 sm:py-44">
+        <h2 className="max-w-4xl text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.025em] text-cream sm:text-6xl lg:text-7xl">
+          Your business has outgrown the way it runs. Let&apos;s fix that.
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">
+        <p className="mt-7 max-w-xl text-lg leading-relaxed text-cream/85 sm:text-xl">
           Book a 30 minute call. Tell us the number that keeps you up at night
           and we&apos;ll tell you straight whether we can move it. Rather start
           with data? Send in your numbers for a free Gut Check.
         </p>
-        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
           <Button href={primaryCta.href} variant="onDark">
             {primaryCta.label} <Arrow />
           </Button>
@@ -140,11 +131,11 @@ export function CtaBand() {
             {gutCheckCta.label}
           </Button>
         </div>
-        <p className="mt-6 text-sm text-white/40">
-          Or reach us directly at{" "}
+        <p className="mt-7 text-base text-cream/75">
+          Or call us at{" "}
           <a
             href={site.founder.phoneHref}
-            className="font-medium text-white/70 underline-offset-4 hover:underline"
+            className="font-medium text-cream underline decoration-cream/40 underline-offset-4 hover:decoration-cream"
           >
             {site.founder.phone}
           </a>

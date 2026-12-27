@@ -3,8 +3,8 @@ import { nav, site, hvacPage, valuationGuide, cashGuide } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-ink-line bg-ink text-white">
-      <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8">
+    <footer className="bg-stage text-white">
+      <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
@@ -16,21 +16,21 @@ export function SiteFooter() {
                 height={40}
                 className="h-10 w-10"
               />
-              <span className="font-label text-[15px] font-semibold uppercase tracking-[0.1em] text-cream">
+              <span className="font-label text-base font-medium text-cream">
                 Growth by the Numbers
               </span>
             </div>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
+            <p className="mt-4 max-w-sm text-base leading-relaxed text-white/70">
               Fractional CFO, COO and software for founder-led service businesses doing
               $5M to $50M, built on four pillars: Attract, Book, Convert and Deliver.
             </p>
-            <p className="mt-6 text-sm text-white/50">
+            <p className="mt-6 text-base text-white/60">
               {site.founder.location}
             </p>
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/40">
+            <h3 className="font-label text-base font-medium text-cream">
               Explore
             </h3>
             <ul className="mt-4 space-y-2.5">
@@ -38,7 +38,7 @@ export function SiteFooter() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-sm text-white/70 transition-colors hover:text-white"
+                    className="text-base text-white/70 transition-colors hover:text-white"
                   >
                     {item.label}
                   </Link>
@@ -47,7 +47,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href={hvacPage.href}
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-base text-white/70 transition-colors hover:text-white"
                 >
                   {hvacPage.label}
                 </Link>
@@ -55,7 +55,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href={valuationGuide.href}
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-base text-white/70 transition-colors hover:text-white"
                 >
                   {valuationGuide.label}
                 </Link>
@@ -63,7 +63,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href={cashGuide.href}
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-base text-white/70 transition-colors hover:text-white"
                 >
                   {cashGuide.label}
                 </Link>
@@ -71,7 +71,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/metrics"
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-base text-white/70 transition-colors hover:text-white"
                 >
                   Gut Check scorecard
                 </Link>
@@ -80,14 +80,14 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/40">
+            <h3 className="font-label text-base font-medium text-cream">
               Get in touch
             </h3>
             <ul className="mt-4 space-y-2.5">
               <li>
                 <a
                   href={`mailto:${site.founder.email}`}
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-base text-white/70 transition-colors hover:text-white"
                 >
                   {site.founder.email}
                 </a>
@@ -95,7 +95,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={site.founder.phoneHref}
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-base text-white/70 transition-colors hover:text-white"
                 >
                   {site.founder.phone}
                 </a>
@@ -105,7 +105,7 @@ export function SiteFooter() {
                   href={site.founder.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-base text-white/70 transition-colors hover:text-white"
                 >
                   LinkedIn
                 </a>
@@ -115,7 +115,7 @@ export function SiteFooter() {
                   href={site.founder.youtube}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-base text-white/70 transition-colors hover:text-white"
                 >
                   YouTube
                 </a>
@@ -125,29 +125,28 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
-          <p className="text-xs text-white/40">
+          <p className="text-sm text-white/60">
             © {new Date().getFullYear()} {site.legalName} dba {site.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link
               href="/privacy"
-              className="text-xs text-white/50 transition-colors hover:text-white"
+              className="text-sm text-white/60 transition-colors hover:text-white"
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms"
-              className="text-xs text-white/50 transition-colors hover:text-white"
+              className="text-sm text-white/60 transition-colors hover:text-white"
             >
               Terms of Service
             </Link>
             <Link
               href="/sms"
-              className="text-xs text-white/50 transition-colors hover:text-white"
+              className="text-sm text-white/60 transition-colors hover:text-white"
             >
               SMS Terms
             </Link>
-            <p className="text-xs text-white/40">Built for owners who run on the numbers.</p>
           </div>
         </div>
       </div>

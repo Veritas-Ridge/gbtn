@@ -18,13 +18,13 @@ export function ClientCarousel() {
       className="overflow-hidden border-y border-line bg-white py-12"
     >
       <div className="flex items-center justify-center gap-4 px-6">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+        <p className="text-center text-lg text-muted">
           Clients, past and present
         </p>
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          className="marquee-toggle rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted hover:text-ink"
+          className="marquee-toggle rounded-md border border-line min-h-11 px-3.5 text-sm font-medium text-muted hover:text-ink"
         >
           {paused ? "Play" : "Pause"}
         </button>
@@ -65,7 +65,7 @@ export function ClientCarousel() {
                     ) : null}
                   </span>
                   {c.note ? (
-                    <span className="mt-1 whitespace-nowrap text-[11px] font-medium uppercase tracking-wide text-muted">
+                    <span className="mt-1 whitespace-nowrap text-sm text-muted">
                       {c.note}
                     </span>
                   ) : null}

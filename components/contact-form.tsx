@@ -125,7 +125,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="bg-gradient-brand mt-2 inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold text-white ring-soft transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60 disabled:hover:translate-y-0"
+        className="font-label bg-gradient-brand mt-2 inline-flex min-h-12 items-center justify-center rounded-md px-6 py-3 text-base font-medium text-white ring-soft transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60 disabled:hover:translate-y-0"
       >
         {pending ? "Sending…" : "Request a consultation"}
       </button>

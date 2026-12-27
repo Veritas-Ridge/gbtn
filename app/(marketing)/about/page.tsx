@@ -5,10 +5,10 @@ import {
   Button,
   Arrow,
   Check,
-  Eyebrow,
   SectionHeading,
 } from "@/components/ui";
 import { CtaBand } from "@/components/sections";
+import { Tilt } from "@/components/marketing/tilt";
 import { trackRecord, site } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -42,22 +42,17 @@ export default function AboutPage() {
   return (
     <>
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-ink">
-        <div className="absolute inset-0 grid-texture opacity-50" />
-        <div className="glow absolute inset-x-0 -top-24 h-80" />
-        <Container className="relative py-20 sm:py-28">
-          <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
-            <div>
-              <Eyebrow dark>About</Eyebrow>
-              <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
+      <section className="relative -mt-[77px] overflow-hidden bg-stage pt-[77px]">
+        <Container className="py-14 sm:py-24">
+          <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-20">
+            <div className="hero-in">
+              <h1 className="text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.025em] text-cream sm:text-6xl lg:text-7xl">
                 An operating team built by someone who has sat in your seat.
               </h1>
-              <p className="mt-6 text-lg leading-relaxed text-white/70">
-                Growth by the Numbers puts a fractional CFO or COO in
-                founder-led service businesses doing $5M to $50M, and builds
-                the software they run on. You get what a PE-backed platform would have:
-                margin by service and team, cash you can plan around, and a weekly
-                scorecard your managers use, without full-time executive cost.
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/85 sm:text-xl">
+                You get what a PE-backed platform would have: margin by service
+                and team, cash you can plan around, and a weekly scorecard your
+                managers use, without full-time executive cost.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Button href="/contact" variant="onDark">
@@ -69,23 +64,23 @@ export default function AboutPage() {
               </div>
             </div>
 
-            {/* Headshot */}
-            <div className="relative">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 ring-1 ring-white/10">
+            {/* Headshot, with his name on a plate that floats in front of it. */}
+            <Tilt max={10} className="mx-auto w-full max-w-md">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-lg">
                 <Image
                   src="/headshot-a.jpg"
                   alt="Tyler Briggs, Founder of Growth by the Numbers"
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  sizes="(max-width: 1024px) 100vw, 28rem"
                   className="object-cover object-top"
                 />
               </div>
-              <div className="absolute -bottom-5 -left-5 rounded-2xl border border-white/10 bg-ink-soft/90 px-5 py-4 backdrop-blur ring-1 ring-white/10">
-                <p className="text-sm font-bold text-white">{site.founder.name}</p>
-                <p className="text-xs text-white/50">{site.founder.title}</p>
+              <div className="absolute -bottom-5 left-5 rounded-md bg-cream px-6 py-4 shadow-[0_24px_50px_-16px_rgba(0,0,0,0.6)] [transform:translateZ(46px)] lg:-left-6">
+                <p className="text-xl font-semibold text-navy">{site.founder.name}</p>
+                <p className="text-base text-muted">{site.founder.title}</p>
               </div>
-            </div>
+            </Tilt>
           </div>
         </Container>
       </section>
@@ -138,28 +133,28 @@ export default function AboutPage() {
             intro="Across his career Tyler has led more than $1B in acquisitions and over $5B in exits. Each of these shaped how our firm works today, from PE-grade reporting to the post-close integration where deals are won or lost."
           />
 
-          <div className="mt-14 space-y-5">
+          <div className="mt-14">
             {trackRecord.map((t) => (
               <div
                 key={t.company}
-                className="group rounded-2xl border border-line bg-white p-7 ring-soft transition-shadow hover:ring-card sm:p-8"
+                className="rise border-t border-stone py-9"
               >
                 <div className="grid gap-6 sm:grid-cols-[1fr_2fr]">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-bold tracking-tight text-ink">
+                      <h3 className="text-2xl font-semibold tracking-[-0.01em] text-navy">
                         {t.company}
                       </h3>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-muted">
+                    <p className="mt-1 text-base font-medium text-muted">
                       {t.role}
                     </p>
-                    <p className="mt-0.5 text-sm text-muted-soft">{t.period}</p>
+                    <p className="mt-0.5 text-base text-muted">{t.period.replace("-", " to ")}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
+                      <span className="rounded-full bg-brand-50 px-2.5 py-1 text-base font-semibold text-brand-700">
                         {t.backer}
                       </span>
-                      <span className="rounded-full bg-paper-tint px-2.5 py-1 text-xs font-semibold text-muted">
+                      <span className="rounded-full bg-paper-tint px-2.5 py-1 text-base font-semibold text-muted">
                         {t.sector}
                       </span>
                     </div>
@@ -172,7 +167,7 @@ export default function AboutPage() {
                       {t.points.map((p) => (
                         <li
                           key={p}
-                          className="flex items-start gap-2.5 text-sm leading-relaxed text-muted"
+                          className="flex items-start gap-2.5 text-base leading-relaxed text-muted"
                         >
                           <Check className="text-brand-500" />
                           <span>{p}</span>
@@ -186,8 +181,8 @@ export default function AboutPage() {
           </div>
 
           {/* Exits note: placeholder for confirmed outcomes */}
-          <div className="mt-8 rounded-2xl border border-dashed border-brand-300 bg-brand-50/50 p-6">
-            <p className="text-sm leading-relaxed text-ink/80">
+          <div className="mt-8 rounded-lg border border-dashed border-brand-300 bg-brand-50/50 p-6">
+            <p className="text-base leading-relaxed text-ink/80">
               <span className="font-semibold text-brand-700">
                 On exits &amp; outcomes:
               </span>{" "}
@@ -226,7 +221,7 @@ export default function AboutPage() {
                 {systems.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink/80"
+                    className="rounded-full border border-line bg-white px-4 py-2 text-base font-medium text-ink/80"
                   >
                     {s}
                   </span>
