@@ -1,7 +1,7 @@
 // Vantage readout: history (QuickBooks amounts per account per month) run
 // through the approved mappings into a monthly P&L, funnel costs and
 // collection days, then checked for the patterns the brief names:
-// seasonality, margin drift, AR creep and overhead jumps.
+// seasonality, margin drift, AR creep, overhead jumps and cash (cash.ts).
 //
 // Each finding carries a validation question for the readout meeting, in the
 // brief's style ("gross margin dropped 4 points last spring; what happened?").
@@ -20,6 +20,10 @@ import {
   type Stage,
 } from "@/lib/financials/standard-coa";
 import { signFor } from "./mapping/rules";
+import { analyzeCash, cashCushion, cashDecline, payablesStretch, type CashPosition } from "./cash";
+import { MONTHS_LONG, monthLabel, rangeLabel, usd } from "./format";
+
+export { monthLabel, rangeLabel };
 
 export type HistoryAmount = { qboAccountId: string; month: string; statement: "pl" | "bs"; amount: number };
 export type ApprovedMapping = {
@@ -41,6 +45,8 @@ export type MonthPoint = {
   overheadByFunction: Record<OverheadFunction, number>;
   stageCost: Record<Stage, number>;
   deliveryMargin: number | null;
+  /** Net of interest income. */
+  interest: number;
   cash: number | null;
   ar: number | null;
   ap: number | null;
@@ -49,7 +55,7 @@ export type MonthPoint = {
 };
 
 export type Finding = {
-  kind: "seasonality" | "margin_drift" | "ar_creep" | "overhead_jump";
+  kind: "seasonality" | "margin_drift" | "ar_creep" | "overhead_jump" | "cash_cushion" | "cash_decline" | "ap_stretch";
   severity: "high" | "medium" | "info";
   title: string;
   detail: string;
@@ -74,29 +80,19 @@ export type Readout = {
     stageShare: Record<Stage, number | null>;
     dso: number | null;
   } | null;
+  /** Weeks of fixed cost covered at the last month end; null when the books can't support it (see limits). */
+  cash: CashPosition | null;
   /** Checks that need more months than the books hold, said plainly in the readout. */
   limits: string[];
   findings: Finding[];
   coverage: { plShareUnmapped: number | null; bsShareUnmapped: number | null; unmappedAccounts: string[] };
 };
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
 /** A finding's stable key, so a publish form can name findings without sending their text. */
 export function findingKey(f: { kind: string; from: string; to: string }): string {
   return `${f.kind}:${f.from}:${f.to}`;
 }
 
-export function monthLabel(m: string): string {
-  return `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
-}
-export function rangeLabel(from: string, to: string): string {
-  if (from === to) return monthLabel(from);
-  return from.slice(0, 4) === to.slice(0, 4)
-    ? `${MONTHS[Number(from.slice(5, 7)) - 1]} to ${monthLabel(to)}`
-    : `${monthLabel(from)} to ${monthLabel(to)}`;
-}
 const addMonths = (m: string, n: number) => {
   const y = Number(m.slice(0, 4));
   const mo = Number(m.slice(5, 7)) - 1 + n;
@@ -105,11 +101,6 @@ const addMonths = (m: string, n: number) => {
 };
 const pct = (num: number, den: number) => (den ? (num / den) * 100 : null);
 const sum = (xs: number[]) => xs.reduce((t, x) => t + x, 0);
-const usd = (n: number) => {
-  const a = Math.abs(n);
-  const s = a >= 1_000_000 ? `$${(a / 1_000_000).toFixed(1)}M` : a >= 1_000 ? `$${Math.round(a / 1_000)}K` : `$${Math.round(a)}`;
-  return n < 0 ? `-${s}` : s;
-};
 const pts = (n: number) => `${Math.abs(n).toFixed(1)} points`;
 
 const FUNCTION_LABEL: Record<OverheadFunction, string> = {
@@ -163,6 +154,7 @@ export function buildMonths(history: HistoryAmount[], mappings: Map<string, Appr
       overheadByFunction: f.overheadByFunction,
       stageCost: { attract: f.stages.attract.cost, book: f.stages.book.cost, convert: f.stages.convert.cost, deliver: f.stages.deliver.cost },
       deliveryMargin: f.kpis.deliveryMargin,
+      interest: pl.interest,
       cash: bs ? bs.cash : null,
       ar: bs ? bs.accountsReceivable : null,
       ap: bs ? bs.accountsPayable : null,
@@ -424,20 +416,32 @@ export function computeReadout(
   }
   if (months.length > 0 && months.length < 12) limits.push("The scorecard is year to date; a trailing twelve months needs 12.");
 
-  const findings = [marginDrift(months), arCreep(months), ...overheadJumps(months), seasonality(months)].filter(
-    (f): f is Finding => f != null
-  );
+  const plShareUnmapped = plAll ? (plOut / plAll) * 100 : null;
+  const bsShareUnmapped = bsAll ? (bsOut / bsAll) * 100 : null;
+  const cash = analyzeCash(history, mappings, months, { plShareUnmapped, bsShareUnmapped });
+  if (cash.limit) limits.push(cash.limit);
+
+  const findings = [
+    cashCushion(cash.position),
+    cashDecline(months, cash),
+    marginDrift(months),
+    arCreep(months),
+    payablesStretch(months),
+    ...overheadJumps(months),
+    seasonality(months),
+  ].filter((f): f is Finding => f != null);
   const rank = { high: 0, medium: 1, info: 2 };
   findings.sort((a, b) => rank[a.severity] - rank[b.severity]);
 
   return {
     months,
     scorecard,
+    cash: cash.position,
     limits,
     findings,
     coverage: {
-      plShareUnmapped: plAll ? (plOut / plAll) * 100 : null,
-      bsShareUnmapped: bsAll ? (bsOut / bsAll) * 100 : null,
+      plShareUnmapped,
+      bsShareUnmapped,
       unmappedAccounts,
     },
   };

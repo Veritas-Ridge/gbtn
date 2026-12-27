@@ -1,0 +1,41 @@
+{
+  "client": "Example Service Co (made up)",
+  "period": "Trailing 12 month average",
+  "baseline": {
+    "monthlyRevenue": 500000,
+    "contributionMarginPct": 45,
+    "monthlyOverhead": 160000,
+    "monthlyDebtPayments": 10000,
+    "monthlyOwnerDraws": 15000,
+    "directCostThatHoldsPct": 30,
+    "bankCash": 900000,
+    "customerDeposits": 120000,
+    "taxesOwed": 30000
+  },
+  "hire": {
+    "role": "Sales manager",
+    "type": "overhead",
+    "annualPay": 90000,
+    "burdenPct": 20,
+    "annualTools": 6000,
+    "oneTimeCost": 10000,
+    "rampMonths": 4,
+    "expectedAnnualRevenue": 400000,
+    "evidence": "Turned-away estimate requests, last 12 months"
+  },
+  "scenarios": { "dropsPct": [0, 15, 20, 30, 40] },
+  "channels": [
+    { "name": "Referral", "spend": 6000, "newCustomers": 20, "averageFirstJob": 4000 },
+    { "name": "Paid search", "spend": 60000, "newCustomers": 40, "averageFirstJob": 3000, "repeatRevenue12mo": 900 },
+    { "name": "Mailers", "spend": 24000, "newCustomers": 6, "averageFirstJob": 3500 }
+  ],
+  "variance": {
+    "minimumDollars": 2500,
+    "lines": [
+      { "name": "Revenue", "kind": "amount", "plan": 520000, "actual": 500000 },
+      { "name": "Subcontractors", "kind": "amount", "plan": 60000, "actual": 75000 },
+      { "name": "Marketing", "kind": "amount", "plan": 30000, "actual": 34000 },
+      { "name": "Contribution margin", "kind": "margin", "plan": 48, "actual": 45 }
+    ]
+  }
+}

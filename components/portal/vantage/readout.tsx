@@ -1,5 +1,6 @@
 import { money, percent } from "@/lib/financials/metrics";
 import { monthLabel, rangeLabel, type Finding, type Readout } from "@/lib/vantage/analysis";
+import { CASH_LEVELS, type CashLevel } from "@/lib/vantage/cash";
 
 /**
  * The Vantage readout: trailing-twelve-month scorecard, findings with the
@@ -13,12 +14,14 @@ const SEVERITY: Record<Finding["severity"], { label: string; tone: string; icon:
   info: { label: "For context", tone: "border-line bg-paper-soft text-muted", icon: "i" },
 };
 
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+const CASH_TONE: Record<CashLevel, string> = { healthy: "text-profit", watch: "text-watch", act: "text-loss", stop: "text-loss" };
+
+function Tile({ label, value, note, noteTone = "text-muted" }: { label: string; value: string; note?: string; noteTone?: string }) {
   return (
     <div className="rounded-xl border border-line bg-white px-4 py-3">
       <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-caption">{label}</p>
       <p className="mt-1 text-xl font-bold tracking-tight text-ink tabular-nums">{value}</p>
-      {note ? <p className="mt-0.5 text-xs text-muted">{note}</p> : null}
+      {note ? <p className={`mt-0.5 text-xs ${noteTone}`}>{note}</p> : null}
     </div>
   );
 }
@@ -26,7 +29,7 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
 const days = (n: number | null) => (n == null ? "—" : `${Math.round(n)} days`);
 
 export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Readout; historyFrom: string | null; historyTo: string | null }) {
-  const { scorecard: sc, findings, coverage, months, limits } = readout;
+  const { scorecard: sc, cash, findings, coverage, months, limits } = readout;
   const span = months.length ? `${rangeLabel(months[0].month, months[months.length - 1].month)} (${months.length} month${months.length === 1 ? "" : "s"})` : null;
   const recent = months.slice(-12).reverse();
   const coverageWarn = (coverage.plShareUnmapped ?? 0) >= 1 || (coverage.bsShareUnmapped ?? 0) >= 1;
@@ -43,7 +46,7 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
         </div>
 
         {sc ? (
-          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile
               label={sc.scope === "t12" ? "Revenue, last 12 months" : `Revenue, ${sc.months} months`}
               value={money(sc.revenue)}
@@ -60,6 +63,14 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
             <Tile label="EBITDA margin" value={percent(sc.ebitdaMargin)} />
             <Tile label="Attract cost" value={percent(sc.stageShare.attract)} note="Of revenue" />
             <Tile label="Days to collect" value={days(sc.dso)} note={`As of ${monthLabel(sc.to)}`} />
+            {cash ? (
+              <Tile
+                label="Cash cushion"
+                value={cash.usable <= 0 ? "None" : `${cash.weeks.toFixed(1)} weeks`}
+                note={`${CASH_LEVELS.find((l) => l.key === cash.level)!.label}, as of ${monthLabel(cash.month)}`}
+                noteTone={CASH_TONE[cash.level]}
+              />
+            ) : null}
           </div>
         ) : (
           <p className="mt-3 text-sm text-muted">No P&amp;L activity found in the pulled months.</p>
@@ -67,8 +78,7 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
 
         {limits.length ? (
           <p className="mt-4 text-xs text-muted">
-            <span className="font-semibold text-ink">Short history.</span> {limits.join(" ")} Older years can be added once
-            we have them.
+            <span className="font-semibold text-ink">What these books can't show yet.</span> {limits.join(" ")}
           </p>
         ) : null}
 
@@ -93,7 +103,7 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
         <p className="mt-1 text-sm text-muted">Patterns found in the history, each with the question to ask in the readout meeting.</p>
         {findings.length === 0 ? (
           <p className="mt-4 text-sm text-muted">
-            No seasonality, margin drift, slower collections or overhead jumps cleared the thresholds. Steady books.
+            No cash, margin, collections, overhead or seasonal pattern cleared the thresholds.
           </p>
         ) : (
           <ul className="mt-4 space-y-3">
@@ -132,6 +142,7 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
                   <th className="pb-2">Gross margin</th>
                   <th className="pb-2">EBITDA margin</th>
                   <th className="pb-2">Overhead</th>
+                  <th className="pb-2">Cash</th>
                   <th className="pb-2">Receivables</th>
                   <th className="pb-2">Days to collect</th>
                 </tr>
@@ -144,6 +155,7 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
                     <td className="py-2">{percent(m.grossMargin)}</td>
                     <td className="py-2">{percent(m.ebitdaMargin)}</td>
                     <td className="py-2">{money(m.overhead)}</td>
+                    <td className="py-2">{money(m.cash)}</td>
                     <td className="py-2">{money(m.ar)}</td>
                     <td className="py-2">{days(m.dso)}</td>
                   </tr>

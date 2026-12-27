@@ -18,7 +18,7 @@ export type Publication = {
   publishedAt: string;
 };
 
-const KINDS = new Set(["seasonality", "margin_drift", "ar_creep", "overhead_jump"]);
+const KINDS = new Set<Finding["kind"]>(["seasonality", "margin_drift", "ar_creep", "overhead_jump", "cash_cushion", "cash_decline", "ap_stretch"]);
 const SEVERITIES = new Set(["high", "medium", "info"]);
 
 /** Keep only well-formed findings with bounded text (the client sees this verbatim). */
