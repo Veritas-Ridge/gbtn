@@ -6,7 +6,7 @@ import { publishReadoutAction, unpublishReadoutAction, type VantageActionState }
 const primary =
   "font-label inline-flex items-center justify-center rounded-md bg-gradient-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110 disabled:opacity-60";
 const danger =
-  "rounded-md border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-red-200 hover:text-red-600 disabled:opacity-60";
+  "rounded-md border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-loss/30 hover:text-loss disabled:opacity-60";
 
 export type PublishableFinding = { key: string; title: string; severity: "high" | "medium" | "info" };
 
@@ -64,7 +64,7 @@ export function PublishPanel({
       )}
 
       <label className="mt-4 block text-sm font-medium text-ink" htmlFor="publish-note">
-        Note to the client <span className="font-normal text-muted-soft">(optional)</span>
+        Note to the client <span className="font-normal text-caption">(optional)</span>
       </label>
       <textarea
         id="publish-note"
@@ -97,8 +97,8 @@ export function PublishPanel({
           </button>
         ) : null}
       </div>
-      {result.error ? <p className="mt-3 text-sm text-red-600">{result.error}</p> : null}
-      {result.message ? <p className="mt-3 text-sm text-emerald-700">{result.message}</p> : null}
+      {result.error ? <p className="mt-3 text-sm text-loss">{result.error}</p> : null}
+      {result.message ? <p className="mt-3 text-sm text-profit">{result.message}</p> : null}
     </div>
   );
 }

@@ -72,7 +72,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         <div className="rounded-2xl border border-line bg-white ring-soft">
           <div className="border-b border-line px-5 py-3">
             <h2 className="text-sm font-bold text-ink">
-              Deals <span className="font-normal text-muted-soft">({deals.length})</span>
+              Deals <span className="font-normal text-caption">({deals.length})</span>
             </h2>
           </div>
           {deals.length === 0 ? (
@@ -133,7 +133,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
         <div className="rounded-2xl border border-line bg-white ring-soft">
           <div className="border-b border-line px-5 py-3">
             <h2 className="text-sm font-bold text-ink">
-              People <span className="font-normal text-muted-soft">({contacts.length})</span>
+              People <span className="font-normal text-caption">({contacts.length})</span>
             </h2>
           </div>
           {contacts.length === 0 ? (
@@ -148,7 +148,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
                     </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-ink">{contactName(c)}</span>
-                      <span className="block text-xs text-muted-soft">{c.title || c.email || ""}</span>
+                      <span className="block text-xs text-caption">{c.title || c.email || ""}</span>
                     </span>
                     <span className="ml-auto rounded-full bg-paper-soft px-2.5 py-0.5 text-xs font-medium text-muted">
                       {LIFECYCLE_LABEL[c.lifecycle_stage] ?? c.lifecycle_stage}

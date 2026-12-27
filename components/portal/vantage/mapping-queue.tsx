@@ -46,7 +46,7 @@ function needsReview(r: MappingRow) {
 function Confidence({ row }: { row: MappingRow }) {
   if (row.confidence == null) return null;
   const sure = row.confidence >= CONFIDENT;
-  const tone = row.status === "approved" ? "bg-emerald-50 text-emerald-700" : sure ? "bg-paper-soft text-muted" : "bg-amber-50 text-amber-700";
+  const tone = row.status === "approved" ? "bg-profit-tint text-profit" : sure ? "bg-paper-soft text-muted" : "bg-watch-tint text-watch";
   const by = row.method === "ai" ? "AI" : row.method === "analyst" ? "Analyst" : "Rule";
   return (
     <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone}`}>
@@ -65,14 +65,14 @@ function Row({ clientId, row }: { clientId: string; row: MappingRow }) {
   const approved = row.status === "approved" && !dirty;
 
   return (
-    <tr className={`border-t border-line align-top ${needsReview(row) ? "bg-amber-50/30" : ""}`}>
+    <tr className={`border-t border-line align-top ${needsReview(row) ? "bg-watch-tint/30" : ""}`}>
       <td className="py-3 pr-3">
         <p className="text-sm font-medium text-ink">
-          {row.acctNum ? <span className="text-muted-soft">{row.acctNum} · </span> : null}
+          {row.acctNum ? <span className="text-caption">{row.acctNum} · </span> : null}
           {row.fullyQualifiedName ?? row.name}
-          {!row.active ? <span className="ml-2 text-[11px] font-semibold text-muted-soft">inactive</span> : null}
+          {!row.active ? <span className="ml-2 text-[11px] font-semibold text-caption">inactive</span> : null}
         </p>
-        <p className="mt-0.5 text-xs text-muted-soft">
+        <p className="mt-0.5 text-xs text-caption">
           {row.accountType ?? "Unknown type"}
           {row.accountSubtype ? ` · ${row.accountSubtype}` : ""}
         </p>
@@ -90,7 +90,7 @@ function Row({ clientId, row }: { clientId: string; row: MappingRow }) {
             </optgroup>
           ))}
         </select>
-        <p className="mt-1 text-xs text-muted-soft">
+        <p className="mt-1 text-xs text-caption">
           {std?.stage ? `Funds ${STAGE_LABEL[std.stage]}` : std?.role === "overhead" ? "Company level" : null}
           {std?.costType ? ` · ${std.costType.replace("_", " ")}` : null}
         </p>
@@ -110,7 +110,7 @@ function Row({ clientId, row }: { clientId: string; row: MappingRow }) {
       </td>
       <td className="py-3 text-right">
         {approved ? (
-          <span className="text-xs font-semibold text-emerald-700">Approved</span>
+          <span className="text-xs font-semibold text-profit">Approved</span>
         ) : (
           <button
             type="button"
@@ -127,7 +127,7 @@ function Row({ clientId, row }: { clientId: string; row: MappingRow }) {
             {pending ? "Saving…" : row.status === "approved" ? "Save" : "Approve"}
           </button>
         )}
-        {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+        {error ? <p className="mt-1 text-xs text-loss">{error}</p> : null}
       </td>
     </tr>
   );
@@ -180,8 +180,8 @@ export function MappingQueue({ clientId, rows }: { clientId: string; rows: Mappi
         </div>
       </div>
       {pending ? <p className="mt-3 text-sm text-muted">Working…</p> : null}
-      {result.error ? <p className="mt-3 text-sm text-red-600">{result.error}</p> : null}
-      {result.message ? <p className="mt-3 text-sm text-emerald-700">{result.message}</p> : null}
+      {result.error ? <p className="mt-3 text-sm text-loss">{result.error}</p> : null}
+      {result.message ? <p className="mt-3 text-sm text-profit">{result.message}</p> : null}
 
       <div className="mt-4 flex flex-wrap gap-1.5" role="tablist">
         {tabs.map(([key, label, n]) => (
@@ -206,7 +206,7 @@ export function MappingQueue({ clientId, rows }: { clientId: string; rows: Mappi
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[52rem] text-left">
             <thead>
-              <tr className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-soft">
+              <tr className="text-[11px] font-semibold uppercase tracking-[0.12em] text-caption">
                 <th className="pb-2 pr-3">QuickBooks account</th>
                 <th className="pb-2 pr-3">GBTN standard account</th>
                 <th className="pb-2 pr-3">Why</th>

@@ -362,7 +362,7 @@ export function PdfPages({
               {!image && !drawn.has(p.index) ? (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 grid place-items-center text-xs text-muted-soft"
+                  className="pointer-events-none absolute inset-0 grid place-items-center text-xs text-caption"
                 >
                   Loading page {n + 1}…
                 </div>

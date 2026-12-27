@@ -56,7 +56,7 @@ export default function MetricsPrintPage() {
             </section>
           ))}
 
-          <footer className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-muted-soft">
+          <footer className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-caption">
             <p>
               Growth by the Numbers · {site.founder.name} ·{" "}
               {site.url.replace("https://", "")} · {site.founder.email}

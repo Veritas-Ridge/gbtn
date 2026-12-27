@@ -198,7 +198,7 @@ function ImportModal({ open, onClose }: { open: boolean; onClose: () => void }) 
         />
         <ErrorText>{error}</ErrorText>
         {result ? (
-          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">{result}</p>
+          <p className="rounded-lg bg-profit-tint px-3 py-2 text-xs font-medium text-profit">{result}</p>
         ) : null}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>

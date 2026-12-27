@@ -20,7 +20,7 @@ export function HomeSection({
   return (
     <section aria-labelledby={id}>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id={id} className="text-sm font-semibold uppercase tracking-wide text-muted-soft">
+        <h2 id={id} className="text-sm font-semibold uppercase tracking-wide text-caption">
           {eyebrow}
         </h2>
         {aside ? <div className="flex items-baseline gap-3">{aside}</div> : null}
@@ -46,7 +46,7 @@ export function SoftNote({
     <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-5">
       <p className="text-sm font-semibold text-ink">{title}</p>
       <p className="mt-1 text-sm text-muted">{body}</p>
-      {detail ? <div className="mt-1 space-y-0.5 text-xs text-muted-soft">{detail}</div> : null}
+      {detail ? <div className="mt-1 space-y-0.5 text-xs text-caption">{detail}</div> : null}
       {action ? (
         <Link
           href={action.href}
@@ -60,11 +60,11 @@ export function SoftNote({
 }
 
 const TONE: Record<StatusTone, string> = {
-  live: "bg-emerald-50 text-emerald-700",
+  live: "bg-profit-tint text-profit",
   upcoming: "bg-brand-50 text-brand-700",
-  paused: "bg-amber-50 text-amber-900",
+  paused: "bg-watch-tint text-watch",
   neutral: "bg-paper-soft text-muted",
-  alert: "bg-red-50 text-red-700",
+  alert: "bg-loss-tint text-loss",
 };
 
 export function Pill({ tone, children }: { tone: StatusTone; children: ReactNode }) {
@@ -77,5 +77,5 @@ export function Pill({ tone, children }: { tone: StatusTone; children: ReactNode
 
 /** A muted, staff-only line. Callers render it only for platform admins. */
 export function StaffNote({ children }: { children: ReactNode }) {
-  return <p className="mt-1 text-xs text-muted-soft">{children}</p>;
+  return <p className="mt-1 text-xs text-caption">{children}</p>;
 }

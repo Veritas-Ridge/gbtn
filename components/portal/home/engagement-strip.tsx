@@ -11,7 +11,7 @@ import { HomeSection, Pill, SoftNote, StaffNote } from "./section";
 const RUNG_CHIP = "rounded-full px-2.5 py-1 text-[11px] font-semibold";
 const RUNG_PASSED = "bg-brand-50 text-brand-700";
 const RUNG_CURRENT = "bg-ink text-white";
-const RUNG_FUTURE = "bg-paper-soft text-muted-soft";
+const RUNG_FUTURE = "bg-paper-soft text-caption";
 
 function RungLadder({ rung }: { rung: OfferRung }) {
   const at = OFFER_RUNGS.indexOf(rung);
@@ -20,7 +20,7 @@ function RungLadder({ rung }: { rung: OfferRung }) {
       {OFFER_RUNGS.map((r, i) => (
         <li key={r} className="flex items-center gap-1.5">
           {i > 0 ? (
-            <span aria-hidden="true" className="text-xs text-muted-soft">
+            <span aria-hidden="true" className="text-xs text-caption">
               →
             </span>
           ) : null}
@@ -129,7 +129,7 @@ function EngagementBody({
             </p>
           ) : null}
           {data.otherOpenCount > 0 ? (
-            <p className="mt-1 text-xs text-muted-soft">
+            <p className="mt-1 text-xs text-caption">
               {plural(data.otherOpenCount, "other open engagement", "other open engagements")} on file
             </p>
           ) : null}
@@ -157,11 +157,11 @@ function EngagementBody({
         </div>
 
         <div className="shrink-0">
-          <p className="text-xs text-muted-soft">Advantage OS rung</p>
+          <p className="text-xs text-caption">Advantage OS rung</p>
           {e.rung ? (
             <RungLadder rung={e.rung} />
           ) : (
-            <span className="mt-1.5 inline-flex rounded-full border border-dashed border-line px-2.5 py-1 text-[11px] font-semibold text-muted-soft">
+            <span className="mt-1.5 inline-flex rounded-full border border-dashed border-line px-2.5 py-1 text-[11px] font-semibold text-caption">
               Rung unset
             </span>
           )}

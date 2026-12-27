@@ -61,7 +61,7 @@ export default async function SpeedToInstallPage({
     >
       <SpeedToInstall report={report} asOf={asOf} />
 
-      <div className="mt-6 max-w-[74ch] space-y-2 text-[11.5px] leading-relaxed text-muted-soft">
+      <div className="mt-6 max-w-[74ch] space-y-2 text-[11.5px] leading-relaxed text-caption">
         <p>
           <span className="font-semibold text-muted">Measured at the CG, not the line.</span> A customer
           waits for one job. The clock starts at the earliest{" "}

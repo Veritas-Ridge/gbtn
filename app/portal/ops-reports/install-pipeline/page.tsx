@@ -64,7 +64,7 @@ export default async function InstallPipelinePage({
     >
       <InstallPipeline cgs={rows} summary={summary} asOf={asOf} clientId={activeClient.id} />
 
-      <div className="mt-6 max-w-[74ch] space-y-2 text-[11.5px] leading-relaxed text-muted-soft">
+      <div className="mt-6 max-w-[74ch] space-y-2 text-[11.5px] leading-relaxed text-caption">
         <p>
           <span className="font-semibold text-muted">One row per CG.</span> Status columns count{" "}
           <em>line items</em>, so a CG with 8 lines spreads across several columns.{" "}

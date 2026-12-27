@@ -331,7 +331,7 @@ export default function ValuationGuidePage() {
             </div>
             <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
               <Button href={primaryCta.href}>{primaryCta.label}</Button>
-              <Button href={gutCheckCta.href} variant="ghost">{gutCheckCta.label}</Button>
+              <Button href={gutCheckCta.href} variant="profit">{gutCheckCta.label}</Button>
             </div>
           </div>
         </Container>

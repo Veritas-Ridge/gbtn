@@ -115,7 +115,7 @@ export function RungEditor({
   return (
     <div className="mt-3">
       <form onSubmit={submit} className="flex flex-wrap items-center gap-2" aria-describedby={statusId}>
-        <label htmlFor={selectId} className="text-[11px] font-semibold text-muted-soft">
+        <label htmlFor={selectId} className="text-[11px] font-semibold text-caption">
           Set rung
         </label>
         <select
@@ -148,12 +148,12 @@ export function RungEditor({
         id={statusId}
         role="status"
         aria-live="polite"
-        className={`mt-1 min-h-4 max-w-xs text-xs ${msg?.tone === "error" ? "text-red-700" : "text-muted-soft"}`}
+        className={`mt-1 min-h-4 max-w-xs text-xs ${msg?.tone === "error" ? "text-loss" : "text-caption"}`}
       >
         {msg?.text ?? ""}
       </p>
       {nameFollowsRung ? (
-        <p className="max-w-xs text-xs text-muted-soft">Converted from a deal: the name clients see follows the rung.</p>
+        <p className="max-w-xs text-xs text-caption">Converted from a deal: the name clients see follows the rung.</p>
       ) : null}
     </div>
   );

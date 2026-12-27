@@ -16,13 +16,13 @@ type Tone = "mine" | "other" | "done";
 const BOX: Record<Tone, string> = {
   mine: "border-2 border-navy bg-brand-50/60",
   other: "border border-dashed border-muted-soft bg-paper-soft/40",
-  done: "border-2 border-emerald-600 bg-emerald-50/40",
+  done: "border-2 border-profit bg-profit-tint/40",
 };
 
 const CHIP: Record<Tone, string> = {
   mine: "bg-navy text-cream",
   other: "border border-line bg-white text-muted",
-  done: "bg-emerald-700 text-white",
+  done: "bg-profit text-white",
 };
 
 export function FieldOutline({

@@ -31,7 +31,7 @@ export function Section({
   );
 }
 
-/** Pass `dark` on navy sections: crimson on navy is under 2:1 contrast. */
+/** Pass `dark` on navy sections: base steel on navy is under 4.5:1 contrast. */
 export function Eyebrow({
   children,
   dark = false,
@@ -42,7 +42,7 @@ export function Eyebrow({
   return (
     <span
       className={`block text-lg font-medium italic ${
-        dark ? "text-rose" : "text-crimson"
+        dark ? "text-steel-bright" : "text-steel"
       }`}
     >
       {children}
@@ -61,19 +61,22 @@ export function Button({
   href: string;
   /** The href is a file to save, not a page to visit. */
   download?: boolean;
-  variant?: "primary" | "onDark" | "secondary" | "ghost" | "light";
+  variant?: "primary" | "profit" | "onDark" | "secondary" | "ghost" | "light";
   className?: string;
 }) {
   const base =
-    "font-label group/btn inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 py-3 text-base font-medium tracking-[0.01em] transition-[transform,background-color,border-color,filter] duration-200 active:translate-y-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2";
+    "font-label group/btn inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 py-3 text-base font-medium tracking-[0.01em] transition-[transform,background-color,border-color,filter] duration-200 active:translate-y-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-steel focus-visible:ring-offset-2";
   const variants: Record<string, string> = {
     primary:
       "bg-gradient-brand text-cream ring-soft hover:brightness-110 hover:-translate-y-0.5",
+    // The Gut Check on light surfaces. One green button per view.
+    profit:
+      "bg-profit text-white ring-soft hover:bg-profit-hover hover:-translate-y-0.5",
     // The primary action on a navy section, where navy "primary" disappears.
     onDark:
       "bg-cream text-navy ring-soft hover:bg-white hover:-translate-y-0.5",
     secondary:
-      "bg-crimson text-cream hover:brightness-110 hover:-translate-y-0.5",
+      "bg-navy text-cream hover:brightness-110 hover:-translate-y-0.5",
     ghost:
       "text-ink border border-stone hover:border-navy-2 hover:text-navy-2 bg-white",
     light:

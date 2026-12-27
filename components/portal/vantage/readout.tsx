@@ -8,15 +8,15 @@ import { monthLabel, rangeLabel, type Finding, type Readout } from "@/lib/vantag
  */
 
 const SEVERITY: Record<Finding["severity"], { label: string; tone: string; icon: string }> = {
-  high: { label: "Worth asking first", tone: "border-red-200 bg-red-50 text-red-800", icon: "!" },
-  medium: { label: "Worth asking", tone: "border-amber-200 bg-amber-50 text-amber-800", icon: "?" },
+  high: { label: "Worth asking first", tone: "border-loss/30 bg-loss-tint text-loss", icon: "!" },
+  medium: { label: "Worth asking", tone: "border-watch/30 bg-watch-tint text-watch", icon: "?" },
   info: { label: "For context", tone: "border-line bg-paper-soft text-muted", icon: "i" },
 };
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="rounded-xl border border-line bg-white px-4 py-3">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-soft">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-caption">{label}</p>
       <p className="mt-1 text-xl font-bold tracking-tight text-ink tabular-nums">{value}</p>
       {note ? <p className="mt-0.5 text-xs text-muted">{note}</p> : null}
     </div>
@@ -36,7 +36,7 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
       <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
           <p className="text-sm font-semibold text-ink">Readout</p>
-          <p className="text-xs text-muted-soft">
+          <p className="text-xs text-caption">
             {span ? `Books in QuickBooks: ${span}` : historyFrom && historyTo ? `Pulled ${rangeLabel(historyFrom.slice(0, 7), historyTo.slice(0, 7))}, no activity found` : null}
             {sc ? ` · Scorecard: ${sc.scope === "t12" ? "last 12 months" : "year to date"}` : ""}
           </p>
@@ -73,7 +73,7 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
         ) : null}
 
         {coverageWarn ? (
-          <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          <p className="mt-4 rounded-lg border border-watch/30 bg-watch-tint px-3 py-2 text-xs text-watch">
             Not yet in the numbers:{" "}
             {[
               (coverage.plShareUnmapped ?? 0) >= 0.05 ? `${percent(coverage.plShareUnmapped, 1)} of P&L activity` : null,
@@ -106,11 +106,11 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
                       <span aria-hidden className="font-bold">{s.icon}</span>
                       {s.label}
                     </span>
-                    <span className="text-xs text-muted-soft">{rangeLabel(f.from, f.to)}</span>
+                    <span className="text-xs text-caption">{rangeLabel(f.from, f.to)}</span>
                   </div>
                   <p className="mt-2 text-sm font-semibold text-ink">{f.title}</p>
                   <p className="mt-1 text-sm text-muted">{f.detail}</p>
-                  <p className="mt-2 border-l-2 border-crimson pl-3 text-sm text-ink">
+                  <p className="mt-2 border-l-2 border-steel pl-3 text-sm text-ink">
                     <span className="font-semibold">Ask:</span> {f.question}
                   </p>
                 </li>
@@ -126,7 +126,7 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[40rem] text-right text-sm tabular-nums">
               <thead>
-                <tr className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-soft">
+                <tr className="text-[11px] font-semibold uppercase tracking-[0.12em] text-caption">
                   <th className="pb-2 text-left">Month</th>
                   <th className="pb-2">Revenue</th>
                   <th className="pb-2">Gross margin</th>

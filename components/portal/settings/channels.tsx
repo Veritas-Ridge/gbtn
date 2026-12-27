@@ -76,22 +76,22 @@ function ChannelCard({
           <div className="flex items-center gap-2">
             <h3 className="text-base font-bold text-ink">{channel.name}</h3>
             {connected ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Connected
+              <span className="inline-flex items-center gap-1 rounded-full bg-profit-tint px-2 py-0.5 text-[11px] font-semibold text-profit">
+                <span className="h-1.5 w-1.5 rounded-full bg-profit" /> Connected
               </span>
             ) : channel.available ? (
-              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[11px] font-semibold text-muted-soft">
+              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[11px] font-semibold text-caption">
                 Not connected
               </span>
             ) : (
-              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[11px] font-semibold text-muted-soft">
+              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[11px] font-semibold text-caption">
                 Coming soon
               </span>
             )}
           </div>
           <p className="mt-1 text-sm text-muted">{channel.desc}</p>
           {connected && connection?.display_name ? (
-            <p className="mt-1 text-xs text-muted-soft">
+            <p className="mt-1 text-xs text-caption">
               Account: {connection.display_name}
               {connection.last_synced_at
                 ? ` · last synced ${new Date(connection.last_synced_at).toLocaleString()}`
@@ -114,7 +114,7 @@ function ChannelCard({
         ) : (
           <button
             disabled
-            className="font-label cursor-not-allowed rounded-md border border-line px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-soft"
+            className="font-label cursor-not-allowed rounded-md border border-line px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-caption"
           >
             Connect (soon)
           </button>
@@ -141,7 +141,7 @@ function CallRailConnectForm({ clientId }: { clientId: string }) {
             required
             autoComplete="off"
             placeholder="Paste your API key"
-            className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted-soft focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100"
           />
         </div>
         <button
@@ -152,10 +152,10 @@ function CallRailConnectForm({ clientId }: { clientId: string }) {
           {pending ? "Connecting…" : "Connect"}
         </button>
       </div>
-      <p className="text-xs text-muted-soft">
+      <p className="text-xs text-caption">
         Find this in CallRail under Account → API Keys.
       </p>
-      {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="text-sm text-loss">{state.error}</p> : null}
       {state.ok && state.message ? (
         <p className="text-sm text-brand-700">{state.message}</p>
       ) : null}
@@ -175,7 +175,7 @@ function SyncNowForm({ clientId }: { clientId: string }) {
       >
         {pending ? "Syncing…" : "Sync now"}
       </button>
-      {state.error ? <span className="text-sm text-red-600">{state.error}</span> : null}
+      {state.error ? <span className="text-sm text-loss">{state.error}</span> : null}
       {state.ok && state.message ? (
         <span className="text-sm text-brand-700">{state.message}</span>
       ) : null}
@@ -198,11 +198,11 @@ function DisconnectForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-red-200 hover:text-red-600 disabled:opacity-60"
+        className="rounded-md border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-loss/30 hover:text-loss disabled:opacity-60"
       >
         {pending ? "Disconnecting…" : "Disconnect"}
       </button>
-      {state.error ? <p className="mt-2 text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="mt-2 text-sm text-loss">{state.error}</p> : null}
     </form>
   );
 }

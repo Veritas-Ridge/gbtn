@@ -42,7 +42,7 @@ export function SignLinkPanel({ url, signerName }: { url: string; signerName: st
         </button>
       </div>
       {copy === "manual" ? <p className="text-xs text-muted">Press Ctrl+C to copy.</p> : null}
-      <p className="text-xs font-medium text-red-600">
+      <p className="text-xs font-medium text-loss">
         Anyone with this link can sign. Share it only with {signerName || "the signer"}. It won&apos;t be
         shown again.
       </p>

@@ -4,7 +4,7 @@ import { PILLARS } from "@/lib/gut-check";
 import type { ReactNode } from "react";
 import { SceneCanvas } from "./scene-canvas";
 
-function Chapter({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
+function Chapter({ title, body, children }: { title: ReactNode; body: string; children?: ReactNode }) {
   return (
     <div data-chapter className="flex min-h-[125svh] items-end pb-[7svh] md:items-center md:pb-0">
       <Container>
@@ -19,6 +19,20 @@ function Chapter({ title, body, children }: { title: string; body: string; child
     </div>
   );
 }
+
+/** The payoff words in the last chapter carry the profit color. */
+const WIN = "growth starts to pay";
+const [beforeWin, afterWin = ""] = story.growth.title.split(WIN);
+const growthTitle =
+  beforeWin === story.growth.title ? (
+    story.growth.title
+  ) : (
+    <>
+      {beforeWin}
+      <span className="text-profit-bright">{WIN}</span>
+      {afterWin}
+    </>
+  );
 
 /**
  * Home hero plus the scroll story. The canvas is sticky and the copy scrolls over
@@ -70,7 +84,7 @@ export function HomeStory() {
             ))}
           </dl>
         </Chapter>
-        <Chapter {...story.growth}>
+        <Chapter {...story.growth} title={growthTitle}>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button href={gutCheckCta.href} variant="onDark">
               {gutCheckCta.label} <Arrow />

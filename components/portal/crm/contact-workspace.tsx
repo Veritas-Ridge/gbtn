@@ -182,7 +182,7 @@ function Composer({ contact }: { contact: CrmContactWithCompany }) {
               <Button onClick={submit} disabled={pending} size="sm">
                 {pending ? "Saving…" : "Log call"}
               </Button>
-              <span className="text-xs text-muted-soft">or click-to-call:</span>
+              <span className="text-xs text-caption">or click-to-call:</span>
               <TextInput
                 placeholder="Your phone"
                 value={agentNumber}
@@ -276,10 +276,10 @@ function Timeline({ items }: { items: CrmActivity[] }) {
                 <p className="text-sm font-semibold text-ink">
                   {a.subject || labelForType(a.type)}
                   {a.direction ? (
-                    <span className="ml-2 text-xs font-normal text-muted-soft">{a.direction}</span>
+                    <span className="ml-2 text-xs font-normal text-caption">{a.direction}</span>
                   ) : null}
                 </p>
-                <time className="shrink-0 text-xs text-muted-soft" title={formatDate(a.occurred_at)}>
+                <time className="shrink-0 text-xs text-caption" title={formatDate(a.occurred_at)}>
                   {relativeTime(a.occurred_at)}
                 </time>
               </div>
@@ -531,7 +531,7 @@ function EditDetails({
 function Row({ label, value }: { label: string; value?: string | null }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-muted-soft">{label}</dt>
+      <dt className="text-caption">{label}</dt>
       <dd className="truncate text-right text-ink">{value || "—"}</dd>
     </div>
   );
@@ -562,13 +562,13 @@ function Cases({ contactId, cases }: { contactId: string; cases: CrmCase[] }) {
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
       <h2 className="text-sm font-bold text-ink">Cases</h2>
       <div className="mt-3 flex flex-col gap-2">
-        {open.length === 0 ? <p className="text-sm text-muted-soft">No open cases.</p> : null}
+        {open.length === 0 ? <p className="text-sm text-caption">No open cases.</p> : null}
         {open.map((c) => (
           <div key={c.id} className="flex items-start justify-between gap-2 text-sm">
             <span>
               <span className="text-ink">{c.title}</span>
               {c.due_at ? (
-                <span className={`ml-2 text-xs ${new Date(c.due_at) < new Date() ? "text-brand-700" : "text-muted-soft"}`}>
+                <span className={`ml-2 text-xs ${new Date(c.due_at) < new Date() ? "text-brand-700" : "text-caption"}`}>
                   {relativeTime(c.due_at)}
                 </span>
               ) : null}
@@ -616,14 +616,14 @@ function Tasks({ contactId, tasks }: { contactId: string; tasks: CrmTask[] }) {
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
       <h2 className="text-sm font-bold text-ink">Tasks</h2>
       <div className="mt-3 flex flex-col gap-2">
-        {open.length === 0 ? <p className="text-sm text-muted-soft">No open tasks.</p> : null}
+        {open.length === 0 ? <p className="text-sm text-caption">No open tasks.</p> : null}
         {open.map((t) => (
           <label key={t.id} className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1" onChange={(e) => toggle(t.id, e.target.checked)} />
             <span>
               <span className="text-ink">{t.title}</span>
               {t.due_at ? (
-                <span className={`ml-2 text-xs ${new Date(t.due_at) < new Date() ? "text-brand-700" : "text-muted-soft"}`}>
+                <span className={`ml-2 text-xs ${new Date(t.due_at) < new Date() ? "text-brand-700" : "text-caption"}`}>
                   {relativeTime(t.due_at)}
                 </span>
               ) : null}
@@ -649,10 +649,10 @@ function Deals({ contactId, deals }: { contactId: string; deals: CrmDeal[] }) {
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold text-ink">Deals</h2>
-        <span className="text-xs text-muted-soft">{deals.length}</span>
+        <span className="text-xs text-caption">{deals.length}</span>
       </div>
       <div className="mt-3 flex flex-col gap-2">
-        {deals.length === 0 ? <p className="text-sm text-muted-soft">No deals linked.</p> : null}
+        {deals.length === 0 ? <p className="text-sm text-caption">No deals linked.</p> : null}
         {deals.map((d) => (
           <div key={d.id} className="flex items-center justify-between rounded-xl bg-paper-soft px-3 py-2">
             <span className="truncate text-sm text-ink">{d.title}</span>

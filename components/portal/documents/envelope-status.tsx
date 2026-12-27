@@ -71,7 +71,7 @@ export function EnvelopeSignerLine({
         </span>
       ))}
       {waiting.length > 0 ? (
-        <span className="text-muted-soft"> · waiting on {waiting.map((r) => firstName(r.name)).join(", ")}</span>
+        <span className="text-caption"> · waiting on {waiting.map((r) => firstName(r.name)).join(", ")}</span>
       ) : null}
     </p>
   );
@@ -126,13 +126,13 @@ export function EnvelopeStatus({
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-ink">
                     {envelope.routing === "sequential" ? (
-                      <span className="mr-1.5 text-muted-soft">{r.order}.</span>
+                      <span className="mr-1.5 text-caption">{r.order}.</span>
                     ) : null}
                     {r.name}
                     <span className="font-normal text-muted">{kindSuffix(r)}</span>
                   </p>
                   <p className="break-all text-xs text-muted">{r.email}</p>
-                  <p className="mt-0.5 text-xs text-muted-soft" suppressHydrationWarning>
+                  <p className="mt-0.5 text-xs text-caption" suppressHydrationWarning>
                     {[
                       r.activatedAt ? `link sent ${relativeTime(r.activatedAt)}` : null,
                       r.viewedAt ? `viewed ${relativeTime(r.viewedAt)}` : null,

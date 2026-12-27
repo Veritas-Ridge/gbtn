@@ -7,15 +7,15 @@ import type { LineStatus } from "@/lib/ops/csv-import";
  * on the board, the calendar, and the capacity chart.
  *
  * These are semantic (a material-readiness ramp: unordered -> delivered), which
- * is why they're their own scale rather than the navy/crimson brand palette.
+ * is why they're their own scale. Loss, watch, steel and profit come from the theme tokens.
  */
 export const STATUS_COLOR: Record<LineStatus, string> = {
-  None: "#b3313f",
-  GenPO: "#b3761e",
-  OnOrder: "#2f6ea8",
+  None: "var(--color-loss)",
+  GenPO: "var(--color-watch)",
+  OnOrder: "var(--color-steel)",
   Cut: "#6a5aa8",
-  Del: "#2f7d57",
-  Resvd: "#3f8a8a",
+  Del: "var(--color-profit)",
+  Resvd: "#2f7272",
 };
 
 export const STATUS_HELP: Record<LineStatus, string> = {
@@ -58,7 +58,7 @@ export function Tile({
   clickTitle?: string;
 }) {
   const frame = `flex flex-col gap-0.5 rounded-lg border bg-white px-3.5 py-3 ${
-    active ? "border-ink bg-paper-tint" : flag ? "border-crimson/40" : "border-line"
+    active ? "border-ink bg-paper-tint" : flag ? "border-loss/40" : "border-line"
   }`;
   const inner = (
     <>
@@ -66,11 +66,11 @@ export function Tile({
         {label}
       </span>
       <span
-        className={`text-2xl font-bold tabular-nums tracking-tight ${flag ? "text-crimson" : "text-ink"}`}
+        className={`text-2xl font-bold tabular-nums tracking-tight ${flag ? "text-loss" : "text-ink"}`}
       >
         {value}
       </span>
-      {sub ? <span className="text-[11px] leading-snug text-muted-soft">{sub}</span> : null}
+      {sub ? <span className="text-[11px] leading-snug text-caption">{sub}</span> : null}
     </>
   );
 

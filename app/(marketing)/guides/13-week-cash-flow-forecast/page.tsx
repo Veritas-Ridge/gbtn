@@ -167,17 +167,17 @@ export default function CashFlowGuidePage() {
                       <th scope="row" className="py-1.5 text-left font-normal">{w.week}</th>
                       <td className="py-1.5 text-right tabular-nums">${w.cashIn}</td>
                       <td className="py-1.5 text-right tabular-nums">${w.cashOut}</td>
-                      <td className={`py-1.5 text-right font-semibold tabular-nums ${w.low ? "text-crimson" : "text-ink"}`}>
+                      <td className={`py-1.5 text-right font-semibold tabular-nums ${w.low ? "text-loss" : "text-ink"}`}>
                         ${w.end}
                       </td>
                       <td className="py-1.5 pl-4">
                         <div className="flex items-center gap-2">
                           <div
                             aria-hidden
-                            className={`h-3 rounded-sm ${w.low ? "bg-crimson" : "bg-navy"}`}
+                            className={`h-3 rounded-sm ${w.low ? "bg-loss" : "bg-navy"}`}
                             style={{ width: `${Math.round((w.end / peak) * 72)}%` }}
                           />
-                          {w.low ? <span className="text-xs font-semibold text-crimson">Low</span> : null}
+                          {w.low ? <span className="text-xs font-semibold text-loss">Low</span> : null}
                         </div>
                       </td>
                     </tr>
@@ -210,7 +210,7 @@ export default function CashFlowGuidePage() {
             <ol className="space-y-7">
               {setup.map((s, i) => (
                 <li key={s.t} className="flex items-start gap-4">
-                  <span className="font-label text-2xl font-semibold leading-none text-crimson" aria-hidden>
+                  <span className="font-label text-2xl font-semibold leading-none text-steel" aria-hidden>
                     {i + 1}
                   </span>
                   <div>

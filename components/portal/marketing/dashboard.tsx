@@ -12,7 +12,13 @@ import {
 } from "recharts";
 import type { RevenueAgg } from "@/lib/marketing/aggregate";
 
-const COLORS = ["#16335b", "#9e2335", "#9a958c", "#c0b7a6", "#3b6d11", "#b5853a", "#5f5e5a"];
+const COLORS = [
+  "var(--color-navy-2)",
+  "var(--color-steel-bright)",
+  "#9a958c",
+  "var(--color-steel)",
+  "var(--color-stone)",
+];
 
 function money(n: number): string {
   const abs = Math.abs(n);
@@ -31,7 +37,7 @@ function fmtDate(s: string): string {
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-caption">{label}</p>
       <p className="mt-2 text-2xl font-bold tracking-tight text-ink">
         <span className="text-gradient">{value}</span>
       </p>
@@ -68,7 +74,7 @@ export function MarketingDashboard({ agg }: { agg: RevenueAgg }) {
               <div className="flex items-baseline justify-between text-sm">
                 <span className="font-medium text-ink">{c.channel}</span>
                 <span className="text-muted">
-                  {money(c.revenue)} <span className="text-muted-soft">· {c.share.toFixed(1)}%</span>
+                  {money(c.revenue)} <span className="text-caption">· {c.share.toFixed(1)}%</span>
                 </span>
               </div>
               <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-paper-soft">

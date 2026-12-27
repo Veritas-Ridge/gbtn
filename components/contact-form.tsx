@@ -12,7 +12,7 @@ export function ContactForm() {
   const [state, action, pending] = useActionState(submitContactAction, initial);
 
   const field =
-    "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-muted-soft focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
+    "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-caption focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
   const label = "mb-1.5 block text-sm font-medium text-ink";
 
   if (state.ok) {
@@ -107,7 +107,7 @@ export function ContactForm() {
 
       <div>
         <label htmlFor="heardFrom" className={label}>
-          How did you hear about us? <span className="font-normal text-muted-soft">(optional)</span>
+          How did you hear about us? <span className="font-normal text-caption">(optional)</span>
         </label>
         <input
           id="heardFrom"
@@ -119,7 +119,7 @@ export function ContactForm() {
       </div>
 
       {state.error ? (
-        <p className="text-sm text-red-600">{state.error}</p>
+        <p className="text-sm text-loss">{state.error}</p>
       ) : null}
 
       <button
@@ -129,7 +129,7 @@ export function ContactForm() {
       >
         {pending ? "Sending…" : "Request a consultation"}
       </button>
-      <p className="text-xs text-muted-soft">
+      <p className="text-xs text-caption">
         This is for a consult, not the book waitlist. Prefer to talk now? Call{" "}
         {site.founder.phone}.
       </p>

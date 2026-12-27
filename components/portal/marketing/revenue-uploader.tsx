@@ -60,7 +60,7 @@ export function RevenueUploader({ clientId }: { clientId: string }) {
           className="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:file:bg-ink-soft"
         />
 
-        {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+        {state.error ? <p className="text-sm text-loss">{state.error}</p> : null}
         {state.ok && state.message ? (
           <p className="text-sm text-brand-700">{state.message}</p>
         ) : null}

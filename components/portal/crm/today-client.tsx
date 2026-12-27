@@ -13,7 +13,7 @@ export type RowData = {
   title: string; detail: string; href: string | null; when: string | null; tone: "late" | "soon" | "calm";
   action?: { kind: "task"; taskId: string } | { kind: "lead"; contactId: string };
 };
-const TONE = { late: "bg-red-50 text-red-700", soon: "bg-amber-50 text-amber-800", calm: "text-muted" };
+const TONE = { late: "bg-loss-tint text-loss", soon: "bg-watch-tint text-watch", calm: "text-muted" };
 
 export function TodayRow({ item }: { item: RowData }) {
   const router = useRouter();

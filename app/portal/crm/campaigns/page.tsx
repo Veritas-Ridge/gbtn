@@ -38,7 +38,7 @@ export default async function CampaignsPage() {
         <div className="mt-6 overflow-x-auto rounded-2xl border border-line bg-white ring-soft">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted-soft">
+              <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-caption">
                 <th className="px-5 py-3 font-medium">Name</th>
                 <th className="px-5 py-3 font-medium">Channel</th>
                 <th className="px-5 py-3 font-medium">Type</th>
@@ -59,7 +59,7 @@ export default async function CampaignsPage() {
                   <td className="px-5 py-3">
                     <Badge tone={STATUS_TONE[c.status] ?? "neutral"}>{c.status}</Badge>
                   </td>
-                  <td className="px-5 py-3 text-muted-soft">{formatDate(c.created_at)}</td>
+                  <td className="px-5 py-3 text-caption">{formatDate(c.created_at)}</td>
                 </tr>
               ))}
             </tbody>

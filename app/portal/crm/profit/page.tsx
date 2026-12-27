@@ -97,10 +97,10 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
                         <td className="px-3 py-3">{formatCurrency(r.billed)}</td>
                         <td className="px-3 py-3">{r.hours || ""}</td>
                         <td className="px-3 py-3">{formatCurrency(r.cost)}{r.uncostedHours ? " *" : ""}</td>
-                        <td className={`px-3 py-3 font-semibold ${r.profit < 0 ? "text-red-700" : "text-ink"}`}>{formatCurrency(r.profit)}</td>
+                        <td className={`px-3 py-3 font-semibold ${r.profit < 0 ? "text-loss" : "text-ink"}`}>{formatCurrency(r.profit)}</td>
                         <td className="px-3 py-3">{pct(r.margin)}</td>
                         <td className="px-3 py-3">{r.perHour === null ? "" : formatCurrency(r.perHour)}</td>
-                        <td className="px-3 py-3 pr-5">{formatCurrency(r.owed)}{r.overdue > 0 ? <span className="block text-xs text-red-700">{formatCurrency(r.overdue)} late</span> : null}</td>
+                        <td className="px-3 py-3 pr-5">{formatCurrency(r.owed)}{r.overdue > 0 ? <span className="block text-xs text-loss">{formatCurrency(r.overdue)} late</span> : null}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -136,7 +136,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
               <>
                 <p className="mt-1 text-sm text-muted">{firm.companyName ?? "Connected"}</p>
                 <p className="mb-3 mt-0.5 text-xs text-muted">{firm.lastSyncedAt ? `Updated ${relativeTime(firm.lastSyncedAt)}` : "Not read yet"}{firm.environment === "sandbox" ? ". Test company." : ""}</p>
-                {firm.lastError ? <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{firm.lastError}</p> : null}
+                {firm.lastError ? <p className="mb-3 rounded-lg bg-loss-tint px-3 py-2 text-xs font-medium text-loss">{firm.lastError}</p> : null}
                 <QuickBooksButtons />
               </>
             ) : (

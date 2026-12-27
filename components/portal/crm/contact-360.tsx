@@ -36,7 +36,7 @@ export function Contact360({
               <span className="ml-2 font-normal text-muted">{formatCurrency(Number(openDeal.value))}</span>
             </p>
           ) : (
-            <p className="mt-1 text-sm text-muted-soft">No open deal</p>
+            <p className="mt-1 text-sm text-caption">No open deal</p>
           )}
         </div>
         <div className="rounded-xl bg-paper-soft px-3 py-2.5">
@@ -50,7 +50,7 @@ export function Contact360({
               </span>
             </p>
           ) : (
-            <p className="mt-1 text-sm text-muted-soft">No enrollments</p>
+            <p className="mt-1 text-sm text-caption">No enrollments</p>
           )}
         </div>
       </div>
@@ -74,7 +74,7 @@ export function Contact360({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs text-muted-soft">{label}</dt>
+      <dt className="text-xs text-caption">{label}</dt>
       <dd className="mt-0.5 text-sm font-semibold text-ink">{value}</dd>
     </div>
   );

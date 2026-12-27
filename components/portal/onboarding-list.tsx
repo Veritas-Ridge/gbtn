@@ -62,7 +62,7 @@ function ClientRow({ i, canMark }: { i: OnboardingView; canMark: boolean }) {
         <span className={`min-w-0 flex-1 text-sm ${done ? "text-muted line-through" : "text-ink"}`}>{i.item}</span>
         <span className="flex shrink-0 flex-col items-end gap-1 text-xs">
           {i.owner === "gbtn" ? <Badge tone={done ? "green" : "blue"}>{done ? "Done" : "GBTN is on it"}</Badge> : i.status === "waived" ? <Badge>Not needed</Badge> : null}
-          {!done && i.dueLabel ? <span className={i.late ? "font-semibold text-red-700" : "text-muted"}>{i.dueLabel}</span> : null}
+          {!done && i.dueLabel ? <span className={i.late ? "font-semibold text-loss" : "text-muted"}>{i.dueLabel}</span> : null}
         </span>
       </label>
       {error ? <div className="mt-2"><ErrorText>{error}</ErrorText></div> : null}

@@ -19,7 +19,7 @@ export function Button({
     primary: "bg-ink text-white hover:bg-ink/90",
     secondary: "border border-line bg-white text-ink hover:bg-paper-soft",
     ghost: "text-muted hover:bg-paper-soft hover:text-ink",
-    danger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
+    danger: "border border-loss/30 bg-white text-loss hover:bg-loss-tint",
   };
   return (
     <button className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...props}>
@@ -33,13 +33,13 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     <label className="flex flex-col gap-1.5">
       <span className="text-xs font-semibold text-muted">{label}</span>
       {children}
-      {hint ? <span className="text-xs text-muted-soft">{hint}</span> : null}
+      {hint ? <span className="text-xs text-caption">{hint}</span> : null}
     </label>
   );
 }
 
 const inputCls =
-  "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none placeholder:text-muted-soft focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10";
+  "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none placeholder:text-caption focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10";
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputCls} ${props.className ?? ""}`} />;
@@ -56,10 +56,10 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "green" | "amber" | "blue" | "red" }) {
   const tones = {
     neutral: "bg-paper-soft text-muted",
-    green: "bg-emerald-50 text-emerald-700",
-    amber: "bg-amber-50 text-amber-700",
-    blue: "bg-blue-50 text-blue-700",
-    red: "bg-red-50 text-red-700",
+    green: "bg-profit-tint text-profit",
+    amber: "bg-watch-tint text-watch",
+    blue: "bg-steel-tint text-steel",
+    red: "bg-loss-tint text-loss",
   };
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tones[tone]}`}>
@@ -111,5 +111,5 @@ export function Modal({
 
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null;
-  return <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{children}</p>;
+  return <p className="rounded-lg bg-loss-tint px-3 py-2 text-xs font-medium text-loss">{children}</p>;
 }

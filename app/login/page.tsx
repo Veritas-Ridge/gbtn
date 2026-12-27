@@ -51,11 +51,11 @@ export default async function LoginPage({
 
           <div className="mt-8">
             {!isSupabaseConfigured ? (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
-                <p className="text-sm font-semibold text-amber-900">
+              <div className="rounded-2xl border border-watch/30 bg-watch-tint p-5 text-center">
+                <p className="text-sm font-semibold text-watch">
                   Portal not configured yet
                 </p>
-                <p className="mt-2 text-sm text-amber-800">
+                <p className="mt-2 text-sm text-watch">
                   Supabase credentials haven&apos;t been added. See{" "}
                   <span className="font-mono">SETUP.md</span> to finish setup.
                 </p>
@@ -63,7 +63,7 @@ export default async function LoginPage({
             ) : (
               <>
                 {error === "auth" ? (
-                  <p className="mb-4 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700">
+                  <p className="mb-4 rounded-lg bg-loss-tint px-4 py-2.5 text-sm text-loss">
                     That sign-in link was invalid or expired. Request a new one
                     below.
                   </p>
@@ -72,7 +72,7 @@ export default async function LoginPage({
               </>
             )}
           </div>
-          <p className="mt-6 text-center text-xs text-muted-soft">
+          <p className="mt-6 text-center text-xs text-caption">
             GBTN team member?{" "}
             <Link href="/team" className="font-semibold text-brand-700 hover:underline">
               Employee login

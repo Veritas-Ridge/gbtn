@@ -41,7 +41,7 @@ function Line({ label }: { label: string }) {
   return (
     <div>
       <div className="h-7 border-b border-navy-2/60" />
-      <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-muted-soft">{label}</p>
+      <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-caption">{label}</p>
     </div>
   );
 }
@@ -75,7 +75,7 @@ export default function GutCheckReleasePage() {
               Deliver) and lays out a {GUT_CHECK.fixName} plan. Private reviews are
               never published and do not need this release.
             </p>
-            <p className="mt-2 text-xs text-muted-soft">
+            <p className="mt-2 text-xs text-caption">
               Version {VERSION} · Effective {EFFECTIVE}
             </p>
           </header>
@@ -212,7 +212,7 @@ export default function GutCheckReleasePage() {
                 <div className="flex h-7 items-end border-b border-navy-2/60 text-sm text-ink">
                   {site.founder.name}
                 </div>
-                <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-muted-soft">
+                <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-caption">
                   Printed name
                 </p>
               </div>
@@ -220,7 +220,7 @@ export default function GutCheckReleasePage() {
                 <div className="flex h-7 items-end border-b border-navy-2/60 text-sm text-ink">
                   {site.founder.title}
                 </div>
-                <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-muted-soft">
+                <p className="mt-1 text-[11px] uppercase tracking-[0.12em] text-caption">
                   Title
                 </p>
               </div>
@@ -228,7 +228,7 @@ export default function GutCheckReleasePage() {
             </div>
           </div>
 
-          <footer className="mt-8 border-t border-line pt-4 text-xs leading-relaxed text-muted-soft">
+          <footer className="mt-8 border-t border-line pt-4 text-xs leading-relaxed text-caption">
             <p>
               {site.legalName} dba {site.name} · {site.founder.location} ·{" "}
               {site.founder.email} · {GUT_CHECK.name} guest release v{VERSION}

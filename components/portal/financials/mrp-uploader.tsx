@@ -90,7 +90,7 @@ export function MrpUploader({
           Email the client that new financials are ready
         </label>
 
-        {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+        {state.error ? <p className="text-sm text-loss">{state.error}</p> : null}
         {state.ok && state.message ? (
           <p className="text-sm text-brand-700">{state.message}</p>
         ) : null}

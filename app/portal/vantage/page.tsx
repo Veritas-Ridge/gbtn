@@ -70,7 +70,7 @@ export default async function VantagePage({
         {notice ? (
           <p
             className={`rounded-xl border px-4 py-3 text-sm ${
-              notice.tone === "ok" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"
+              notice.tone === "ok" ? "border-profit/30 bg-profit-tint text-profit" : "border-watch/30 bg-watch-tint text-watch"
             }`}
           >
             {notice.text}

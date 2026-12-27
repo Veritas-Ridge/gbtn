@@ -20,12 +20,12 @@ function generatePassword(): string {
 const initial: ActionState = {};
 
 const fieldClass =
-  "w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink placeholder:text-muted-soft focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink placeholder:text-caption focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
 const labelClass = "mb-1.5 block text-sm font-medium text-ink";
 
 function Feedback({ state }: { state: ActionState }) {
   if (state.error)
-    return <p className="text-sm text-red-600">{state.error}</p>;
+    return <p className="text-sm text-loss">{state.error}</p>;
   if (state.ok && state.message)
     return <p className="text-sm text-brand-700">{state.message}</p>;
   return null;
@@ -84,7 +84,7 @@ export function InviteStaffForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="staffName" className={labelClass}>
-            Full name <span className="text-muted-soft">(optional)</span>
+            Full name <span className="text-caption">(optional)</span>
           </label>
           <input id="staffName" name="fullName" className={fieldClass} placeholder="Alex Rep" />
         </div>
@@ -129,7 +129,7 @@ export function InviteStaffForm() {
             Generate
           </button>
         </div>
-        <p className="mt-1 text-xs text-muted-soft">
+        <p className="mt-1 text-xs text-caption">
           They sign in at <span className="font-mono">/team</span> and change the password on first login.
         </p>
       </div>
@@ -166,7 +166,7 @@ export function InviteUserForm({ clients }: { clients: Client[] }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="fullName" className={labelClass}>
-            Full name <span className="text-muted-soft">(optional)</span>
+            Full name <span className="text-caption">(optional)</span>
           </label>
           <input id="fullName" name="fullName" className={fieldClass} placeholder="Jane Owner" />
         </div>
@@ -229,7 +229,7 @@ export function InviteUserForm({ clients }: { clients: Client[] }) {
             Generate
           </button>
         </div>
-        <p className="mt-1 text-xs text-muted-soft">
+        <p className="mt-1 text-xs text-caption">
           Share this with the user. They&apos;ll be prompted to change it after signing in.
         </p>
       </div>

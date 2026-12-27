@@ -367,26 +367,26 @@ export function CampaignEditor({
                 + Add step
               </Button>
             </div>
-            <p className="mt-2 text-xs text-muted-soft">
+            <p className="mt-2 text-xs text-caption">
               Send, then wait for open/click/reply/stage change, then branch. Yes/No are 0-based step positions
               (step 1 = 0). Linear drips stay send → next position.
             </p>
             <div className="mt-3 flex flex-col gap-4">
-              {steps.length === 0 ? <p className="text-sm text-muted-soft">No steps yet. Add the first message.</p> : null}
+              {steps.length === 0 ? <p className="text-sm text-caption">No steps yet. Add the first message.</p> : null}
               {steps.map((st, i) => (
                 <div key={i} className="rounded-xl border border-line p-3">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-xs font-bold text-muted">
-                      Step {i + 1} <span className="font-medium text-muted-soft">(position {i})</span>
+                      Step {i + 1} <span className="font-medium text-caption">(position {i})</span>
                     </span>
                     <button
                       onClick={() => setSteps((s) => s.filter((_, j) => j !== i))}
-                      className="text-xs text-red-600 hover:underline"
+                      className="text-xs text-loss hover:underline"
                     >
                       Remove
                     </button>
                   </div>
-                  <p className="mb-2 text-xs text-muted-soft">{stepHint(st)}</p>
+                  <p className="mb-2 text-xs text-caption">{stepHint(st)}</p>
                   <div className="grid grid-cols-2 gap-2">
                     <Field label="Kind">
                       <Select
@@ -514,7 +514,7 @@ export function CampaignEditor({
           </div>
         )}
         <ErrorText>{error}</ErrorText>
-        {msg ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">{msg}</p> : null}
+        {msg ? <p className="rounded-lg bg-profit-tint px-3 py-2 text-xs font-medium text-profit">{msg}</p> : null}
       </div>
 
       <div className="flex flex-col gap-5">
@@ -564,7 +564,7 @@ export function CampaignEditor({
             <Button variant="secondary" size="sm" onClick={saveCurrentAsSegment} disabled={busy === "seg" || usingSegment}>
               {busy === "seg" ? "Saving…" : "Save filters as segment"}
             </Button>
-            <p className="text-xs text-muted-soft">
+            <p className="text-xs text-caption">
               {isEmail ? "Excludes do-not-email and contacts without an email." : "Excludes do-not-SMS and contacts without a phone."}
             </p>
           </div>
@@ -632,7 +632,7 @@ export function CampaignEditor({
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-xl bg-paper-soft p-3">
-      <dt className="text-xs text-muted-soft">{label}</dt>
+      <dt className="text-xs text-caption">{label}</dt>
       <dd className="text-xl font-bold text-ink">{value}</dd>
     </div>
   );

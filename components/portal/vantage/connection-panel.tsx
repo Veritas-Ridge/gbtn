@@ -12,7 +12,7 @@ const primary =
 const secondary =
   "font-label inline-flex items-center justify-center rounded-md bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-cream transition-all hover:bg-ink-soft disabled:opacity-60";
 const danger =
-  "rounded-md border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-red-200 hover:text-red-600 disabled:opacity-60";
+  "rounded-md border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-loss/30 hover:text-loss disabled:opacity-60";
 
 export type ConnectionView = {
   companyName: string | null;
@@ -50,15 +50,15 @@ export function ConnectionPanel({
           {connection?.connected ? (
             <>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Connected, read only
+                <span className="inline-flex items-center gap-1 rounded-full bg-profit-tint px-2 py-0.5 text-[11px] font-semibold text-profit">
+                  <span className="h-1.5 w-1.5 rounded-full bg-profit" /> Connected, read only
                 </span>
                 <span>{connection.companyName ?? `Company ${connection.realmId}`}</span>
                 {connection.environment === "sandbox" ? (
-                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Sandbox</span>
+                  <span className="rounded-full bg-watch-tint px-2 py-0.5 text-[11px] font-semibold text-watch">Sandbox</span>
                 ) : null}
               </p>
-              <p className="mt-1 text-xs text-muted-soft">Chart of accounts last synced {when(connection.lastSyncedAt)}.</p>
+              <p className="mt-1 text-xs text-caption">Chart of accounts last synced {when(connection.lastSyncedAt)}.</p>
             </>
           ) : connection ? (
             <p className="mt-1 text-sm text-muted">
@@ -74,7 +74,7 @@ export function ConnectionPanel({
 
         <div className="flex flex-wrap gap-2">
           {!configured ? (
-            <span className="font-label cursor-not-allowed rounded-md border border-line px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-soft">
+            <span className="font-label cursor-not-allowed rounded-md border border-line px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-caption">
               QuickBooks not configured
             </span>
           ) : connection?.connected ? (
@@ -102,8 +102,8 @@ export function ConnectionPanel({
           )}
         </div>
       </div>
-      {result.error ? <p className="mt-3 text-sm text-red-600">{result.error}</p> : null}
-      {result.message ? <p className="mt-3 text-sm text-emerald-700">{result.message}</p> : null}
+      {result.error ? <p className="mt-3 text-sm text-loss">{result.error}</p> : null}
+      {result.message ? <p className="mt-3 text-sm text-profit">{result.message}</p> : null}
     </div>
   );
 }

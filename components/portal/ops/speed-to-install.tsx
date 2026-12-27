@@ -22,8 +22,9 @@ import { ExportButton, Tile } from "./shared";
 import { DrilldownDrawer, type DrillColumn, type DrillView } from "./drilldown";
 
 const NAVY = "#11294a";
-const AMBER = "#b3761e";
-const CRIMSON = "#9e2335";
+const WATCH = "var(--color-watch)";
+const LOSS = "var(--color-loss)";
+const STEEL = "var(--color-steel)";
 
 const dateFmt = (v: CSVValue) => fmtDate(typeof v === "string" ? v : null);
 const moneyFmt = (v: CSVValue) => (typeof v === "number" && v ? money(v) : "—");
@@ -208,15 +209,15 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
               />
               <ReferenceLine
                 x={report.bins.find((b) => companyMedian >= b.lo && companyMedian < b.hi)?.label}
-                stroke={CRIMSON}
+                stroke={STEEL}
                 strokeDasharray="3 3"
-                label={{ value: `median ${companyMedian}d`, position: "top", fontSize: 9, fill: CRIMSON }}
+                label={{ value: `median ${companyMedian}d`, position: "top", fontSize: 9, fill: STEEL }}
               />
               <Bar dataKey="count" fill={NAVY} radius={[2, 2, 0, 0]} maxBarSize={54} />
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-1 text-[11px] text-muted-soft">
+        <p className="mt-1 text-[11px] text-caption">
           Days from the measure appointment to the first install date, one bar per band.
         </p>
       </div>
@@ -263,7 +264,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
               <YAxis
                 yAxisId="count"
                 orientation="right"
-                tick={{ fontSize: 9, fill: "#9a958c" }}
+                tick={{ fontSize: 9, fill: "var(--color-caption)" }}
                 stroke="#e7e0d3"
                 width={28}
               />
@@ -281,11 +282,11 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                       </p>
                       <p className="flex gap-3 text-muted">
                         slowest 10%
-                        <span className="ml-auto font-semibold tabular-nums" style={{ color: AMBER }}>
+                        <span className="ml-auto font-semibold tabular-nums" style={{ color: WATCH }}>
                           {payload[0].payload.p90}d
                         </span>
                       </p>
-                      <p className="mt-1 border-t border-line pt-1 text-[10px] text-muted-soft">
+                      <p className="mt-1 border-t border-line pt-1 text-[10px] text-caption">
                         {payload[0].payload.n} jobs
                       </p>
                     </div>
@@ -295,7 +296,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
               <ReferenceLine
                 yAxisId="days"
                 y={companyMedian}
-                stroke={CRIMSON}
+                stroke={STEEL}
                 strokeDasharray="4 4"
                 strokeOpacity={0.5}
               />
@@ -312,7 +313,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                 yAxisId="days"
                 type="monotone"
                 dataKey="p90"
-                stroke={AMBER}
+                stroke={WATCH}
                 strokeWidth={1.5}
                 strokeDasharray="3 3"
                 dot={false}
@@ -320,10 +321,10 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-1 text-[11px] text-muted-soft">
+        <p className="mt-1 text-[11px] text-caption">
           By install month, completed jobs only. Navy is the median wait, amber the slowest 10% (both on
           the left axis, in days); grey bars are the job count on the right axis — thin months swing hard
-          on few jobs. Dashed red is the all-time median of {companyMedian}d.
+          on few jobs. Dashed blue is the all-time median of {companyMedian}d.
         </p>
       </div>
 
@@ -389,18 +390,18 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                       {thin ? (
                         <span
                           title={`Only ${r.jobs} jobs — too few to rank.`}
-                          className="font-label ml-1.5 rounded-sm border border-line px-1 text-[9px] uppercase text-muted-soft"
+                          className="font-label ml-1.5 rounded-sm border border-line px-1 text-[9px] uppercase text-caption"
                         >
                           thin
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-3 py-1.5 text-right text-xs tabular-nums text-muted-soft">{r.jobs}</td>
+                    <td className="px-3 py-1.5 text-right text-xs tabular-nums text-caption">{r.jobs}</td>
                     <td className="px-3 py-1.5 text-right text-xs font-semibold tabular-nums text-ink">
                       {r.dist.median}d
                     </td>
                     <td className="px-3 py-1.5 text-right text-xs tabular-nums text-muted">{r.dist.p90}d</td>
-                    <td className="px-3 py-1.5 text-right text-xs tabular-nums text-muted-soft">
+                    <td className="px-3 py-1.5 text-right text-xs tabular-nums text-caption">
                       {r.dist.max}d
                     </td>
                     <td className="px-3 py-1.5 text-right text-xs tabular-nums">
@@ -409,7 +410,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                       ) : (
                         <span
                           className="font-medium"
-                          style={{ color: delta > 5 ? CRIMSON : delta < -2 ? "#2f7d57" : "#5a606b" }}
+                          style={{ color: delta > 5 ? LOSS : delta < -2 ? "var(--color-profit)" : "var(--color-muted)" }}
                         >
                           {delta > 0 ? "+" : ""}
                           {delta}d
@@ -422,7 +423,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
             </tbody>
           </table>
         </div>
-        <p className="mt-1.5 text-[11px] text-muted-soft">
+        <p className="mt-1.5 text-[11px] text-caption">
           Ranked by median. Reps under {MIN_JOBS_FOR_RANK} jobs are marked{" "}
           <span className="font-medium text-ink">thin</span> and not compared — a median off three jobs
           isn&apos;t a signal.
@@ -434,7 +435,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
         <div>
           <h3 className="font-label mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
             Waited over {OUTLIER_DAYS} days
-            <span className="rounded-sm border border-crimson px-1 text-[9px] text-crimson">
+            <span className="rounded-sm border border-loss px-1 text-[9px] text-loss">
               {report.outliers.length}
             </span>
             <span className="ml-auto">
@@ -476,7 +477,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                     <td className="px-3 py-1.5 text-xs text-muted">{j.salesperson || "—"}</td>
                     <td className="px-3 py-1.5 text-xs tabular-nums text-muted">{fmtDate(j.measureDate)}</td>
                     <td className="px-3 py-1.5 text-xs tabular-nums text-muted">{fmtDate(j.installDate)}</td>
-                    <td className="px-3 py-1.5 text-right text-xs font-semibold tabular-nums text-crimson">
+                    <td className="px-3 py-1.5 text-right text-xs font-semibold tabular-nums text-loss">
                       {j.days}d
                     </td>
                     <td className="px-3 py-1.5 text-right text-xs tabular-nums text-muted">
@@ -488,7 +489,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
             </table>
           </div>
           {report.outliers.length > 40 ? (
-            <p className="mt-1.5 text-[11px] text-muted-soft">
+            <p className="mt-1.5 text-[11px] text-caption">
               Showing the 40 longest of {report.outliers.length} — the drawer and CSV carry all of them.
             </p>
           ) : null}

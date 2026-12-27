@@ -18,20 +18,20 @@ import { money, percent } from "@/lib/financials/metrics";
 import { generateBriefingAction, type GenerateState } from "@/app/portal/briefing/actions";
 
 const BOOKED = "#11294a"; // navy — sold
-const INSTALLED = "#b3761e"; // amber — delivered
-const RECOG = "#9e2335"; // crimson — recognized
-const MUTED = "#9a958c";
+const INSTALLED = "var(--color-steel-bright)"; // delivered
+const RECOG = "#9a958c"; // taupe, third in the category order: recognized
+const MUTED = "var(--color-caption)";
 
 const short = (label: string) => label.split(" ")[0];
 const mo = (n: number) => `$${(n / 1000).toFixed(0)}K`;
 
 function Signal({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "warn" | "good" }) {
-  const color = tone === "warn" ? "#b3313f" : tone === "good" ? "#2f6b4f" : undefined;
+  const color = tone === "warn" ? "text-loss" : tone === "good" ? "text-profit" : "text-gradient";
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">{label}</p>
-      <p className="mt-2 text-2xl font-bold tracking-tight" style={color ? { color } : undefined}>
-        <span className={color ? "" : "text-gradient"}>{value}</span>
+      <p className="text-xs font-semibold uppercase tracking-wide text-caption">{label}</p>
+      <p className="mt-2 text-2xl font-bold tracking-tight">
+        <span className={color}>{value}</span>
       </p>
       {sub ? <p className="mt-0.5 text-xs text-muted">{sub}</p> : null}
     </div>
@@ -43,7 +43,7 @@ function Panel({ title, caption, children }: { title: string; caption?: string; 
     <section className="rounded-2xl border border-line bg-white p-5 ring-soft">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-sm font-bold text-ink">{title}</h3>
-        {caption ? <p className="text-xs text-muted-soft">{caption}</p> : null}
+        {caption ? <p className="text-xs text-caption">{caption}</p> : null}
       </div>
       <div className="mt-4">{children}</div>
     </section>
@@ -77,8 +77,8 @@ function TheRead({
   return (
     <div className="rounded-2xl border border-line bg-paper-soft/40 p-5 ring-soft">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">
-          The read{ai ? <span className="ml-2 font-normal normal-case text-muted-soft">AI · {ai.model ?? "opus"} · {stamp}</span> : null}
+        <p className="text-xs font-semibold uppercase tracking-wide text-caption">
+          The read{ai ? <span className="ml-2 font-normal normal-case text-caption">AI · {ai.model ?? "opus"} · {stamp}</span> : null}
         </p>
         {isAdmin ? (
           <form action={action}>
@@ -104,9 +104,9 @@ function TheRead({
         <p className="mt-2 text-sm leading-relaxed text-ink">{fallback}</p>
       )}
 
-      {state.error ? <p className="mt-2 text-xs text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="mt-2 text-xs text-loss">{state.error}</p> : null}
       {isAdmin && !ai ? (
-        <p className="mt-2 text-xs text-muted-soft">
+        <p className="mt-2 text-xs text-caption">
           The deterministic read above always shows. Generate an AI-written briefing (needs an Anthropic key under
           Admin → Integrations).
         </p>
@@ -173,14 +173,14 @@ export function Briefing({
     ? [
         { name: "Backlog", value: report.backlog, fill: INSTALLED },
         { name: "Cust. deposits", value: latest.deposits ?? 0, fill: BOOKED },
-        { name: "CWIP", value: latest.cwip ?? 0, fill: MUTED },
+        { name: "CWIP", value: latest.cwip ?? 0, fill: RECOG },
       ]
     : [];
 
   return (
     <div className="space-y-8">
       {/* Two clocks */}
-      <p className="text-xs text-muted-soft">
+      <p className="text-xs text-caption">
         Operations as of <span className="font-semibold text-muted">{opsAsOf ?? "—"}</span> · financials
         through <span className="font-semibold text-muted">{finThrough ?? "—"}</span>. Ops runs ahead of the
         closed books — the gap is the pipeline not yet recognized.
@@ -232,7 +232,7 @@ export function Briefing({
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-muted-soft">
+        <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
           Booked is RFMS order value by order date; installed is order value by install date; recognized is P&L
           revenue. Installed tracking recognized within ~10% is what makes the install schedule a usable revenue signal.
         </p>
@@ -252,7 +252,7 @@ export function Briefing({
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-muted-soft">
+          <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
             {money(report.backlog)} of work is sold and scheduled but not yet installed —
             {report.coverageMonths != null ? ` about ${report.coverageMonths.toFixed(1)} months at your ${money(report.avgRecognized ?? 0)} average.` : ""}
             {" "}This is the leading edge of next month&apos;s revenue.
@@ -276,7 +276,7 @@ export function Briefing({
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-muted-soft">
+        <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
           If install volume rises while the margin line holds or climbs, growth is profitable. If margin dips as
           volume climbs, you&apos;re buying revenue — the thing to catch before scaling.
         </p>
@@ -296,7 +296,7 @@ export function Briefing({
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-muted-soft">
+          <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
             {report.depositCoverage != null && report.depositCoverage >= 1
               ? "Deposits exceed the backlog — customers have pre-funded the scheduled work, so growth isn't leaning on the balance sheet."
               : "Deposits are below the backlog — the uncovered portion is carried on credit and receivables until it installs and bills."}

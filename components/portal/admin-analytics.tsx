@@ -64,7 +64,7 @@ function Bars({ rows, label }: { rows: [string, number][]; label: string }) {
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
       <h3 className="text-sm font-bold text-ink">{label}</h3>
       {rows.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-soft">No activity in this range.</p>
+        <p className="mt-3 text-sm text-caption">No activity in this range.</p>
       ) : (
         <div className="mt-3 space-y-2.5">
           {rows.slice(0, 10).map(([name, count]) => (
@@ -104,7 +104,7 @@ function HourChart({ counts }: { counts: number[] }) {
           </div>
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between text-[10px] text-muted-soft">
+      <div className="mt-1.5 flex justify-between text-[10px] text-caption">
         <span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span>
       </div>
     </div>
@@ -185,13 +185,13 @@ export function AdminAnalytics({
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">Active users</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-caption">Active users</p>
           <p className="mt-2 text-2xl font-bold tracking-tight text-ink">
             <span className="text-gradient">{activeUsers}</span>
           </p>
         </div>
         <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">Page views</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-caption">Page views</p>
           <p className="mt-2 text-2xl font-bold tracking-tight text-ink">
             <span className="text-gradient">{totalViews.toLocaleString()}</span>
           </p>

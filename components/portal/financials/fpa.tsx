@@ -39,10 +39,10 @@ function Spark({ data, color = NAVY }: { data: (number | null)[]; color?: string
 
 function KpiCard({ kpi, series, tone }: { kpi: string; series: (number | null)[]; tone: "value" | "growth" }) {
   const latest = [...series].reverse().find((v) => v != null) ?? null;
-  const color = tone === "growth" && latest != null && latest < 0 ? "#b3313f" : NAVY;
+  const color = tone === "growth" && latest != null && latest < 0 ? "var(--color-loss)" : NAVY;
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">{kpi}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-caption">{kpi}</p>
       <div className="mt-2 flex items-end justify-between gap-3">
         <p className="text-2xl font-bold tracking-tight" style={{ color }}>
           {latest == null ? "—" : `${latest > 0 && tone === "growth" ? "+" : ""}${percent(latest)}`}
@@ -89,12 +89,12 @@ function RatioTable({
     <section className="rounded-2xl border border-line bg-white ring-soft">
       <div className="flex items-baseline justify-between px-5 pt-5">
         <h3 className="text-sm font-bold text-ink">{title}</h3>
-        <p className="text-xs text-muted-soft">{caption}</p>
+        <p className="text-xs text-caption">{caption}</p>
       </div>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-line text-xs uppercase tracking-wide text-muted-soft">
+            <tr className="border-b border-line text-xs uppercase tracking-wide text-caption">
               <th className="px-5 py-2 text-left font-semibold">Line</th>
               {months.map((m, i) => (
                 <th
@@ -117,7 +117,7 @@ function RatioTable({
                     key={m}
                     className={`px-3 py-2 text-right tabular-nums ${
                       i === lastIdx ? "font-semibold text-ink" : "text-muted"
-                    } ${line.byMonth[i] < 0 ? "text-red-600" : ""}`}
+                    } ${line.byMonth[i] < 0 ? "text-loss" : ""}`}
                   >
                     {cell(line, i)}
                   </td>
@@ -184,7 +184,7 @@ export function FpaDashboard({ report }: { report: FpaReport }) {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">Window</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-caption">Window</p>
           <p className="text-lg font-bold text-ink">{window}</p>
         </div>
         <div className="inline-flex rounded-lg border border-line bg-white p-0.5 text-xs font-semibold ring-soft">
@@ -239,7 +239,7 @@ export function FpaDashboard({ report }: { report: FpaReport }) {
             <h3 className="text-sm font-bold text-ink">
               What moved — {report.latest} vs {report.prior}
             </h3>
-            <p className="text-xs text-muted-soft">biggest dollar swings; bps = change in % of revenue</p>
+            <p className="text-xs text-caption">biggest dollar swings; bps = change in % of revenue</p>
           </div>
           <ul className="mt-3 divide-y divide-line/60">
             {movers.map((m) => {
@@ -258,11 +258,11 @@ export function FpaDashboard({ report }: { report: FpaReport }) {
                   <span className="hidden w-40 text-right text-xs text-muted sm:block">
                     {percent(m.prevPct)} → <span className="font-semibold text-ink">{percent(m.currPct)}</span>
                   </span>
-                  <span className={`w-24 text-right text-sm font-semibold tabular-nums ${worse ? "text-red-600" : "text-brand-700"}`}>
+                  <span className={`w-24 text-right text-sm font-semibold tabular-nums ${worse ? "text-loss" : "text-profit"}`}>
                     {worse ? "+" : "−"}
                     {money(Math.abs(m.deltaDollars))}
                   </span>
-                  <span className={`w-20 text-right text-xs tabular-nums ${worse ? "text-red-600" : "text-brand-700"}`}>
+                  <span className={`w-20 text-right text-xs tabular-nums ${worse ? "text-loss" : "text-profit"}`}>
                     {m.deltaBps == null
                       ? "—"
                       : `${m.deltaBps > 0 ? "+" : "−"}${Math.abs(Math.round(m.deltaBps))} bps`}
@@ -274,7 +274,7 @@ export function FpaDashboard({ report }: { report: FpaReport }) {
         </section>
       ) : null}
 
-      <p className="max-w-[70ch] text-[11.5px] leading-relaxed text-muted-soft">
+      <p className="max-w-[70ch] text-[11.5px] leading-relaxed text-caption">
         Percentages are each line divided by that month&apos;s net revenue. A negative value is a credit
         (a refund or reversal), shown in red. Totals tie to the P&L: SG&A to Total Operating Expenses,
         COGS to Total COGS. Basis points measure the change in a line&apos;s share of revenue — 100 bps

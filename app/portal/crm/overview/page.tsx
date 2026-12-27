@@ -26,7 +26,7 @@ function Stat({
 }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-soft">{label}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-caption">{label}</p>
       <p className="mt-2 text-2xl font-bold tracking-tight text-ink">{value}</p>
       {sub ? <p className="mt-1 text-xs text-muted">{sub}</p> : null}
     </div>
@@ -126,7 +126,7 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
               <CountRow label="Unset" value={rungs.unset} />
             </ul>
           )}
-          <p className="mt-4 text-xs text-muted-soft">
+          <p className="mt-4 text-xs text-caption">
             Open engagements only; drafts excluded. A platform admin sets a client&apos;s rung from that client&apos;s
             portal home, which edits their lead engagement.
           </p>
@@ -154,7 +154,7 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
               );
             })}
           </div>
-          <p className="mt-4 text-xs text-muted-soft">
+          <p className="mt-4 text-xs text-caption">
             {stages.length} pipeline stages configured for deals.
           </p>
         </div>
@@ -184,7 +184,7 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
       <div className="mt-4 rounded-2xl border border-line bg-white ring-soft">
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-ink">Needs attention</h2>
-          <p className="mt-0.5 text-xs text-muted-soft">Contacts with a follow-up now due or overdue.</p>
+          <p className="mt-0.5 text-xs text-caption">Contacts with a follow-up now due or overdue.</p>
         </div>
         {d.needsAttention.length === 0 ? (
           <p className="px-6 py-8 text-center text-sm text-muted">Nothing due. You&apos;re caught up.</p>
@@ -194,7 +194,7 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
               <li key={c.id} className="flex items-center justify-between px-6 py-3">
                 <Link href={`/portal/crm/contacts/${c.id}`} className="text-sm font-semibold text-ink hover:text-brand-700">
                   {contactName(c)}
-                  {c.company?.name ? <span className="ml-2 font-normal text-muted-soft">{c.company.name}</span> : null}
+                  {c.company?.name ? <span className="ml-2 font-normal text-caption">{c.company.name}</span> : null}
                 </Link>
                 <span className="text-xs text-brand-700">due {relativeTime(c.next_follow_up_at)}</span>
               </li>

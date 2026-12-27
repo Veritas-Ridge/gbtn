@@ -53,7 +53,7 @@ export function ReviewStep({
           <dt className="text-muted">Document</dt>
           <dd className="min-w-0 break-words text-ink">
             {doc.title ?? doc.file_name}
-            {doc.title ? <span className="block text-xs text-muted-soft">{doc.file_name}</span> : null}
+            {doc.title ? <span className="block text-xs text-caption">{doc.file_name}</span> : null}
           </dd>
         </div>
         <div className={row}>
@@ -65,7 +65,7 @@ export function ReviewStep({
           <dd className="text-ink">
             {engagementLabel ?? "None"}
             {engagementLabel && type.activatesEngagement ? (
-              <span className="block text-xs text-muted-soft">
+              <span className="block text-xs text-caption">
                 Completing this marks the engagement Active if it is awaiting signature.
               </span>
             ) : null}
@@ -81,12 +81,12 @@ export function ReviewStep({
             ) : (
               <>
                 On a certificate page bound to this exact file. The file is attached to the sealed copy.
-                <span className="block text-xs text-muted-soft">
+                <span className="block text-xs text-caption">
                   {source.extension.replace(/^\./, "").toUpperCase()} · {formatBytes(source.byteSize)}
                 </span>
               </>
             )}
-            <span className="block break-all font-mono text-[11px] text-muted-soft">SHA-256 {source.sha256}</span>
+            <span className="block break-all font-mono text-[11px] text-caption">SHA-256 {source.sha256}</span>
           </dd>
         </div>
         <div className={row}>
@@ -118,7 +118,7 @@ export function ReviewStep({
                     </span>
                   </p>
                   <p className="break-all text-xs text-muted">{r.email}</p>
-                  <p className="mt-0.5 text-xs text-muted-soft">
+                  <p className="mt-0.5 text-xs text-caption">
                     {source.mode === "certificate"
                       ? "Signature, printed name and date on the certificate page"
                       : [
@@ -149,7 +149,7 @@ export function ReviewStep({
           />
           <span>
             Mark other unsigned {type.label} documents on this engagement as Superseded
-            <span className="block text-xs text-muted-soft">
+            <span className="block text-xs text-caption">
               They&apos;re restored if this envelope is voided, declined or expires.
             </span>
           </span>
@@ -157,7 +157,7 @@ export function ReviewStep({
       ) : null}
 
       {warnings.length > 0 ? (
-        <ul className="space-y-1 rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+        <ul className="space-y-1 rounded-lg bg-watch-tint px-3 py-2 text-xs font-medium text-watch">
           {warnings.map((w) => (
             <li key={w}>{w}</li>
           ))}

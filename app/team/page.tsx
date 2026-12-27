@@ -44,9 +44,9 @@ export default async function TeamLoginPage({
 
           <div className="mt-8">
             {!isSupabaseConfigured ? (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
-                <p className="text-sm font-semibold text-amber-900">Not configured yet</p>
-                <p className="mt-2 text-sm text-amber-800">
+              <div className="rounded-2xl border border-watch/30 bg-watch-tint p-5 text-center">
+                <p className="text-sm font-semibold text-watch">Not configured yet</p>
+                <p className="mt-2 text-sm text-watch">
                   Supabase credentials haven&apos;t been added. See{" "}
                   <span className="font-mono">SETUP.md</span> to finish setup.
                 </p>
@@ -54,7 +54,7 @@ export default async function TeamLoginPage({
             ) : (
               <>
                 {error === "auth" ? (
-                  <p className="mb-4 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700">
+                  <p className="mb-4 rounded-lg bg-loss-tint px-4 py-2.5 text-sm text-loss">
                     That sign-in link was invalid or expired. Request a new one below.
                   </p>
                 ) : null}
@@ -62,7 +62,7 @@ export default async function TeamLoginPage({
               </>
             )}
           </div>
-          <p className="mt-6 text-center text-xs text-muted-soft">
+          <p className="mt-6 text-center text-xs text-caption">
             Are you a client?{" "}
             <Link href="/login" className="font-semibold text-brand-700 hover:underline">
               Client login

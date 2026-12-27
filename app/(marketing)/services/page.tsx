@@ -94,13 +94,13 @@ export default function ServicesPage() {
                   {gutCheckStep.summary}
                 </p>
                 <div className="mt-6">
-                  <Button href={gutCheckCta.href} variant="primary">
+                  <Button href={gutCheckCta.href} variant="profit">
                     {gutCheckCta.label} <Arrow />
                   </Button>
                 </div>
               </div>
               <div className="lg:border-l lg:border-line lg:pl-12">
-                <p className="text-base font-medium text-ink/60">
+                <p className="text-base font-medium text-ink/70">
                   What you get
                 </p>
                 <ul className="mt-5 space-y-3.5">
@@ -182,7 +182,7 @@ export default function ServicesPage() {
                 </div>
 
                 <div className="lg:border-l lg:border-line lg:pl-12">
-                  <p className="text-base font-medium text-ink/60">
+                  <p className="text-base font-medium text-ink/70">
                     What you get
                   </p>
                   <ul className="mt-5 space-y-3.5">

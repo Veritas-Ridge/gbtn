@@ -102,7 +102,7 @@ export function LoginForm({
   }
 
   const field =
-    "w-full rounded-md border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-muted-soft focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+    "w-full rounded-md border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
   const labelCls = "mb-1.5 block text-sm font-medium text-ink";
 
   if (sent) {
@@ -178,21 +178,21 @@ export function LoginForm({
       )}
 
       {error === "WRONG_DOOR_STAFF" ? (
-        <p className="text-sm text-red-600">
+        <p className="text-sm text-loss">
           That&apos;s a GBTN staff account.{" "}
           <a href="/team" className="font-semibold underline">
             Use the team login →
           </a>
         </p>
       ) : error === "WRONG_DOOR_CLIENT" ? (
-        <p className="text-sm text-red-600">
+        <p className="text-sm text-loss">
           That account isn&apos;t GBTN staff.{" "}
           <a href="/login" className="font-semibold underline">
             Use the client login →
           </a>
         </p>
       ) : error ? (
-        <p className="text-sm text-red-600">{error}</p>
+        <p className="text-sm text-loss">{error}</p>
       ) : null}
 
       <button
@@ -237,7 +237,7 @@ export function LoginForm({
         )}
       </div>
 
-      <p className="text-center text-xs text-muted-soft">
+      <p className="text-center text-xs text-caption">
         Access is invite-only. Use the credentials Tyler set you up with.
       </p>
     </form>

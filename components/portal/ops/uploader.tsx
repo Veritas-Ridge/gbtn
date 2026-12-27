@@ -138,14 +138,14 @@ export function OrdersUploader({ clientId }: { clientId: string }) {
           className="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-cream hover:file:bg-ink-soft disabled:opacity-60"
         />
 
-        {result.error ? <p className="text-sm text-red-600">{result.error}</p> : null}
+        {result.error ? <p className="text-sm text-loss">{result.error}</p> : null}
         {result.ok && result.message ? (
           <p className="text-sm text-brand-700">{result.message}</p>
         ) : null}
         {result.warnings?.length ? (
           <ul className="space-y-1">
             {result.warnings.map((w) => (
-              <li key={w} className="text-xs text-amber-700">
+              <li key={w} className="text-xs text-watch">
                 {w}
               </li>
             ))}

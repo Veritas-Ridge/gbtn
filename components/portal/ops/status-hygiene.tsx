@@ -88,8 +88,8 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
       </div>
 
       {/* The diagnosis */}
-      <div className="rounded-lg border border-crimson/30 bg-white p-4">
-        <h3 className="font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-crimson">
+      <div className="rounded-lg border border-loss/30 bg-white p-4">
+        <h3 className="font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-loss">
           What this is
         </h3>
         <p className="mt-2 text-[13px] leading-relaxed text-muted">
@@ -106,7 +106,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
             {report.laborDelivered.toLocaleString()} labor lines
           </span>{" "}
           have reached <em>Delivered</em>, but only{" "}
-          <span className="font-semibold text-crimson">
+          <span className="font-semibold text-loss">
             {report.materialEverDelivered.toLocaleString()} material lines
           </span>{" "}
           ever have. The crew&apos;s work gets closed out; the material behind it doesn&apos;t. That&apos;s a
@@ -136,27 +136,27 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
                 aria-pressed={on}
                 disabled={b.cgs === 0}
                 className={`flex flex-col gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors disabled:opacity-40 ${
-                  on ? "border-crimson bg-paper-tint" : "border-line bg-white hover:border-stone"
+                  on ? "border-steel bg-paper-tint" : "border-line bg-white hover:border-stone"
                 }`}
               >
                 <span className="font-label text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
                   {b.label}
                 </span>
                 <span className="text-lg font-bold tabular-nums text-ink">{b.cgs}</span>
-                <span className="text-[10.5px] text-muted-soft">
+                <span className="text-[10.5px] text-caption">
                   {b.lines} lines · {money(b.value)}
                 </span>
                 <span className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-paper-soft">
                   <span
                     className="block h-full"
-                    style={{ width: `${share}%`, background: b.lo >= 91 ? "#9e2335" : "#b3761e" }}
+                    style={{ width: `${share}%`, background: b.lo >= 91 ? "var(--color-loss)" : "var(--color-watch)" }}
                   />
                 </span>
               </button>
             );
           })}
         </div>
-        <p className="mt-1.5 text-[11px] text-muted-soft">
+        <p className="mt-1.5 text-[11px] text-caption">
           CGs by days since install. Click a band to filter the list. The bar is that band&apos;s share of
           the {money(report.staleValue)} total.
         </p>
@@ -193,7 +193,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search CG, customer, rep…"
           aria-label="Search"
-          className="ml-auto min-w-[190px] rounded-md border border-line bg-white px-2.5 py-1.5 text-xs text-ink placeholder:text-muted-soft"
+          className="ml-auto min-w-[190px] rounded-md border border-line bg-white px-2.5 py-1.5 text-xs text-ink placeholder:text-caption"
         />
         <ExportButton onClick={exportRows} />
         <span className="text-[11px] tabular-nums text-muted">
@@ -232,7 +232,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
                 <td className="px-3 py-1.5 text-xs tabular-nums text-muted">{fmtDate(g.installDate)}</td>
                 <td
                   className="px-3 py-1.5 text-right text-xs font-semibold tabular-nums"
-                  style={{ color: g.daysSince >= 91 ? "#9e2335" : "#5a606b" }}
+                  style={{ color: g.daysSince >= 91 ? "var(--color-loss)" : "var(--color-muted)" }}
                 >
                   {g.daysSince}
                 </td>
@@ -244,7 +244,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
                     {g.status}
                   </span>
                 </td>
-                <td className="px-3 py-1.5 text-right text-xs tabular-nums text-muted-soft">{g.lines}</td>
+                <td className="px-3 py-1.5 text-right text-xs tabular-nums text-caption">{g.lines}</td>
                 <td className="px-3 py-1.5 text-right text-xs tabular-nums text-ink">
                   {g.value ? money(g.value) : "—"}
                 </td>
@@ -254,7 +254,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
         </table>
       </div>
       {rows.length > 60 ? (
-        <p className="text-[11px] text-muted-soft">
+        <p className="text-[11px] text-caption">
           Showing the 60 oldest of {rows.length.toLocaleString()}. Filter by band or search to narrow.
         </p>
       ) : null}

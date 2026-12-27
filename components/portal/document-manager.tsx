@@ -354,12 +354,12 @@ export function DocumentManager({
           <p className="mt-3 text-sm font-semibold text-ink">
             {busy ? "Uploading…" : "Drop files here or click to upload"}
           </p>
-          <p className="mt-1 text-xs text-muted-soft">
+          <p className="mt-1 text-xs text-caption">
             PDF, Excel, images, and more · stored privately
           </p>
         </div>
 
-        {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
+        {error ? <p className="mt-3 text-sm text-loss">{error}</p> : null}
       </div>
 
       {/* List */}
@@ -373,7 +373,7 @@ export function DocumentManager({
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-line bg-white ring-soft">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-line bg-paper-soft text-xs uppercase tracking-wide text-muted-soft">
+            <thead className="border-b border-line bg-paper-soft text-xs uppercase tracking-wide text-caption">
               <tr>
                 <th className="px-5 py-3 font-medium">Name</th>
                 <th className="px-5 py-3 font-medium">Status</th>
@@ -415,7 +415,7 @@ export function DocumentManager({
                       <td className="max-w-[16rem] px-5 py-3">
                         <p className="truncate font-medium text-ink">{doc.title ?? doc.file_name}</p>
                         {doc.title ? (
-                          <p className="truncate text-xs text-muted-soft">{doc.file_name}</p>
+                          <p className="truncate text-xs text-caption">{doc.file_name}</p>
                         ) : null}
                       </td>
                       <td className="px-5 py-3">
@@ -472,7 +472,7 @@ export function DocumentManager({
                               <span title={send.reason}>
                                 <button
                                   disabled
-                                  className="cursor-not-allowed rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted-soft"
+                                  className="cursor-not-allowed rounded-lg px-2.5 py-1.5 text-xs font-semibold text-caption"
                                 >
                                   Send for signature
                                 </button>
@@ -492,7 +492,7 @@ export function DocumentManager({
                             <button
                               onClick={() => handleVoid(doc, latest)}
                               disabled={pending}
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-loss-tint hover:text-loss disabled:opacity-50"
                             >
                               Void
                             </button>
@@ -520,7 +520,7 @@ export function DocumentManager({
                             <button
                               onClick={() => handleAbandonSealing(doc, latest)}
                               disabled={pending}
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-loss-tint hover:text-loss disabled:opacity-50"
                             >
                               Abandon sealing
                             </button>
@@ -529,7 +529,7 @@ export function DocumentManager({
                             <button
                               onClick={() => handleDelete(doc.id)}
                               disabled={pending}
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-loss-tint hover:text-loss disabled:opacity-50"
                             >
                               Delete
                             </button>
@@ -556,7 +556,7 @@ export function DocumentManager({
                           <div className="flex items-start justify-between gap-3">
                             <p
                               className={`text-sm font-medium ${
-                                notice.tone === "error" ? "text-red-700" : "text-ink"
+                                notice.tone === "error" ? "text-loss" : "text-ink"
                               }`}
                             >
                               {notice.message}

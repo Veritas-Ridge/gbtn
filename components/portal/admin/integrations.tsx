@@ -16,7 +16,7 @@ export function Integrations({
     <section className="rounded-2xl border border-line bg-white p-6 ring-card">
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-bold text-ink">Integrations</h2>
-        <span className="text-xs text-muted-soft">Platform-wide · GBTN account</span>
+        <span className="text-xs text-caption">Platform-wide · GBTN account</span>
       </div>
 
       <div className="mt-5 rounded-xl border border-line p-4">
@@ -43,7 +43,7 @@ export function Integrations({
             name="key"
             autoComplete="off"
             placeholder="sk-ant-…"
-            className="w-72 rounded-md border border-line px-3 py-2 text-sm text-ink placeholder:text-muted-soft focus:border-ink focus:outline-none"
+            className="w-72 rounded-md border border-line px-3 py-2 text-sm text-ink placeholder:text-caption focus:border-ink focus:outline-none"
           />
           <button
             type="submit"
@@ -62,12 +62,12 @@ export function Integrations({
           </button>
         </form>
 
-        {state.error ? <p className="mt-2 text-sm text-red-600">{state.error}</p> : null}
+        {state.error ? <p className="mt-2 text-sm text-loss">{state.error}</p> : null}
         {state.ok && state.message ? <p className="mt-2 text-sm text-brand-700">{state.message}</p> : null}
-        {test?.error ? <p className="mt-2 text-sm text-red-600">Test: {test.error}</p> : null}
+        {test?.error ? <p className="mt-2 text-sm text-loss">Test: {test.error}</p> : null}
         {test?.ok && test.message ? <p className="mt-2 text-sm text-brand-700">Test: {test.message}</p> : null}
 
-        <p className="mt-3 text-xs text-muted-soft">
+        <p className="mt-3 text-xs text-caption">
           Get a key at console.anthropic.com → API Keys. The briefing costs a few cents per generation and only runs
           when you click Generate on a client&apos;s CFO Briefing tab.
         </p>

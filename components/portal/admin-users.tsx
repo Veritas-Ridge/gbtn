@@ -25,7 +25,7 @@ export type AdminUser = {
 };
 
 const field =
-  "w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted-soft focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export function AdminUsers({
   users,
@@ -92,12 +92,12 @@ function UserRow({
               </span>
             ) : null}
             {isSelf ? (
-              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-soft">
+              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-caption">
                 You
               </span>
             ) : null}
           </div>
-          <p className="mt-0.5 text-xs text-muted-soft">
+          <p className="mt-0.5 text-xs text-caption">
             {user.email} · last login {last}
             {activeAt ? ` · last active ${new Date(activeAt).toLocaleString()}` : ""}
           </p>
@@ -127,7 +127,7 @@ function UserRow({
                 <button
                   type="submit"
                   disabled={dPending}
-                  className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
+                  className="rounded-md bg-loss px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-loss/90 disabled:opacity-60"
                 >
                   {dPending ? "Removing…" : "Confirm remove"}
                 </button>
@@ -142,7 +142,7 @@ function UserRow({
             ) : (
               <button
                 onClick={() => setConfirming(true)}
-                className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-red-200 hover:text-red-600"
+                className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-loss/30 hover:text-loss"
               >
                 Remove
               </button>
@@ -151,11 +151,11 @@ function UserRow({
       </div>
 
       {rState.error ? (
-        <p className="mt-2 text-xs text-red-600">{rState.error}</p>
+        <p className="mt-2 text-xs text-loss">{rState.error}</p>
       ) : rState.ok && rState.message ? (
         <p className="mt-2 text-xs text-brand-700">{rState.message}</p>
       ) : null}
-      {dState.error ? <p className="mt-2 text-xs text-red-600">{dState.error}</p> : null}
+      {dState.error ? <p className="mt-2 text-xs text-loss">{dState.error}</p> : null}
 
       {/* Edit name / email / role */}
       {editing ? (
@@ -186,7 +186,7 @@ function UserRow({
           </div>
           <div className="mt-3">
             <label className="mb-1 block text-xs font-medium text-ink">
-              Set new password <span className="text-muted-soft">(optional)</span>
+              Set new password <span className="text-caption">(optional)</span>
             </label>
             <input
               name="password"
@@ -196,7 +196,7 @@ function UserRow({
               className={`${field} sm:max-w-xs`}
               placeholder="Leave blank to keep current"
             />
-            <p className="mt-1 text-[11px] text-muted-soft">
+            <p className="mt-1 text-[11px] text-caption">
               Sets a new password and prompts them to change it on next login.
             </p>
           </div>
@@ -209,13 +209,13 @@ function UserRow({
               {uPending ? "Saving…" : "Save changes"}
             </button>
             {uState.error ? (
-              <span className="text-xs text-red-600">{uState.error}</span>
+              <span className="text-xs text-loss">{uState.error}</span>
             ) : uState.ok && uState.message ? (
               <span className="text-xs text-brand-700">{uState.message}</span>
             ) : null}
           </div>
           {isSelf ? (
-            <p className="mt-2 text-[11px] text-muted-soft">
+            <p className="mt-2 text-[11px] text-caption">
               You can&apos;t change your own role (prevents an admin lockout).
             </p>
           ) : null}
@@ -230,7 +230,7 @@ function UserRow({
           <input type="hidden" name="userId" value={user.id} />
           <p className="mb-1.5 text-xs font-medium text-ink">Client access</p>
           {clients.length === 0 ? (
-            <p className="text-xs text-muted-soft">No clients yet.</p>
+            <p className="text-xs text-caption">No clients yet.</p>
           ) : (
             <div className="flex flex-col gap-2">
               {clients.map((c) => (
@@ -272,7 +272,7 @@ function UserRow({
               {mPending ? "Saving…" : "Save access"}
             </button>
             {mState.error ? (
-              <span className="text-xs text-red-600">{mState.error}</span>
+              <span className="text-xs text-loss">{mState.error}</span>
             ) : mState.ok && mState.message ? (
               <span className="text-xs text-brand-700">{mState.message}</span>
             ) : null}

@@ -42,7 +42,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <CrmNav />
       {note ? <p className="mt-5 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink" role="status">{note}</p> : null}
       {firm?.lastError ? (
-        <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="mt-5 rounded-xl bg-watch-tint px-4 py-3 text-sm text-watch">
           GBTN&apos;s QuickBooks didn&apos;t update. <Link href="/portal/crm/profit" className="font-semibold underline">See why</Link>
         </p>
       ) : null}
