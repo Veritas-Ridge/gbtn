@@ -6,6 +6,7 @@ import {
   submitWaitlistAction,
   type WaitlistState,
 } from "@/app/(marketing)/waitlist-actions";
+import { submitCls } from "@/components/ui";
 
 const initial: WaitlistState = {};
 
@@ -22,7 +23,7 @@ export function WaitlistForm({
   const isMetrics = source === "metrics";
 
   const field =
-    "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-caption focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
+    "field min-h-12 w-full px-4 text-base";
   const label = "mb-1.5 block text-sm font-medium text-ink";
 
   if (state.ok) {
@@ -93,7 +94,7 @@ export function WaitlistForm({
       <button
         type="submit"
         disabled={pending}
-        className="font-label inline-flex items-center justify-center rounded-md bg-navy px-6 py-3 min-h-12 text-base font-medium text-cream transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60 disabled:hover:translate-y-0 sm:mb-px"
+        className={`${submitCls} sm:mb-px`}
       >
         {pending ? "Saving…" : submitLabel ?? (isMetrics ? "Get the one-pager" : "Get on the list")}
       </button>

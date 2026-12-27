@@ -37,7 +37,7 @@ export default function ServicesPage() {
         title={
           <>
             From {GUT_CHECK.name} to{" "}
-            <span className="text-rose-bright">{GUT_CHECK.fixName}.</span>
+            <span className="text-profit-bright">{GUT_CHECK.fixName}.</span>
           </>
         }
         intro="We find the leaks, take the CFO or COO seat, and build the software your team runs on. Every engagement is scoped to one outcome: predictable profit and cash."

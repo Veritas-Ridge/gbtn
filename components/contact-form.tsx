@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import { AttributionField } from "./attribution";
 import { Check } from "./ui";
 import { submitContactAction, type ContactState } from "@/app/(marketing)/contact/actions";
+import { submitCls } from "@/components/ui";
 
 const initial: ContactState = {};
 
@@ -12,7 +13,7 @@ export function ContactForm() {
   const [state, action, pending] = useActionState(submitContactAction, initial);
 
   const field =
-    "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-caption focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
+    "field min-h-12 w-full px-4 text-base";
   const label = "mb-1.5 block text-sm font-medium text-ink";
 
   if (state.ok) {
@@ -125,7 +126,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="font-label bg-gradient-brand mt-2 inline-flex min-h-12 items-center justify-center rounded-md px-6 py-3 text-base font-medium text-white ring-soft transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60 disabled:hover:translate-y-0"
+        className={submitCls}
       >
         {pending ? "Sending…" : "Request a consultation"}
       </button>

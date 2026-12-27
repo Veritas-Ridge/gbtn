@@ -19,11 +19,12 @@ import {
   ACCOUNTING_SYSTEMS,
   FEATURE_PREFERENCES,
 } from "@/lib/gut-check";
+import { submitCls } from "@/components/ui";
 
 const initial: GutCheckState = {};
 
 const field =
-  "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-caption focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "field min-h-12 w-full px-4 text-base";
 const labelCls = "mb-1.5 block text-sm font-medium text-ink";
 const hintCls = "font-normal text-caption";
 
@@ -282,7 +283,7 @@ export function GutCheckForm() {
         <button
           type="submit"
           disabled={pending}
-          className="font-label inline-flex bg-profit min-h-12 items-center justify-center rounded-md px-6 py-3 text-base font-medium text-white ring-soft transition-all hover:-translate-y-0.5 hover:bg-profit-hover disabled:opacity-60 disabled:hover:translate-y-0"
+          className={submitCls}
         >
           {pending ? "Sending…" : `Get my ${GUT_CHECK.name}`}
         </button>

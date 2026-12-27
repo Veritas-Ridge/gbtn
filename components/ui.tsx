@@ -25,7 +25,7 @@ export function Section({
   id?: string;
 }) {
   return (
-    <section id={id} className={`py-24 sm:py-36 ${className}`}>
+    <section id={id} className={`py-16 sm:py-36 ${className}`}>
       {children}
     </section>
   );
@@ -96,6 +96,10 @@ export function Button({
     </Link>
   );
 }
+
+/** The button that sends a form. Every public form uses this one. */
+export const submitCls =
+  "font-label inline-flex min-h-12 items-center justify-center rounded-md bg-profit px-6 py-3 text-base font-medium text-white ring-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-profit-hover disabled:opacity-60 disabled:hover:translate-y-0";
 
 export function Arrow({ className = "" }: { className?: string }) {
   return (

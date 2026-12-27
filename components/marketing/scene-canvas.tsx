@@ -15,9 +15,12 @@ import type { Formation, SceneHandle } from "./block-scene";
 export function SceneCanvas({
   formations,
   labels = [],
+  low = false,
 }: {
   formations: Formation[];
   labels?: readonly string[];
+  /** Below 1024px the copy sits above the scene, not over it. */
+  low?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tags = useRef<HTMLDivElement>(null);
@@ -61,6 +64,7 @@ export function SceneCanvas({
           progress,
           labels: Array.from(tags.current?.children ?? []) as HTMLElement[],
           reducedMotion,
+          low,
         });
         handle.current.setPaused(pausedRef.current);
         setReady(true);
@@ -74,7 +78,7 @@ export function SceneCanvas({
       handle.current?.dispose();
       handle.current = null;
     };
-  }, [plan]);
+  }, [plan, low]);
 
   return (
     <>
@@ -103,7 +107,7 @@ export function SceneCanvas({
             setPaused(!paused);
             handle.current?.setPaused(!paused);
           }}
-          className="absolute bottom-4 right-4 z-20 grid h-11 w-11 place-items-center rounded-full border border-cream/30 bg-stage/60 text-cream transition-colors hover:border-cream/70"
+          className="absolute bottom-14 right-4 z-20 grid h-11 w-11 place-items-center rounded-full border border-cream/30 bg-stage/60 text-cream transition-colors hover:border-cream/70 lg:bottom-4"
           aria-label={paused ? "Play background motion" : "Pause background motion"}
         >
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true">

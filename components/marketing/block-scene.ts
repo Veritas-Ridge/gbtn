@@ -50,11 +50,21 @@ type Shot = {
 };
 
 const SHOTS: Record<Formation, Shot> = {
-  field: { pos: [-7, 6.2, 15], look: [0, 0.6, 0], shift: [0.2, 0.14, 0, 0.36], tall: 1.15 },
+  field: { pos: [-7, 6.2, 15], look: [0, 0.6, 0], shift: [0.2, 0.14, 0, 0.42], tall: 1.15 },
   sales: { pos: [-11, 13, 15], look: [0, 0, 0], shift: [0.25, 0, 0, -0.2], tall: 1.6 },
   margin: { pos: [-9, 3, 17], look: [0, -0.3, 0], shift: [0.25, 0, 0, -0.2], tall: 1.6 },
   pillars: { pos: [-6, 6.6, 23.5], look: [0, 3.7, 0], shift: [0.23, 0.03, 0, -0.27], tall: 1.5 },
   growth: { pos: [-8, 5, 22.5], look: [0, 4.2, 0], shift: [0.22, 0.03, 0, -0.24], tall: 1.75 },
+};
+
+// Below 1024px an inner page puts its copy first and the formation under it, so
+// the subject sits low in a tall frame. `tall` steps the wide ones back further.
+const LOW_Y = 0.32;
+const LOW_BELOW = 1024;
+const LOW_TALL: Partial<Record<Formation, number>> = { sales: 2.3, margin: 2 };
+const lowShot = (f: Formation): Shot => {
+  const { shift, tall, ...shot } = SHOTS[f];
+  return { ...shot, shift: [shift[0], shift[1], shift[2], LOW_Y], tall: LOW_TALL[f] ?? tall };
 };
 
 // How the blocks are shared between the four towers. Uneven on purpose: the
@@ -161,6 +171,8 @@ export type SceneOptions = {
   /** Tags that follow the four towers. */
   labels: HTMLElement[];
   reducedMotion: boolean;
+  /** Below 1024px the copy sits above the scene, not over it. */
+  low?: boolean;
 };
 
 export type SceneHandle = {
@@ -169,7 +181,7 @@ export type SceneHandle = {
 };
 
 export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions): SceneHandle {
-  const { formations, progress, labels, reducedMotion } = opts;
+  const { formations, progress, labels, reducedMotion, low } = opts;
   const small = window.innerWidth < 768;
   const cols = small ? 30 : 44;
   const rows = small ? 26 : 34;
@@ -219,7 +231,7 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
   scene.add(mesh);
 
   const sets = formations.map((f) => buildFormation(f, cols, rows, small));
-  const shots = formations.map((f) => SHOTS[f]);
+  const shots = formations.map((f) => (low ? lowShot(f) : SHOTS[f]));
   const matrix = new Matrix4();
   const m = matrix.elements;
 
@@ -281,7 +293,8 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
     // ── Camera ──
     const A = shots[from];
     const B = shots[to];
-    const tallness = MathUtils.clamp((1.15 - camera.aspect) / 0.6, 0, 1);
+    const tallness =
+      low && window.innerWidth < LOW_BELOW ? 1 : MathUtils.clamp((1.15 - camera.aspect) / 0.6, 0, 1);
     // Shots are framed for 16:10. Step back on narrower windows, more on phones.
     const pull = MathUtils.lerp(
       MathUtils.clamp(1.6 / camera.aspect, 1, 1.35),

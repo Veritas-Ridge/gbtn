@@ -127,7 +127,7 @@ export default function HvacPage() {
         title={
           <>
             Fractional CFO for HVAC companies.{" "}
-            <span className="text-rose-bright">From people who&apos;ve run one.</span>
+            <span className="text-steel-bright">From people who&apos;ve run one.</span>
           </>
         }
         intro="Your trucks are full and revenue is up, but the bank account doesn't show it. We find which jobs, crews and techs make money, plan your cash through the slow season, and run the numbers with your team every week."
