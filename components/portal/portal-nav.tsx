@@ -17,7 +17,6 @@ const icons = {
   fpa: "M4 20h16M6 20V10M10 20V4M14 20v-7M18 20V8",
   briefing: "M4 5h16M4 5v14a2 2 0 002 2h12a2 2 0 002-2V5M9 10l2 2 4-4",
   marketing: "M3 3v18h18M7 14l3-3 3 3 5-6",
-  googleAds: "M10.5 3.5L3 16.5a3 3 0 005.2 3L15.7 6.5a3 3 0 00-5.2-3zM18 21a3 3 0 100-6 3 3 0 000 6z",
   levers: "M4 8h10M18 8h2M4 16h6M14 16h6M14 6v4M10 14v4",
   pricing: "M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
   ops: "M8 2v3M16 2v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 12h2M9 16h2M14 12h2",
@@ -30,6 +29,10 @@ const icons = {
   vantage: "M3 12h4l3-8 4 16 3-8h4",
   pillars: "M4 20h16M6 20V9M10 20V9M14 20V9M18 20V9M3 9l9-5 9 5",
 } as const;
+
+// Pages that don't belong to one client. Their links carry no ?client=, so the
+// sidebar has to remember the choice while someone is on them.
+const NO_CLIENT_PAGES = ["/portal/crm", "/portal/ops-board", "/portal/account", "/portal/admin"];
 
 function Icon({ d }: { d: string }) {
   return (
@@ -60,7 +63,16 @@ export function PortalNav({
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
 
-  const activeClientId = searchParams.get("client") ?? defaultClientId;
+  // Client pages resolve ?client= on the server and fall back to the first
+  // client (getActiveClient), so mirror that exactly there: the sidebar must
+  // never name a different client than the page is showing.
+  const param = searchParams.get("client");
+  const validParam = clients.some((c) => c.id === param) ? param : null;
+  const noClientPage = NO_CLIENT_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const [lastClientId, setLastClientId] = useState<string | null>(validParam);
+  const activeClientId = validParam ?? (noClientPage ? lastClientId : null) ?? defaultClientId;
+  if (activeClientId !== lastClientId) setLastClientId(activeClientId);
+
   const activeClient = clients.find((c) => c.id === activeClientId);
   const role = activeClientId ? roles[activeClientId] ?? null : null;
 
@@ -72,7 +84,6 @@ export function PortalNav({
     { label: "Four Pillars", href: "/portal/pillars", icon: "pillars", key: "pillars" },
     { label: "CFO Briefing", href: "/portal/briefing", icon: "briefing", key: "briefing" },
     { label: "Marketing", href: "/portal/marketing", icon: "marketing", key: "marketing" },
-    { label: "Google Ads", href: "/portal/google-ads", icon: "googleAds", key: "googleAds" },
   ];
   // Client-specific tools.
   if (activeClient?.slug === "floor-daddy") {
@@ -110,7 +121,7 @@ export function PortalNav({
     <>
       {/* Mobile top bar */}
       <div className="flex items-center justify-between border-b border-line bg-white px-5 py-3 lg:hidden">
-        <Link href="/portal" className="flex items-center gap-2">
+        <Link href={withClient("/portal")} className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-brand text-white">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
               <path d="M4 16.5l4.5-5 3.5 3.5L20 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -137,7 +148,7 @@ export function PortalNav({
       >
         <div className="flex h-full flex-col gap-6 p-5 lg:w-64">
           {/* Brand (desktop) */}
-          <Link href="/portal" className="hidden items-center gap-2.5 lg:flex">
+          <Link href={withClient("/portal")} className="hidden items-center gap-2.5 lg:flex">
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-brand text-white">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
                 <path d="M4 16.5l4.5-5 3.5 3.5L20 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
