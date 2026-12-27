@@ -1,3 +1,4 @@
+import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { OpsBoard } from "@/components/portal/ops-board/ops-board";
@@ -9,6 +10,8 @@ import {
 } from "@/lib/ops-board/types";
 
 export default async function OpsBoardPage() {
+  // Every page checks for itself. Layouts don't run on every request.
+  await requireStaff();
   const db = await createClient();
   const { data, error } = await db
     .from("ops_board_items")

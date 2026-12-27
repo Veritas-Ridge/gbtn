@@ -1,3 +1,4 @@
+import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
@@ -9,6 +10,8 @@ import type { OfferRung } from "@/lib/crm/types";
 import { formatCurrency } from "@/lib/format";
 
 export default async function DealsPage() {
+  // Every page checks for itself. Layouts don't run on every request.
+  await requireStaff();
   const db = await createClient();
   const [stages, deals, contactsRes, companies] = await Promise.all([
     getStages(db),
@@ -18,10 +21,10 @@ export default async function DealsPage() {
   ]);
 
   // Engagements + client list drive the Advantage OS convert widget. Read via
-  // the service role: this page is already staff-gated by app/portal/crm/layout
-  // (requireStaff), and `clients` has no select policy an employee passes, so an
-  // RLS read would come back empty for employees. (`engagements` is readable to
-  // staff through engagements_staff_write.)
+  // the service role: requireStaff above is the gate, and `clients` has no
+  // select policy an employee passes, so an RLS read would come back empty for
+  // employees. (`engagements` is readable to staff through
+  // engagements_staff_write.)
   const admin = createAdminClient();
   const [engagementsMap, clients] = await Promise.all([
     getEngagementsByDeal(admin, deals.map((d) => d.id)),

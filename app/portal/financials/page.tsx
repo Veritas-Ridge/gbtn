@@ -91,7 +91,8 @@ export default async function FinancialsPage({
 
       <div className="mt-8 space-y-8">
         {hasData ? (
-          <FinancialDashboard periods={periods} />
+          // Keyed so a custom range picked for one client can't carry over to the next.
+          <FinancialDashboard key={activeClient.id} periods={periods} />
         ) : (
           <EmptyState
             title="No financials yet"

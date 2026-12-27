@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useIsAdmin } from "@/components/portal/staff-context";
 
 const TABS = [
   { label: "Today", href: "/portal/crm", adminOnly: false },
@@ -21,7 +22,8 @@ const TABS = [
   { label: "Settings", href: "/portal/crm/settings", adminOnly: true },
 ];
 
-export function CrmTabs({ isAdmin }: { isAdmin: boolean }) {
+export function CrmTabs() {
+  const isAdmin = useIsAdmin();
   const pathname = usePathname();
   const isActive = (href: string) =>
     href === "/portal/crm" ? pathname === "/portal/crm" : pathname.startsWith(href);

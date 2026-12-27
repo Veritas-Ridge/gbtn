@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell, EmptyState } from "@/components/portal/ui";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
@@ -12,6 +13,8 @@ export default async function ContactsPage({
 }: {
   searchParams: Promise<{ q?: string; stage?: string; page?: string }>;
 }) {
+  // Every page checks for itself. Layouts don't run on every request.
+  await requireStaff();
   const sp = await searchParams;
   const db = await createClient();
   const pageNum = Math.max(1, Number(sp.page ?? "1") || 1);

@@ -12,8 +12,10 @@ import {
   CartesianGrid,
 } from "recharts";
 import type { Period } from "@/lib/financials/metrics";
-import { aggregatePL, money, percent, ratio } from "@/lib/financials/metrics";
-import { analyze, type Finding, type Severity } from "@/lib/financials/analysis";
+import { money, percent } from "@/lib/financials/metrics";
+import { analyze, type Severity } from "@/lib/financials/analysis";
+import { summarizeRange } from "@/lib/financials/compare";
+import { ScoreTiles } from "@/components/portal/score-tiles";
 
 const SEV_STYLES: Record<Severity, { dot: string; ring: string; chip: string }> = {
   critical: { dot: "bg-loss", ring: "border-loss/30", chip: "bg-loss-tint text-loss" },
@@ -22,41 +24,6 @@ const SEV_STYLES: Record<Severity, { dot: string; ring: string; chip: string }> 
 };
 
 type RangeKind = "ytd" | "last" | "custom";
-
-function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-caption">
-        {label}
-      </p>
-      <p className="mt-2 text-2xl font-bold tracking-tight text-ink">
-        <span className="text-gradient">{value}</span>
-      </p>
-      {sub ? <p className="mt-0.5 text-xs text-muted">{sub}</p> : null}
-    </div>
-  );
-}
-
-// A P&L aggregated over [start..end] of the monthly periods, with a balance
-// sheet snapshot from the last month in range — shaped like a single Period so
-// the existing analyze() engine works unchanged.
-function rangePeriod(periods: Period[], start: number, end: number): Period {
-  const slice = periods.slice(start, end + 1);
-  const pls = slice.map((p) => p.pl).filter((p): p is NonNullable<typeof p> => p != null);
-  const lastBs = [...slice].reverse().find((p) => p.bs != null)?.bs ?? null;
-  const first = slice[0];
-  const last = slice[slice.length - 1];
-  const label =
-    slice.length <= 1
-      ? last?.label ?? ""
-      : `${first.label} – ${last.label}`;
-  return {
-    label,
-    periodEnd: last?.periodEnd ?? null,
-    pl: aggregatePL(pls),
-    bs: lastBs,
-  };
-}
 
 export function FinancialDashboard({ periods }: { periods: Period[] }) {
   const n = periods.length;
@@ -86,24 +53,11 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
         ? [ytdStart, lastIdx]
         : [Math.min(fromIdx, toIdx), Math.max(fromIdx, toIdx)];
 
-  const current = useMemo(
-    () => rangePeriod(periods, start, end),
-    [periods, start, end]
-  );
+  const summary = useMemo(() => summarizeRange(periods, start, end), [periods, start, end]);
+  const { current, baseline } = summary;
+  // Trend findings use the same earlier months as the tiles, so they can't disagree.
+  const findings = useMemo(() => analyze(baseline ? [baseline, current] : [current]), [baseline, current]);
 
-  // A prior window of equal length for trend findings (revenue/GM movement).
-  const findings: Finding[] = useMemo(() => {
-    const len = end - start + 1;
-    const prevEnd = start - 1;
-    const prevStart = prevEnd - len + 1;
-    const series: Period[] = [];
-    if (prevEnd >= 0) series.push(rangePeriod(periods, Math.max(0, prevStart), prevEnd));
-    series.push(current);
-    return analyze(series);
-  }, [periods, start, end, current]);
-
-  const pl = current.pl;
-  const bs = current.bs;
   const improvements = findings.filter((f) => f.severity !== "good");
   const strengths = findings.filter((f) => f.severity === "good");
 
@@ -117,36 +71,38 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
   const hasPlSeries = chartData.some((d) => d.revenue != null);
 
   const segBtn = (active: boolean) =>
-    `rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+    `min-h-11 rounded-md px-3 text-sm font-semibold sm:min-h-8 transition-colors ${
       active ? "bg-ink text-cream" : "text-muted hover:text-ink"
     }`;
   const selectCls =
-    "rounded-md border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-ink focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+    "rounded-md border border-line min-h-11 bg-white px-2.5 text-sm font-medium sm:min-h-9 text-ink focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
   return (
     <div className="space-y-8">
       {/* Range selector */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-caption">
-            Showing
+        <div aria-live="polite">
+          <h2 className="text-xl font-bold text-ink">{summary.label}</h2>
+          <p className="mt-0.5 text-sm text-muted">
+            {summary.comparedWith
+              ? `Compared with ${summary.comparedWith}`
+              : "There aren't enough earlier months loaded to compare with."}
           </p>
-          <p className="text-sm font-bold text-ink">{current.label || "—"}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex rounded-lg border border-line bg-white p-1 ring-soft">
-            <button onClick={() => setKind("ytd")} className={segBtn(kind === "ytd")}>
-              YTD
+            <button type="button" aria-pressed={kind === "ytd"} onClick={() => setKind("ytd")} className={segBtn(kind === "ytd")}>
+              This year
             </button>
-            <button onClick={() => setKind("last")} className={segBtn(kind === "last")}>
+            <button type="button" aria-pressed={kind === "last"} onClick={() => setKind("last")} className={segBtn(kind === "last")}>
               Last month
             </button>
-            <button onClick={() => setKind("custom")} className={segBtn(kind === "custom")}>
+            <button type="button" aria-pressed={kind === "custom"} onClick={() => setKind("custom")} className={segBtn(kind === "custom")}>
               Custom
             </button>
           </div>
           {kind === "custom" && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <select
                 value={fromIdx}
                 onChange={(e) => setFromIdx(Number(e.target.value))}
@@ -159,7 +115,7 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
                   </option>
                 ))}
               </select>
-              <span className="text-xs text-caption">to</span>
+              <span className="text-sm text-muted">to</span>
               <select
                 value={toIdx}
                 onChange={(e) => setToIdx(Number(e.target.value))}
@@ -177,28 +133,24 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
         </div>
       </div>
 
-      {/* KPI row */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {pl && (
-          <>
-            <Kpi label="Revenue" value={money(pl.revenue)} sub={current.label} />
-            <Kpi label="Gross Margin" value={percent(pl.grossMargin)} sub={`Gross profit ${money(pl.grossProfit)}`} />
-            <Kpi label="EBITDA Margin" value={percent(pl.ebitdaMargin)} sub={`EBITDA ${money(pl.ebitda)}`} />
-          </>
-        )}
-        {bs && (
-          <>
-            <Kpi label="Current Ratio" value={ratio(bs.currentRatio)} sub={`Working capital ${money(bs.workingCapital)}`} />
-            <Kpi label="Cash" value={money(bs.cash)} sub={`Quick ratio ${ratio(bs.quickRatio)}`} />
-            <Kpi label="Equity" value={money(bs.equity)} sub={`Debt/Equity ${ratio(bs.debtToEquity)}`} />
-          </>
-        )}
+      <div>
+        <ScoreTiles tiles={summary.tiles} columns={3} />
+        {summary.balanceAsOf && start !== end ? (
+          <p className="mt-3 text-sm text-muted">
+            Cash, current ratio and equity are from the end of {summary.balanceAsOf}.
+          </p>
+        ) : null}
       </div>
 
       {/* Trend chart */}
       {hasPlSeries && (
         <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
-          <h3 className="text-base font-bold text-ink">Revenue &amp; margin trend</h3>
+          <h3 className="text-base font-bold text-ink">Revenue and margin by month</h3>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+            <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-navy-2" />Revenue</span>
+            <span className="inline-flex items-center gap-2"><span className="w-5 border-t-2 border-steel-bright" />Gross margin</span>
+            <span className="inline-flex items-center gap-2"><span className="w-5 border-t-2 border-[#9a958c]" />EBITDA margin</span>
+          </div>
           <div className="mt-4 h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
@@ -215,8 +167,8 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
                   contentStyle={{ borderRadius: 6, border: "1px solid #e7e0d3", fontSize: 13 }}
                 />
                 <Bar yAxisId="rev" dataKey="revenue" name="Revenue" fill="#16335b" radius={[4, 4, 0, 0]} maxBarSize={56} />
-                <Line yAxisId="pct" dataKey="grossMargin" name="Gross Margin" stroke="var(--color-steel-bright)" strokeWidth={2} dot={{ r: 3 }} connectNulls />
-                <Line yAxisId="pct" dataKey="ebitdaMargin" name="EBITDA Margin" stroke="#9a958c" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line yAxisId="pct" dataKey="grossMargin" name="Gross margin" stroke="var(--color-steel-bright)" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line yAxisId="pct" dataKey="ebitdaMargin" name="EBITDA margin" stroke="#9a958c" strokeWidth={2} dot={{ r: 3 }} connectNulls />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -230,8 +182,8 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
         </h3>
         {improvements.length === 0 ? (
           <p className="mt-3 rounded-2xl border border-profit/30 bg-profit-tint/50 p-5 text-sm text-ink/80">
-            Nothing flagged against our benchmarks for {current.label || "this range"} —
-            the numbers look healthy. Keep the cadence and protect what&apos;s working.
+            Nothing flagged against our benchmarks for {summary.label}. The
+            numbers look healthy. Keep the cadence and protect what&apos;s working.
           </p>
         ) : (
           <div className="mt-4 grid gap-4 md:grid-cols-2">
