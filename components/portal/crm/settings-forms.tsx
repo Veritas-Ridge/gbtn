@@ -11,6 +11,7 @@ import {
   saveTwilioConfig,
 } from "@/lib/crm/settings-actions";
 import type { CalendlyStatus } from "@/lib/crm/calendly";
+import { useAsk } from "@/components/portal/ask";
 
 export function TwilioForm({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -189,6 +190,7 @@ const CALENDLY_NOTE: Partial<Record<CalendlyStatus["state"], string>> = {
 
 export function CalendlyForm({ status }: { status: CalendlyStatus }) {
   const router = useRouter();
+  const ask = useAsk();
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
@@ -215,8 +217,8 @@ export function CalendlyForm({ status }: { status: CalendlyStatus }) {
       return res.ok ? { ok: true, note: `Connected. New bookings for "${res.data?.event}" will show up here.` } : res;
     });
 
-  const disconnect = () => {
-    if (!window.confirm("Disconnect Calendly? New bookings will stop reaching the CRM.")) return;
+  const disconnect = async () => {
+    if (!(await ask.confirm({ title: "Disconnect Calendly?", body: "New bookings will stop reaching the CRM.", action: "Disconnect", danger: true }))) return;
     run(async () => {
       const res = await disconnectCalendlyAction();
       return res.ok ? { ok: true, note: "Calendly disconnected." } : res;
