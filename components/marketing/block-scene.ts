@@ -33,7 +33,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { exampleJob, type JobStatus } from "./example-jobs";
+import { exampleJob, hash, jobCard, marginAt, statusOf, type JobStatus } from "./example-jobs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 export type Formation = "field" | "sales" | "margin" | "pillars" | "growth";
@@ -91,12 +91,6 @@ const towerX = (t: number, small: boolean) => TOWER_X[t] * (small ? 0.78 : 1);
 const TOWER_SIDE = 5;
 
 const GROWTH_COLUMNS = 12;
-
-/** Stable pseudo-random number for a block, so every visit shows the same scene. */
-function hash(i: number, salt: number) {
-  const s = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-}
 
 /** Position, size and colour for every block: x y z sx sy sz tone loss. */
 const STRIDE = 8;
@@ -190,7 +184,10 @@ export type SceneOptions = {
   low?: boolean;
   /** Card that names the job under the cursor. Fixed to the window. */
   card?: () => HTMLElement | null;
-  /** The section the scene fills. Clicks and taps on it send a wave. */
+  /**
+   * The section the scene fills. Clicks and taps on it send a wave. The price
+   * slider writes its raise to `data-raise` here (0.08 is 8%).
+   */
   host: HTMLElement;
 };
 
@@ -274,9 +271,29 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
   let hovering = false;
 
   // How each job did, per formation, and how strongly each block shows it.
-  const results = formations.map((f) =>
-    Array.from({ length: count }, (_, i) => exampleJob(hash(i, 1), hash(i, 2), hash(i, 7), f === "growth"))
-  );
+  const jobs = formations.map((f) => Array.from({ length: count }, (_, i) => exampleJob(i, f === "growth")));
+  const results = jobs.map((list) => list.map((j) => statusOf(j.margin)));
+
+  // The price slider only moves the margin formation: a loser climbs back to
+  // the line, crosses it, and stands with the rest.
+  const marginSet = formations.indexOf("margin");
+  const marginRest = marginSet < 0 ? null : sets[marginSet].slice();
+  let raise = 0;
+  const reprice = () => {
+    if (!marginRest) return;
+    const set = sets[marginSet];
+    for (let i = 0; i < count; i++) {
+      const o = i * STRIDE;
+      const before = jobs[marginSet][i].margin;
+      const after = marginAt(before, raise);
+      const h = marginRest[o + 4];
+      const top = before >= 0 ? h + (after - before) * 6.5 : after < 0 ? -h * (after / before) : after * 6.5;
+      set[o + 1] = top / 2;
+      set[o + 4] = Math.max(0.05, Math.abs(top));
+      set[o + 7] = after < 0 ? 1 : 0;
+      results[marginSet][i] = statusOf(after);
+    }
+  };
   const glow = new Float32Array(count);
   const pop = new Float32Array(count);
   let highlight: JobStatus | null = null;
@@ -299,7 +316,7 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
       -(((e.clientY - box.top) / box.height) * 2 - 1)
     );
     hovering = Math.abs(pointer.y) <= 1 && Math.abs(pointer.x) <= 1;
-    overControl = e.target instanceof Element && e.target.closest("a, button, header") !== null;
+    overControl = e.target instanceof Element && e.target.closest("a, button, header, [data-control]") !== null;
     dirty = true;
   };
   const onPointer = (e: PointerEvent) => {
@@ -398,7 +415,9 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
 
     // The job under the cursor: nearest block the ray meets, from the positions
     // on screen now. Every block is an upright box, so this is a slab test.
-    const near = results[p - from > 0.5 ? to : from];
+    const nearest = p - from > 0.5 ? to : from;
+    const near = results[nearest];
+    const priced = nearest === marginSet && raise > 0.002;
     let best = Infinity;
     picked = -1;
     if (hovering && !overControl && intro >= 1) {
@@ -469,8 +488,8 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
       m[14] = a[o + 2] + (b[o + 2] - a[o + 2]) * k;
 
       // ── What this block shows about its job ──
-      const { status } = near[i];
-      let want = highlight === status ? 1 : 0;
+      const status = near[i];
+      let want = highlight === status || (priced && !highlight) ? 1 : 0;
       if (picked >= 0) {
         const fx = m[12] - focus.x, fz = m[14] - focus.z;
         const fy = Math.max(0, Math.abs(m[13] - focus.y) - sy2 / 2);
@@ -511,12 +530,11 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
       }
       card.style.opacity = picked >= 0 ? "1" : "0";
       if (picked >= 0) {
-        const job = near[picked];
-        const text = [job.name, job.sold, job.kept, job.verdict];
-        if (named !== text.join()) {
-          named = text.join();
-          card.dataset.status = job.status;
-          card.querySelectorAll("[data-slot]").forEach((el, n) => (el.textContent = text[n]));
+        const { status, lines } = jobCard(jobs[nearest][picked], nearest === marginSet ? raise : 0);
+        if (named !== lines.join()) {
+          named = lines.join();
+          card.dataset.status = status;
+          card.querySelectorAll("[data-slot]").forEach((el, n) => (el.textContent = lines[n]));
         }
         // Keep the card on screen, above the pointer, or below it near the top.
         const px = ((pointer.x + 1) / 2) * width;
@@ -545,6 +563,14 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     const target = progress();
+
+    const asked = Number(host.dataset.raise ?? 0);
+    if (raise !== asked) {
+      const next = reducedMotion ? asked : MathUtils.damp(raise, asked, 7, dt);
+      raise = Math.abs(next - asked) < 0.0004 ? asked : next;
+      reprice();
+      dirty = true;
+    }
 
     if (reducedMotion) {
       // Cut between finished pictures. No drift, no flight.

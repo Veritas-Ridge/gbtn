@@ -2,22 +2,29 @@ import { Container, Button, Arrow } from "@/components/ui";
 import { positioning, primaryCta, gutCheckCta, stats, story } from "@/lib/site";
 import { PILLARS } from "@/lib/gut-check";
 import type { ReactNode } from "react";
+import { PriceSlider } from "./price-slider";
 import { SceneCanvas } from "./scene-canvas";
 
-/** On phones a chapter with long copy needs `long`, or the copy covers the blocks. */
+/**
+ * On phones a chapter with long copy needs `long`, or the copy covers the blocks.
+ * `control` gets its own panel there, far enough below the copy that the blocks
+ * show above it while it is used.
+ */
 function Chapter({
   title,
   body,
   long = false,
+  control,
   children,
 }: {
   title: ReactNode;
   body: string;
   long?: boolean;
+  control?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <div data-chapter className={`flex items-end pb-[7svh] md:min-h-[125svh] md:items-center md:pb-0 ${long ? "min-h-[112svh]" : "min-h-[85svh]"}`}>
+    <div data-chapter className={`flex items-end pb-[7svh] md:min-h-[125svh] md:items-center md:pb-0 ${control ? "min-h-[145svh]" : long ? "min-h-[112svh]" : "min-h-[85svh]"}`}>
       <Container>
         <div className="max-w-xl rounded-lg bg-stage/80 p-5 backdrop-blur-sm md:max-w-lg md:bg-transparent md:p-0 md:backdrop-blur-none lg:max-w-xl">
           <h2 className="text-balance text-[2.1rem] font-semibold leading-[1.05] tracking-[-0.02em] text-cream sm:text-5xl lg:text-6xl">
@@ -26,6 +33,7 @@ function Chapter({
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-cream/85 sm:text-xl">{body}</p>
           {children}
         </div>
+        {control && <div className="max-w-xl max-md:mt-[40svh]">{control}</div>}
       </Container>
     </div>
   );
@@ -89,7 +97,7 @@ export function HomeStory() {
         </div>
 
         <Chapter {...story.sales} />
-        <Chapter {...story.margin} />
+        <Chapter {...story.margin} control={<PriceSlider />} />
         <Chapter {...story.pillars} long>
           <dl className="mt-7 grid max-w-lg grid-cols-2 gap-x-8 gap-y-4 border-t border-cream/20 pt-5">
             {PILLARS.map((p) => (
