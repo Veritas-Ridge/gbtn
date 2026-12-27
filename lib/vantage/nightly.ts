@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import { QboAuthError } from "./qbo/oauth";
 import { pullHistory } from "./history";
 import { suggestUnsureWithAi, syncAccounts } from "./service";
+import { allOperating, syncOperating } from "@/lib/operating/service";
 import { clientsWithForecast, refreshCash } from "@/lib/cash-forecast/service";
 
 /**
@@ -17,6 +18,9 @@ import { clientsWithForecast, refreshCash } from "@/lib/cash-forecast/service";
  *      shows last month as soon as QuickBooks has it;
  *   3. if the client has a cash forecast, re-read its bank balances and open
  *      invoices and bills. What the client was shown doesn't change.
+ *
+ * Then, for every connected operating system (Clockify, Jobber), read it again,
+ * whether or not that client has QuickBooks.
  *
  * Read only against QuickBooks. Using the refresh token nightly also keeps it
  * from expiring (Intuit drops refresh tokens unused for 100 days).
@@ -79,6 +83,20 @@ export async function runNightly(now = Date.now()): Promise<NightlyResult> {
       else result.errors.push({ client: name, error: e instanceof Error ? e.message.slice(0, 200) : "failed" });
       console.error(`[vantage/nightly] ${name}:`, e);
     }
+  }
+
+  // Clockify and Jobber. A failure keeps the last good read and lands in the email.
+  const systems = await allOperating().catch((e) => {
+    console.error("[vantage/nightly] operating systems:", e);
+    return [];
+  });
+  for (const s of systems) {
+    if (Date.now() - now > BUDGET_MS) {
+      result.skippedForTime++;
+      continue;
+    }
+    const r = await syncOperating(s.clientId, s.provider, now + BUDGET_MS + 30_000).catch(() => ({ ok: false, message: "The refresh could not finish." }));
+    if (!r.ok) result.errors.push({ client: s.client, error: r.message });
   }
 
   // Waiting approvals across all live clients (not just tonight's new ones).

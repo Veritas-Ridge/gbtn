@@ -5,6 +5,8 @@ import { MappingQueue } from "@/components/portal/vantage/mapping-queue";
 import { HistoryPanel } from "@/components/portal/vantage/history-panel";
 import { ReadoutView } from "@/components/portal/vantage/readout";
 import { PublishPanel } from "@/components/portal/vantage/publish-panel";
+import { OperatingPanel } from "@/components/portal/vantage/operating-panel";
+import { listOperating } from "@/lib/operating/service";
 import { getPublication } from "@/lib/vantage/publish";
 import { findingKey } from "@/lib/vantage/analysis";
 import { qboConfigured } from "@/lib/vantage/qbo/config";
@@ -33,10 +35,20 @@ const NOTICES: Record<string, { tone: "ok" | "warn"; text: string }> = {
   error: { tone: "warn", text: "QuickBooks connection failed." },
 };
 
+const JOBBER_NOTICES: Record<string, { tone: "ok" | "warn"; text: string }> = {
+  connected: { tone: "ok", text: "Jobber connected. The CFO Briefing now reads it." },
+  connected_no_read: { tone: "warn", text: "Jobber connected, but the first read failed. The reason is below." },
+  cancelled: { tone: "warn", text: "Jobber sign-in was cancelled. Nothing changed." },
+  expired: { tone: "warn", text: "That Jobber sign-in expired or didn't start here. Try Connect again." },
+  not_configured: { tone: "warn", text: "GBTN hasn't added its Jobber app yet." },
+  not_ready: { tone: "warn", text: "Jobber isn't switched on for the portal yet." },
+  error: { tone: "warn", text: "Jobber connection failed. Try Connect again." },
+};
+
 export default async function VantagePage({
   searchParams,
 }: {
-  searchParams: Promise<{ client?: string; qbo?: string; message?: string }>;
+  searchParams: Promise<{ client?: string; qbo?: string; jobber?: string; message?: string }>;
 }) {
   const sp = await searchParams;
   // getActiveClient falls back to the first accessible client when ?client=
@@ -51,20 +63,21 @@ export default async function VantagePage({
   }
   const session = await requireCapability(client.id, "manage_users");
 
-  const [connection, rows, readout, publication] = await Promise.all([
+  const [connection, rows, readout, publication, operating] = await Promise.all([
     getConnectionSummary(client.id),
     session.isAdmin ? listMappings(client.id) : Promise.resolve([]),
     session.isAdmin ? getReadout(client.id) : Promise.resolve(null),
     session.isAdmin ? getPublication(client.id) : Promise.resolve(null),
+    listOperating(client.id),
   ]);
   const awaitingApproval = rows.filter((r) => r.status !== "approved").length;
-  const notice = sp.qbo ? NOTICES[sp.qbo] : undefined;
+  const notice = sp.qbo ? NOTICES[sp.qbo] : sp.jobber ? JOBBER_NOTICES[sp.jobber] : undefined;
 
   return (
     <PortalShell>
       <PortalHeader
         title="Vantage"
-        subtitle={`${client.name}: QuickBooks connection${session.isAdmin ? " and account mapping" : ""}.`}
+        subtitle={`${client.name}: connections${session.isAdmin ? " and account mapping" : ""}.`}
       />
       <div className="mt-6 space-y-6">
         {notice ? (
@@ -95,6 +108,22 @@ export default async function VantagePage({
               : null
           }
         />
+
+        {/* Null until migration 0049 has been run. */}
+        {operating ? (
+          <OperatingPanel
+            clientId={client.id}
+            clientName={client.name}
+            connections={operating.map((o) => ({
+              provider: o.provider,
+              accountName: o.accountName,
+              readAt: o.readAt
+                ? new Date(o.readAt).toLocaleString("en-US", { timeZone: "America/Phoenix", dateStyle: "medium", timeStyle: "short" })
+                : null,
+              lastError: o.lastError,
+            }))}
+          />
+        ) : null}
 
         {session.isAdmin && connection?.connected ? (
           <HistoryPanel clientId={client.id} syncedAt={connection.historySyncedAt} pending={awaitingApproval} />

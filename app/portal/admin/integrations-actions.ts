@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { storePlatformSecret } from "@/lib/integrations/platform-secrets";
+import { storePlatformJson, storePlatformSecret } from "@/lib/integrations/platform-secrets";
 import { testAnthropicKey } from "@/lib/ai/anthropic";
 import { fetchFunnel, FeedError } from "@/lib/ops/razzle-feed";
 
@@ -85,4 +85,23 @@ export async function testRazzleKeyAction(): Promise<IntegrationState> {
   } catch (e) {
     return { error: e instanceof FeedError ? e.message : "The test could not run." };
   }
+}
+
+/** GBTN's own Jobber app. Each client then signs in through it on the Vantage page. */
+export async function setJobberAppAction(_prev: IntegrationState, formData: FormData): Promise<IntegrationState> {
+  try {
+    await requireAdmin();
+  } catch {
+    return { error: "Admins only." };
+  }
+  const clientId = String(formData.get("clientId") ?? "").trim();
+  const clientSecret = String(formData.get("clientSecret") ?? "").trim();
+  if (!clientId || !clientSecret) return { error: "Paste both the client ID and the client secret." };
+  try {
+    await storePlatformJson("jobber", { clientId, clientSecret });
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Could not store the app." };
+  }
+  revalidatePath("/portal/admin");
+  return { ok: true, message: "Jobber app saved. Connect a client on its Vantage page." };
 }

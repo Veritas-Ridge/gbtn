@@ -7,6 +7,7 @@ import type { OperatingRead } from "@/lib/briefing/operating";
 import type { Tone } from "@/lib/financials/scoreboard";
 import { money } from "@/lib/financials/metrics";
 import { generateBriefingAction, type GenerateState } from "@/app/portal/briefing/actions";
+import { OperatingChart } from "./operating-chart";
 import { OrdersPanels } from "./orders-panels";
 import { MUTED, NAVY, STEEL, TAUPE, Panel, short, thousands, tipStyle } from "./chart-bits";
 
@@ -110,7 +111,7 @@ export function Briefing({
             {o.source} as of <span className="font-semibold text-muted">{o.asOf ?? "an unknown date"}</span>, which runs ahead of the closed books.{" "}
           </span>
         ))}
-        {operating.length === 0 && isAdmin ? "No operating system is connected for this client yet, so this reads the books alone." : null}
+        {operating.length === 0 && isAdmin ? "No operating system is connected for this client yet, so this reads the books alone. Connect one on the Vantage page." : null}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -130,6 +131,7 @@ export function Briefing({
             ))}
           </div>
           {o.orders ? <OrdersPanels report={o.orders} opsAsOf={o.asOf} /> : null}
+          {o.chart ? <OperatingChart chart={o.chart} /> : null}
         </section>
       ))}
 

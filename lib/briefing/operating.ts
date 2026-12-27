@@ -12,6 +12,17 @@ import type { BridgeReport } from "./bridge";
 
 export type OperatingSignal = { label: string; value: string; sub?: string; tone: Tone };
 
+/** A plain bar chart by month, for a system with no charts of its own. */
+export type OperatingChart = {
+  title: string;
+  caption: string;
+  unit: "hours" | "money";
+  stacked: boolean;
+  series: { key: "a" | "b" | "c"; name: string }[];
+  rows: { label: string; a: number; b: number; c?: number }[];
+  note: string;
+};
+
 export type OperatingRead = {
   /** Where the numbers come from, in the client's words: "RFMS orders". */
   source: string;
@@ -24,6 +35,7 @@ export type OperatingRead = {
   facts: string[];
   /** Set only by an order based system: draws the sold, installed and backlog charts. */
   orders: BridgeReport | null;
+  chart: OperatingChart | null;
 };
 
 const short = (label: string) => label.split(" ")[0];
@@ -88,5 +100,6 @@ export function readOrders(r: BridgeReport, source: string, asOf: string | null)
       `Customer deposits ${m(latest?.deposits)} cover ${dep == null ? "n/a" : share(dep)} of the backlog. Work in progress on the balance sheet: ${m(latest?.cwip)}.`,
     ],
     orders: r,
+    chart: null,
   };
 }

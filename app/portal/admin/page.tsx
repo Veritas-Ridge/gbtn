@@ -8,6 +8,7 @@ import { CreateClientForm, InviteUserForm, InviteStaffForm } from "@/components/
 import { AdminUsers, type AdminUser } from "@/components/portal/admin-users";
 import { AdminAnalytics, type ActivityEvent } from "@/components/portal/admin-analytics";
 import { Integrations } from "@/components/portal/admin/integrations";
+import { JOBBER_CALLBACK } from "@/lib/operating/jobber";
 import { platformIntegrationInfo } from "@/lib/integrations/platform-secrets";
 import { normalizeRole, type ClientRole } from "@/lib/permissions";
 
@@ -217,6 +218,7 @@ export default async function AdminPage() {
         <Integrations
           anthropic={await platformIntegrationInfo("anthropic")}
           razzle={await platformIntegrationInfo("razzle")}
+          jobber={{ ...(await platformIntegrationInfo("jobber")), callback: JOBBER_CALLBACK }}
         />
       </div>
 
