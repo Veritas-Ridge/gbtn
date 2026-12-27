@@ -8,9 +8,7 @@
 //   pillars  four towers: Attract, Book, Convert, Deliver
 //   growth   a climbing curve                           (Results)
 //
-// Crimson marks trouble and nothing else: a job that loses money, or the pillar
-// to fix first. Brass marks the payoff at the top of the growth curve. The red
-// edge light and the glow in .stage-scrim are mood, not data.
+// Crimson means "this one loses money" and nothing else. Keep it that way.
 //
 // Plain Three.js, no React: loaded with import() from scene-canvas.tsx so none
 // of it is in the first load. One renderer per page.
@@ -40,11 +38,7 @@ export type Formation = "field" | "sales" | "margin" | "pillars" | "growth";
 const BACKDROP = "#0b1c34";
 const LOW = new Color("#24508a");
 const HIGH = new Color("#fff3dc");
-const LOSS = new Color("#ab1630");
-const GAIN = new Color("#dfae5c");
-/** Share of jobs that lose money. The hero shows some of them, margin shows all. */
-const LOSING = 0.17;
-const LOSING_IN_FIELD = 0.11;
+const LOSS = new Color("#d3213f");
 
 type Shot = {
   pos: [number, number, number];
@@ -79,8 +73,8 @@ function hash(i: number, salt: number) {
   return s - Math.floor(s);
 }
 
-/** Position, size and colour for every block: x y z sx sy sz tone loss gain. */
-const STRIDE = 9;
+/** Position, size and colour for every block: x y z sx sy sz tone loss. */
+const STRIDE = 8;
 
 function buildFormation(kind: Formation, cols: number, rows: number, small: boolean) {
   const n = cols * rows;
@@ -114,14 +108,14 @@ function buildFormation(kind: Formation, cols: number, rows: number, small: bool
 
     if (kind === "field") {
       // Height and tone move with time; the loop fills them in.
-      v = [gx, 0, gz, 0.44, 1, 0.44, 0, b < LOSING_IN_FIELD ? 1 : 0, 0];
+      v = [gx, 0, gz, 0.44, 1, 0.44, 0, 0];
     } else if (kind === "sales") {
       const h = 0.7 + a * 1.5;
-      v = [gx * 0.78, h / 2, gz * 0.78, 0.34, h, 0.34, 0.45 + a * 0.5, 0, 0];
+      v = [gx * 0.78, h / 2, gz * 0.78, 0.34, h, 0.34, 0.45 + a * 0.5, 0];
     } else if (kind === "margin") {
-      const loses = b < LOSING;
+      const loses = b < 0.17;
       const h = loses ? 0.5 + a * 1.9 : 0.25 + a * 1.35;
-      v = [gx * 0.78, loses ? -h / 2 : h / 2, gz * 0.78, 0.34, h, 0.34, 0.3 + a * 0.6, loses ? 1 : 0, 0];
+      v = [gx * 0.78, loses ? -h / 2 : h / 2, gz * 0.78, 0.34, h, 0.34, 0.3 + a * 0.6, loses ? 1 : 0];
     } else if (kind === "pillars") {
       let t = 3;
       while (t > 0 && i < towerStart[t]) t--;
@@ -135,8 +129,6 @@ function buildFormation(kind: Formation, cols: number, rows: number, small: bool
         (Math.floor(cell / TOWER_SIDE) - 2) * s,
         s * 0.9, s * 0.9, s * 0.9,
         0.35 + a * 0.6,
-        // The short tower is the one to fix.
-        t === TOWER_SHARE.length - 1 ? 0.55 + a * 0.45 : 0,
         0,
       ];
     } else {
@@ -155,7 +147,6 @@ function buildFormation(kind: Formation, cols: number, rows: number, small: bool
         s * 0.9, s * 0.9, s * 0.9,
         0.2 + (col / GROWTH_COLUMNS) * 0.7 + a * 0.12,
         0,
-        MathUtils.smoothstep(col, GROWTH_COLUMNS * 0.4, GROWTH_COLUMNS - 1) * (0.45 + a * 0.45),
       ];
     }
     out.set(v, i * STRIDE);
@@ -199,7 +190,7 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
 
   const camera = new PerspectiveCamera(34, 1, 0.5, 90);
 
-  // Raking key light, cool fill, and a deep red edge from the left.
+  // Raking key light, cool fill, and a blue edge from the left.
   scene.add(new HemisphereLight("#a9c4ee", "#1a3358", 1.15));
   const key = new DirectionalLight("#fff4e2", 3.4);
   key.position.set(5, 11, 10);
@@ -213,7 +204,7 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
     key.shadow.normalBias = 0.03;
   }
   scene.add(key);
-  const edge = new DirectionalLight("#a03a5c", 0.9);
+  const edge = new DirectionalLight("#7fa6e0", 1.3);
   edge.position.set(-12, 4, 2);
   scene.add(edge);
 
@@ -368,8 +359,6 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
 
       color.copy(LOW).lerp(HIGH, at + (bt - at) * k);
       const loss = a[o + 7] + (b[o + 7] - a[o + 7]) * k;
-      const gain = a[o + 8] + (b[o + 8] - a[o + 8]) * k;
-      if (gain > 0) color.lerp(GAIN, gain);
       if (loss > 0) color.lerp(LOSS, loss);
       mesh.setColorAt(i, color);
     }

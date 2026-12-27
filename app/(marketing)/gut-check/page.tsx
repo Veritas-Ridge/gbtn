@@ -43,7 +43,7 @@ export default function GutCheckPage() {
               <ol className="mt-6 space-y-5">
                 {steps.map((s) => (
                   <li key={s.n} className="flex gap-4">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-crimson text-base font-semibold text-white">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-base font-semibold text-white">
                       {s.n}
                     </span>
                     <div>

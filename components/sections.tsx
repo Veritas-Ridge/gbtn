@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { stats, process, seats, site, trackRecord, primaryCta, gutCheckCta } from "@/lib/site";
 import { Container, Button, Arrow, Check } from "./ui";
 import { SeatVisual } from "./marketing/seat-visuals";
@@ -9,12 +8,7 @@ export function Proof() {
   return (
     <div>
       <p className="wipe font-label whitespace-nowrap text-[clamp(3rem,13.2vw,12rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-navy">
-        {lead.value.split("→").map((part, i) => (
-          <Fragment key={part}>
-            {i > 0 ? <span className="text-crimson">→</span> : null}
-            {part}
-          </Fragment>
-        ))}
+        {lead.value}
       </p>
       <p className="mt-6 max-w-xl text-xl leading-relaxed text-muted sm:text-2xl">{lead.label}</p>
       <dl className="mt-14 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-5">
@@ -80,7 +74,7 @@ export function SeatCards() {
               ))}
             </ul>
           </div>
-          <div className={`flex flex-col justify-center p-7 sm:p-12 ${s.id === "software" ? "bg-oxblood" : "bg-navy"}`}>
+          <div className="flex flex-col justify-center bg-navy p-7 sm:p-12">
             <SeatVisual id={s.id} />
           </div>
         </div>
@@ -93,8 +87,8 @@ export function ProcessSteps() {
   return (
     <ol className="grid gap-x-12 gap-y-10 md:grid-cols-3">
       {process.map((p) => (
-        <li key={p.step} className="rise border-t-2 border-crimson pt-6">
-          <span className="font-label text-6xl font-semibold leading-none text-crimson">
+        <li key={p.step} className="rise border-t-2 border-navy pt-6">
+          <span className="font-label text-6xl font-semibold leading-none text-navy">
             {Number(p.step)}
           </span>
           <h3 className="mt-6 text-2xl font-semibold tracking-[-0.01em] text-navy">{p.title}</h3>
@@ -109,13 +103,13 @@ const SKYLINE = Array.from({ length: 28 }, (_, i) => 6 + Math.pow(1.098, i) * 6.
 
 export function CtaBand() {
   return (
-    <section className="bars relative overflow-hidden bg-oxblood-deep">
+    <section className="bars relative overflow-hidden bg-stage">
       {/* The growth curve again, in plain CSS. */}
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-full items-end gap-1 sm:gap-2">
         {SKYLINE.map((h, i) => (
           <div
             key={i}
-            className="bar flex-1 rounded-t-[2px] bg-gradient-to-t from-oxblood-deep to-[#7d1b2e]"
+            className="bar flex-1 rounded-t-[2px] bg-gradient-to-t from-navy to-brand-700"
             style={{ height: `${h}%`, "--i": i } as React.CSSProperties}
           />
         ))}
