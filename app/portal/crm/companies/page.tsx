@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell, EmptyState } from "@/components/portal/ui";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
@@ -6,6 +7,8 @@ import { NewCompanyButton } from "@/components/portal/crm/company-client";
 import { listCompanies } from "@/lib/crm/service";
 
 export default async function CompaniesPage({ searchParams }: { searchParams: Promise<{ archived?: string }> }) {
+  // Every page checks for itself. Layouts don't run on every request.
+  await requireStaff();
   const archived = (await searchParams).archived === "1";
   const db = await createClient();
   const companies = await listCompanies(db, undefined, { archived });

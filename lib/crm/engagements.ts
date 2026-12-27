@@ -161,7 +161,7 @@ export type EngagementRungCounts = Record<OfferRung | "unset", number> & { total
  * Open engagements by ladder rung, for the CRM home. Uses the same vocabulary as
  * the portal home: terminal statuses and drafts are skipped. Selects offer_rung
  * and status only — no names, fees or client ids. Null on any error (including
- * a missing 0030 column); never throws, since there is no error.tsx.
+ * a missing 0030 column); never throws, so one missing count cannot take down the page.
  */
 export async function getOpenEngagementRungCounts(db: SupabaseClient): Promise<EngagementRungCounts | null> {
   const { data, error } = await db.from("engagements").select("offer_rung, status").limit(1000);

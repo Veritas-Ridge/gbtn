@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireSession, getAccessibleClients } from "@/lib/auth";
 import { PortalNav } from "@/components/portal/portal-nav";
+import { IsAdminProvider } from "@/components/portal/staff-context";
 import { ActivityTracker } from "@/components/portal/activity-tracker";
 
 export const metadata: Metadata = {
@@ -47,7 +48,7 @@ export default async function PortalLayout({
             </p>
           </div>
         ) : null}
-        {children}
+        <IsAdminProvider value={session.isAdmin}>{children}</IsAdminProvider>
       </div>
       <Suspense fallback={null}>
         <ActivityTracker />

@@ -1,3 +1,4 @@
+import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
@@ -5,6 +6,8 @@ import { CasesList } from "@/components/portal/crm/cases-list";
 import { listCases, listContacts } from "@/lib/crm/service";
 
 export default async function CasesPage() {
+  // Every page checks for itself. Layouts don't run on every request.
+  await requireStaff();
   const db = await createClient();
   const [cases, contacts] = await Promise.all([
     listCases(db, { status: "all", limit: 300 }),

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell, EmptyState } from "@/components/portal/ui";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
@@ -18,6 +19,8 @@ const STATUS_TONE: Record<string, "neutral" | "green" | "amber" | "blue" | "red"
 };
 
 export default async function CampaignsPage() {
+  // Every page checks for itself. Layouts don't run on every request.
+  await requireStaff();
   const db = await createClient();
   const campaigns = await listCampaigns(db);
 
