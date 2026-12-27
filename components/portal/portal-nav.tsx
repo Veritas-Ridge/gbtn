@@ -76,40 +76,53 @@ export function PortalNav({
   const activeClient = clients.find((c) => c.id === activeClientId);
   const role = activeClientId ? roles[activeClientId] ?? null : null;
 
-  const all: NavItem[] = [
+  const clientItems: NavItem[] = [
     { label: "Overview", href: "/portal", icon: "overview", key: "overview" },
-    { label: "Documents", href: "/portal/documents", icon: "documents", key: "documents" },
     { label: "Financials", href: "/portal/financials", icon: "financials", key: "financials" },
     { label: "FP&A", href: "/portal/fpa", icon: "fpa", key: "fpa" },
-    { label: "Four Pillars", href: "/portal/pillars", icon: "pillars", key: "pillars" },
     { label: "CFO Briefing", href: "/portal/briefing", icon: "briefing", key: "briefing" },
+    { label: "Four Pillars", href: "/portal/pillars", icon: "pillars", key: "pillars" },
     { label: "Marketing", href: "/portal/marketing", icon: "marketing", key: "marketing" },
   ];
   // Client-specific tools.
   if (activeClient?.slug === "floor-daddy") {
-    all.push({ label: "Ops Reports", href: "/portal/ops-reports", icon: "ops", key: "opsReports" });
-    all.push({ label: "Operational Levers", href: "/portal/operational-levers", icon: "levers", key: "levers" });
-    all.push({ label: "Pricing", href: "/portal/pricing", icon: "pricing", key: "pricing" });
+    clientItems.push({ label: "Ops Reports", href: "/portal/ops-reports", icon: "ops", key: "opsReports" });
+    clientItems.push({ label: "Operational Levers", href: "/portal/operational-levers", icon: "levers", key: "levers" });
+    clientItems.push({ label: "Pricing", href: "/portal/pricing", icon: "pricing", key: "pricing" });
   }
+  clientItems.push({ label: "Documents", href: "/portal/documents", icon: "documents", key: "documents" });
+
   // Acquire (the CRM) and the Ops Board are GBTN-internal — staff only
   // (admins + employees). Not tied to the Floor Daddy client slug.
-  if (isStaff) {
-    all.push({ label: "Acquire · CRM", href: "/portal/crm", icon: "crm", key: "crm" });
-    all.push({ label: "Ops Board", href: "/portal/ops-board", icon: "ops", key: "opsBoard" });
-  }
-  all.push({ label: "Vantage", href: "/portal/vantage", icon: "vantage", key: "vantage" });
-  all.push({ label: "Settings", href: "/portal/settings", icon: "settings", key: "settings" });
-  all.push({ label: "Account", href: "/portal/account", icon: "account", key: "account" });
-  all.push({ label: "Admin", href: "/portal/admin", icon: "admin", key: "admin" });
+  const firmItems: NavItem[] = isStaff
+    ? [
+        { label: "Acquire · CRM", href: "/portal/crm", icon: "crm", key: "crm" },
+        { label: "Ops Board", href: "/portal/ops-board", icon: "ops", key: "opsBoard" },
+      ]
+    : [];
+
+  const settingsItems: NavItem[] = [
+    { label: "Vantage", href: "/portal/vantage", icon: "vantage", key: "vantage" },
+    { label: "Marketing channels", href: "/portal/settings", icon: "settings", key: "settings" },
+    { label: "Account", href: "/portal/account", icon: "account", key: "account" },
+    { label: "Admin", href: "/portal/admin", icon: "admin", key: "admin" },
+  ];
 
   // Employees (staff who aren't platform admins) have no client data — give them
   // a focused sidebar: CRM, Ops Board, and Account. Everyone else gets the
   // capability matrix, which must mirror exactly what the server honours or
   // links would bounce back to /portal.
   const isEmployee = isStaff && !isAdmin;
-  const items = isEmployee
-    ? all.filter((i) => i.key === "crm" || i.key === "opsBoard" || i.key === "account")
-    : all.filter((i) => canSeeNav(i.key, role, isAdmin));
+  const canSee = (i: NavItem) =>
+    isEmployee
+      ? i.key === "crm" || i.key === "opsBoard" || i.key === "account"
+      : canSeeNav(i.key, role, isAdmin);
+  // Clients only ever see their own company, so their first group needs no heading.
+  const groups = [
+    { id: "client", label: isStaff ? "Client" : null, items: clientItems.filter(canSee) },
+    { id: "firm", label: "GBTN", items: firmItems.filter(canSee) },
+    { id: "settings", label: "Settings", items: settingsItems.filter(canSee) },
+  ].filter((g) => g.items.length > 0);
 
   const isActive = (href: string) =>
     href === "/portal" ? pathname === "/portal" : pathname.startsWith(href);
@@ -132,7 +145,8 @@ export function PortalNav({
         </Link>
         <button
           onClick={() => setOpen((v) => !v)}
-          aria-label="Toggle menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
           className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
@@ -169,21 +183,33 @@ export function PortalNav({
             />
           ) : null}
 
-          <nav className="flex flex-col gap-1">
-            {items.map((item) => (
-              <Link
-                key={item.href}
-                href={withClient(item.href)}
-                onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive(item.href)
-                    ? "bg-ink text-white"
-                    : "text-muted hover:bg-paper-soft hover:text-ink"
-                }`}
-              >
-                <Icon d={icons[item.icon]} />
-                {item.label}
-              </Link>
+          <nav aria-label="Portal" className="flex flex-col gap-5">
+            {groups.map((g) => (
+              <div key={g.id} role="group" aria-labelledby={g.label ? `nav-${g.id}` : undefined}>
+                {g.label ? (
+                  <p id={`nav-${g.id}`} className="mb-1 px-3 text-xs font-semibold text-caption">
+                    {g.label}
+                  </p>
+                ) : null}
+                <div className="flex flex-col gap-0.5">
+                  {g.items.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={withClient(item.href)}
+                      onClick={() => setOpen(false)}
+                      aria-current={isActive(item.href) ? "page" : undefined}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors lg:py-2 ${
+                        isActive(item.href)
+                          ? "bg-ink text-white"
+                          : "text-muted hover:bg-paper-soft hover:text-ink"
+                      }`}
+                    >
+                      <Icon d={icons[item.icon]} />
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             ))}
           </nav>
 

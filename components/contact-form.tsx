@@ -92,11 +92,11 @@ export function ContactForm() {
         </div>
       </div>
       <div>
-        <label htmlFor="message" className={label}>
+        <label htmlFor="contact-message" className={label}>
           What should we cover on the call?
         </label>
         <textarea
-          id="message"
+          id="contact-message"
           name="message"
           rows={5}
           required

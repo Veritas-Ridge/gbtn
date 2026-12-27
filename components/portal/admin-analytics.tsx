@@ -23,7 +23,7 @@ const PAGE_LABELS: { prefix: string; label: string }[] = [
   { prefix: "/portal/financials", label: "Financials" },
   { prefix: "/portal/marketing", label: "Marketing" },
   { prefix: "/portal/operational-levers", label: "Operational Levers" },
-  { prefix: "/portal/settings", label: "Settings" },
+  { prefix: "/portal/settings", label: "Marketing channels" },
   { prefix: "/portal/account", label: "Account" },
   { prefix: "/portal/admin", label: "Admin" },
 ];

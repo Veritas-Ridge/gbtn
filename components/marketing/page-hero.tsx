@@ -24,7 +24,13 @@ export function PageHero({
     >
       <SceneCanvas formations={[formation]} labels={labels} />
       <div className="stage-scrim pointer-events-none absolute inset-0" />
-      <Container className="pointer-events-none relative flex flex-col justify-end pb-14 pt-[46svh] md:justify-center md:py-24">
+      {/* On phones the field sits low in the frame, so its copy goes above it.
+          Every other formation sits high, with the copy below. */}
+      <Container
+        className={`pointer-events-none relative flex flex-col md:justify-center md:py-24 ${
+          formation === "field" ? "justify-start pb-[30svh] pt-[5svh]" : "justify-end pb-14 pt-[46svh]"
+        }`}
+      >
         <div className="hero-in max-w-2xl [&_a]:pointer-events-auto">
           <h1 className="text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.025em] text-cream sm:text-6xl lg:text-7xl">
             {title}
