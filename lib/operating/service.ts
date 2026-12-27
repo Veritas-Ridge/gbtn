@@ -146,7 +146,7 @@ export async function syncOperating(clientId: string, provider: OperatingProvide
     update = { read: next, read_at: at, last_error: null };
     result = { ok: true, message: `${PROVIDER_NAME[provider]} read: ${next.records.toLocaleString("en-US")} records.` };
   } catch (e) {
-    if (!(e instanceof OperatingError)) console.error(`[operating/${provider}]`, e);
+    if (!(e instanceof OperatingError)) console.error("[operating] sync failed:", PROVIDER_NAME[provider], e);
     const message = e instanceof OperatingError ? e.message : "The refresh could not finish.";
     update = { last_error: message };
     result = { ok: false, message };
