@@ -1,23 +1,36 @@
 import type { Metadata } from "next";
-import { Oswald, Spectral } from "next/font/google";
+import localFont from "next/font/local";
 import { SiteAnalytics } from "@/components/analytics";
 import "./globals.css";
 import { site } from "@/lib/site";
 
+// Font files live in app/fonts, not next/font/google: Google's CSS sometimes
+// returns font links with no file extension, which crashes the build. Latin
+// subset only; other scripts use the fallback fonts in globals.css.
+
 // Oswald — condensed display for the wordmark, labels, and numerals.
-const oswald = Oswald({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+const oswald = localFont({
+  src: "./fonts/oswald-latin-variable.woff2",
+  weight: "300 700",
+  style: "normal",
   display: "swap",
   variable: "--font-oswald",
 });
 
 // Spectral — literary serif for headings and body.
-const spectral = Spectral({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+const spectral = localFont({
+  src: [
+    { path: "./fonts/spectral-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/spectral-latin-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/spectral-latin-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/spectral-latin-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/spectral-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/spectral-latin-500-italic.woff2", weight: "500", style: "italic" },
+    { path: "./fonts/spectral-latin-600-italic.woff2", weight: "600", style: "italic" },
+    { path: "./fonts/spectral-latin-700-italic.woff2", weight: "700", style: "italic" },
+  ],
   display: "swap",
+  adjustFontFallback: "Times New Roman",
   variable: "--font-spectral",
 });
 
