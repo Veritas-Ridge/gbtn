@@ -545,6 +545,21 @@ body {
   }
 }
 
+/* The card that names the job under the cursor. The word says it too. */
+.job-card {
+  --job: var(--color-profit-bright);
+  border-color: var(--job);
+}
+.job-card[data-status="watch"] {
+  --job: var(--color-watch-bright);
+}
+.job-card[data-status="loss"] {
+  --job: var(--color-loss-bright);
+}
+.job-dot {
+  background: var(--job);
+}
+
 /* Keeps hero and chapter copy readable over the 3D stage. */
 .stage-scrim {
   background: linear-gradient(180deg, rgba(11, 28, 52, 0.55), rgba(11, 28, 52, 0) 35%);
