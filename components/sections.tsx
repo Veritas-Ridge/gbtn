@@ -11,7 +11,7 @@ export function Proof() {
         {lead.value}
       </p>
       <p className="mt-6 max-w-xl text-xl leading-relaxed text-muted sm:text-2xl">{lead.label}</p>
-      <dl className="mt-14 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-5">
+      <dl className="mt-10 grid grid-cols-2 gap-x-6 sm:mt-14 sm:gap-x-10 lg:grid-cols-5">
         {rest.map((s) => (
           <div key={s.label} className="flex flex-col-reverse justify-end border-t border-stone py-6">
             <dt className="mt-2 text-base leading-snug text-muted">{s.label}</dt>
@@ -51,15 +51,20 @@ export function TrackRecordIndex() {
 /** The three things a client gets. On wide screens the panels stack like cards. */
 export function SeatCards() {
   return (
-    <div className="space-y-6 lg:space-y-10">
+    <div
+      role="group"
+      aria-label="What you get"
+      tabIndex={0}
+      className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scroll-padding-inline:1.25rem] sm:mx-0 sm:block sm:space-y-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:space-y-10"
+    >
       {seats.map((s, i) => (
         <div
           key={s.id}
           id={s.id}
-          className="grid scroll-mt-28 overflow-hidden rounded-lg border border-line bg-white shadow-[0_-18px_50px_-30px_rgba(11,28,52,0.45)] lg:sticky lg:min-h-[34rem] lg:grid-cols-2"
+          className="grid w-[86%] shrink-0 snap-start scroll-mt-28 grid-rows-[1fr_auto] overflow-hidden sm:w-auto sm:grid-rows-none rounded-lg border border-line bg-white shadow-[0_-18px_50px_-30px_rgba(11,28,52,0.45)] lg:sticky lg:min-h-[34rem] lg:grid-cols-2"
           style={{ top: `${6.5 + i * 1.25}rem` }}
         >
-          <div className="flex flex-col p-7 sm:p-12">
+          <div className="flex flex-col p-6 sm:p-12">
             <p className="font-label text-lg font-medium text-steel">{s.label}</p>
             <h3 className="mt-3 text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-navy sm:text-[2.75rem]">
               {s.title}
@@ -74,7 +79,7 @@ export function SeatCards() {
               ))}
             </ul>
           </div>
-          <div className="flex flex-col justify-center bg-navy p-7 sm:p-12">
+          <div className="flex flex-col justify-center bg-navy p-6 sm:p-12">
             <SeatVisual id={s.id} />
           </div>
         </div>
@@ -114,7 +119,7 @@ export function CtaBand() {
           />
         ))}
       </div>
-      <Container className="relative py-28 sm:py-44">
+      <Container className="relative py-20 sm:py-44">
         <h2 className="max-w-4xl text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.025em] text-cream sm:text-6xl lg:text-7xl">
           Your business has outgrown the way it runs. Let&apos;s fix that.
         </h2>

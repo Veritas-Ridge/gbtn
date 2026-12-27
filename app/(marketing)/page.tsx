@@ -111,7 +111,7 @@ export default function HomePage() {
                 <h3 className="mt-2 text-2xl font-semibold tracking-[-0.01em] text-cream">{s.title}</h3>
                 <p className="mt-1 text-base text-cream/75">{s.timeline}</p>
                 <p className="mt-4 text-base leading-relaxed text-cream/85">{s.forWho}</p>
-                <ul className="mt-5 space-y-2.5">
+                <ul className="mt-5 hidden space-y-2.5 sm:block">
                   {s.deliverables.slice(0, 3).map((d) => (
                     <li key={d} className="flex items-start gap-2.5 text-base leading-snug text-cream/85">
                       <Check className="text-cream" />
@@ -121,7 +121,7 @@ export default function HomePage() {
                 </ul>
                 <Link
                   href={`/services#${s.id}`}
-                  className="group/btn mt-auto inline-flex min-h-11 items-center gap-2 pt-7 text-base font-semibold text-cream underline decoration-cream/40 underline-offset-[6px] hover:decoration-cream"
+                  className="group/btn mt-auto inline-flex min-h-11 items-center gap-2 pt-4 text-base sm:pt-7 font-semibold text-cream underline decoration-cream/40 underline-offset-[6px] hover:decoration-cream"
                   aria-label={`${s.title} details`}
                 >
                   Details <Arrow />

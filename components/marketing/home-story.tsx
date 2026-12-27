@@ -1,12 +1,23 @@
 import { Container, Button, Arrow } from "@/components/ui";
-import { positioning, primaryCta, gutCheckCta, story } from "@/lib/site";
+import { positioning, primaryCta, gutCheckCta, stats, story } from "@/lib/site";
 import { PILLARS } from "@/lib/gut-check";
 import type { ReactNode } from "react";
 import { SceneCanvas } from "./scene-canvas";
 
-function Chapter({ title, body, children }: { title: ReactNode; body: string; children?: ReactNode }) {
+/** On phones a chapter with long copy needs `long`, or the copy covers the blocks. */
+function Chapter({
+  title,
+  body,
+  long = false,
+  children,
+}: {
+  title: ReactNode;
+  body: string;
+  long?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <div data-chapter className="flex min-h-[125svh] items-end pb-[7svh] md:items-center md:pb-0">
+    <div data-chapter className={`flex items-end pb-[7svh] md:min-h-[125svh] md:items-center md:pb-0 ${long ? "min-h-[112svh]" : "min-h-[85svh]"}`}>
       <Container>
         <div className="max-w-xl rounded-lg bg-stage/80 p-5 backdrop-blur-sm md:max-w-lg md:bg-transparent md:p-0 md:backdrop-blur-none lg:max-w-xl">
           <h2 className="text-balance text-[2.1rem] font-semibold leading-[1.05] tracking-[-0.02em] text-cream sm:text-5xl lg:text-6xl">
@@ -60,7 +71,11 @@ export function HomeStory() {
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/85 sm:text-xl">
                 {positioning.hero.subhead}
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <p className="mt-5 text-base leading-snug text-cream/85">
+                <span className="font-label mr-2 text-xl font-semibold text-cream">{stats[0].value}</span>
+                {stats[0].label}
+              </p>
+              <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
                 <Button href={primaryCta.href} variant="onDark">
                   {primaryCta.label} <Arrow />
                 </Button>
@@ -74,7 +89,7 @@ export function HomeStory() {
 
         <Chapter {...story.sales} />
         <Chapter {...story.margin} />
-        <Chapter {...story.pillars}>
+        <Chapter {...story.pillars} long>
           <dl className="mt-7 grid max-w-lg grid-cols-2 gap-x-8 gap-y-4 border-t border-cream/20 pt-5">
             {PILLARS.map((p) => (
               <div key={p.key}>
