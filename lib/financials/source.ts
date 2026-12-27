@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { loaded } from "@/lib/supabase/read";
+import { everyRow, loaded } from "@/lib/supabase/read";
 import { buildPeriods } from "./build";
 import type { FpaRawItem } from "./fpa";
 import type { Period } from "./metrics";
@@ -96,18 +96,32 @@ async function fromQuickBooks(clientId: string): Promise<FinancialSource | null>
 }
 
 async function fromUploads(supabase: SupabaseClient, clientId: string): Promise<FinancialSource> {
-  const [uploadsRes, rowsRes] = await Promise.all([
-    supabase.from("financial_uploads").select("id, period_label, period_end").eq("client_id", clientId).eq("status", "confirmed"),
-    supabase.from("financial_line_items").select("statement_type, category, raw_label, amount, upload_id").eq("client_id", clientId),
+  const [uploads, rows] = await Promise.all([
+    everyRow("statement uploads", (from, to) =>
+      supabase
+        .from("financial_uploads")
+        .select("id, period_label, period_end")
+        .eq("client_id", clientId)
+        .eq("status", "confirmed")
+        .order("created_at")
+        .order("id")
+        .range(from, to)
+    ),
+    everyRow("statement lines", (from, to) =>
+      supabase
+        .from("financial_line_items")
+        .select("statement_type, category, raw_label, amount, upload_id")
+        .eq("client_id", clientId)
+        .order("id")
+        .range(from, to)
+    ),
   ]);
-  const { data: uploads } = loaded("statement uploads", uploadsRes);
-  const { data: rows } = loaded("statement lines", rowsRes);
-  const meta = new Map((uploads ?? []).map((u) => [u.id, { label: u.period_label as string, end: (u.period_end as string | null) ?? null }]));
+  const meta = new Map(uploads.map((u) => [u.id, { label: u.period_label as string, end: (u.period_end as string | null) ?? null }]));
   const periodEndByLabel: Record<string, string | null> = {};
-  for (const u of uploads ?? []) {
+  for (const u of uploads) {
     if (!(u.period_label in periodEndByLabel)) periodEndByLabel[u.period_label] = u.period_end ?? null;
   }
-  const items: FpaRawItem[] = (rows ?? []).map((i) => {
+  const items: FpaRawItem[] = rows.map((i) => {
     const m = meta.get(i.upload_id);
     return {
       periodLabel: m?.label ?? "Unknown",

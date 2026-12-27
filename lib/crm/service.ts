@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { companyName } from "@/lib/crm/company-name";
-import { loaded } from "@/lib/supabase/read";
+import { everyRow, loaded } from "@/lib/supabase/read";
 import { dealMoney, type DealMoney } from "@/lib/crm/deal-money";
 import type {
   CampaignStats,
@@ -510,7 +510,9 @@ export async function getDashboard(db: DB): Promise<CrmDashboard> {
     db.from("crm_tasks").select("id", { count: "exact", head: true }).eq("status", "open"),
     db.from("crm_tasks").select("id", { count: "exact", head: true }).eq("status", "open").lt("due_at", now.toISOString()),
     db.from("crm_messages").select("id", { count: "exact", head: true }).eq("direction", "outbound").gte("created_at", thirtyAgo),
-    db.from("crm_contacts").select("lifecycle_stage"),
+    everyRow("contacts by stage", (from, to) =>
+      db.from("crm_contacts").select("lifecycle_stage").order("id").range(from, to)
+    ),
     db
       .from("crm_contacts")
       .select("*, company:crm_companies(id, name)")
@@ -519,7 +521,7 @@ export async function getDashboard(db: DB): Promise<CrmDashboard> {
       .order("next_follow_up_at", { ascending: true })
       .limit(10),
   ]);
-  for (const r of [contactsRes, openDealsRes, wonRes, tasksOpenRes, tasksOverdueRes, msgsRes, stageCounts, attention]) {
+  for (const r of [contactsRes, openDealsRes, wonRes, tasksOpenRes, tasksOverdueRes, msgsRes, attention]) {
     loaded("the CRM overview", r);
   }
 
@@ -537,7 +539,7 @@ export async function getDashboard(db: DB): Promise<CrmDashboard> {
   }));
 
   const byStage: Record<string, number> = {};
-  for (const r of (stageCounts.data as { lifecycle_stage: string }[]) ?? []) {
+  for (const r of stageCounts as { lifecycle_stage: string }[]) {
     byStage[r.lifecycle_stage] = (byStage[r.lifecycle_stage] ?? 0) + 1;
   }
 

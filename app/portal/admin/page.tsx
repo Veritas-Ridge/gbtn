@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireSession, getAccessibleClients } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { loaded } from "@/lib/supabase/read";
+import { everyRow, loaded } from "@/lib/supabase/read";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { CreateClientForm, InviteUserForm, InviteStaffForm } from "@/components/portal/admin-forms";
@@ -76,17 +76,23 @@ export default async function AdminPage() {
   // Usage analytics: page-view events for the last 31 days (admin reads all).
   const since = new Date();
   since.setDate(since.getDate() - 31);
-  const { data: activity } = loaded("usage", await supabase
-    .from("activity_events")
-    .select("user_id, path, client_id, created_at")
-    .gte("created_at", since.toISOString())
-    .order("created_at", { ascending: false })
-    .limit(10000));
+  // Read oldest first, so a visit logged while this loads lands on the last page
+  // instead of shifting every page after it.
+  const activity = await everyRow("usage", (from, to) =>
+    supabase
+      .from("activity_events")
+      .select("user_id, path, client_id, created_at")
+      .gte("created_at", since.toISOString())
+      .order("created_at")
+      .order("id")
+      .range(from, to)
+  );
+  activity.reverse();
   const names: Record<string, string> = {};
   for (const u of users) names[u.id] = u.name || u.email;
   const clientNames: Record<string, string> = {};
   for (const c of clients) clientNames[c.id] = c.name;
-  const events: ActivityEvent[] = (activity ?? []).map((a) => ({
+  const events: ActivityEvent[] = activity.map((a) => ({
     userId: a.user_id as string,
     path: a.path as string,
     clientId: (a.client_id as string | null) ?? null,

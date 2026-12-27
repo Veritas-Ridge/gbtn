@@ -18,3 +18,25 @@ export function loaded<T extends Result>(what: string, res: T): T {
   }
   return res;
 }
+
+const PAGE = 1000;
+
+/**
+ * Every row of a list, or a throw when any page of it fails.
+ *
+ * Supabase stops at 1,000 rows without saying so, which makes a total quietly
+ * wrong. Use this for any list that is added up or counted. The query needs an
+ * order that ends in a unique column, or rows can repeat or go missing between
+ * pages.
+ */
+export async function everyRow<T>(
+  what: string,
+  page: (from: number, to: number) => PromiseLike<Result & { data: T[] | null }>
+): Promise<T[]> {
+  const out: T[] = [];
+  for (;;) {
+    const rows = loaded(what, await page(out.length, out.length + PAGE - 1)).data ?? [];
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+  }
+}
