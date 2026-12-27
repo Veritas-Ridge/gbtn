@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalShell } from "@/components/portal/ui";
 import { ContactWorkspace } from "@/components/portal/crm/contact-workspace";
@@ -16,6 +17,8 @@ import { getFoundThrough } from "@/lib/crm/lead-report";
 import { contactName, contactInitials } from "@/lib/crm/types";
 
 export default async function ContactDetail({ params }: { params: Promise<{ id: string }> }) {
+  // Every page checks for itself. Layouts don't run on every request.
+  await requireStaff();
   const { id } = await params;
   const db = await createClient();
   const contact = await getContact(db, id);

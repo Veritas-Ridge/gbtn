@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
@@ -43,6 +44,8 @@ function CountRow({ label, value }: { label: string; value: number }) {
 }
 
 export default async function CrmOverview({ searchParams }: { searchParams: Promise<{ leads?: string }> }) {
+  // Every page checks for itself. Layouts don't run on every request.
+  await requireStaff();
   const { leads } = await searchParams;
   const period = LEAD_PERIODS.find((p) => p.key === leads) ?? LEAD_PERIODS[0];
   const since = period.days === null ? null : new Date(Date.now() - period.days * 864e5).toISOString();

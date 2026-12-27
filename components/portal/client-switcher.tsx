@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import type { Client } from "@/lib/types";
 
 // Anyone with access to more than one client (admins, or client users who belong
@@ -16,6 +17,10 @@ export function ClientSwitcher({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  // The page keeps showing the old client until the new one is ready, so name
+  // the one on its way.
+  const [loading, startTransition] = useTransition();
+  const [pickedId, setPickedId] = useState<string | null>(null);
 
   if (clients.length <= 1) {
     const active =
@@ -39,10 +44,12 @@ export function ClientSwitcher({
       </label>
       <select
         id="client-switcher"
-        value={activeClientId ?? ""}
-        onChange={(e) =>
-          router.push(`${pathname}?client=${e.target.value}`)
-        }
+        value={(loading ? pickedId : activeClientId) ?? ""}
+        onChange={(e) => {
+          const id = e.target.value;
+          setPickedId(id);
+          startTransition(() => router.push(`${pathname}?client=${id}`));
+        }}
         className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-medium text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
       >
         {clients.map((c) => (
@@ -51,6 +58,9 @@ export function ClientSwitcher({
           </option>
         ))}
       </select>
+      <p role="status" className={loading ? "mt-1.5 truncate text-sm text-muted" : "sr-only"}>
+        {loading ? `Loading ${clients.find((c) => c.id === pickedId)?.name ?? "client"}` : ""}
+      </p>
     </div>
   );
 }
