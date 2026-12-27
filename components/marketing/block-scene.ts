@@ -8,7 +8,9 @@
 //   pillars  four towers: Attract, Book, Convert, Deliver
 //   growth   a climbing curve                           (Results)
 //
-// Crimson means "this one loses money" and nothing else. Keep it that way.
+// At rest the blocks are navy to cream. Pointing at them, clicking, or picking a
+// legend button shows how each job did: green made money, amber barely did,
+// crimson lost money. Those three colors mean that and nothing else here.
 //
 // Plain Three.js, no React: loaded with import() from scene-canvas.tsx so none
 // of it is in the first load. One renderer per page.
@@ -31,6 +33,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import { exampleJob, type JobStatus } from "./example-jobs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 export type Formation = "field" | "sales" | "margin" | "pillars" | "growth";
@@ -39,6 +42,18 @@ const BACKDROP = "#0b1c34";
 const LOW = new Color("#24508a");
 const HIGH = new Color("#fff3dc");
 const LOSS = new Color("#d3213f");
+const DIM = new Color("#132a4b");
+const STATUS_COLOR: Record<JobStatus, Color> = {
+  profit: new Color("#2fa873"),
+  watch: new Color("#eaa83a"),
+  loss: LOSS,
+};
+
+/** How far the light around the cursor reaches, in scene units. */
+const REACH = 1.9;
+/** The wave a click sends out: units per second, and seconds it lasts. */
+const WAVE_SPEED = 11;
+const WAVE_LIFE = 3.2;
 
 type Shot = {
   pos: [number, number, number];
@@ -173,15 +188,21 @@ export type SceneOptions = {
   reducedMotion: boolean;
   /** Below 1024px the copy sits above the scene, not over it. */
   low?: boolean;
+  /** Card that names the job under the cursor. Fixed to the window. */
+  card?: () => HTMLElement | null;
+  /** The section the scene fills. Clicks and taps on it send a wave. */
+  host: HTMLElement;
 };
 
 export type SceneHandle = {
+  /** Light up every job with this result, or none. */
+  setHighlight: (status: JobStatus | null) => void;
   setPaused: (paused: boolean) => void;
   dispose: () => void;
 };
 
 export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions): SceneHandle {
-  const { formations, progress, labels, reducedMotion, low } = opts;
+  const { formations, progress, labels, reducedMotion, low, host } = opts;
   const small = window.innerWidth < 768;
   const cols = small ? 30 : 44;
   const rows = small ? 26 : 34;
@@ -251,16 +272,62 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
   const bump = new Vector3(99, 0, 99);
   let bumpPower = 0;
   let hovering = false;
-  const onPointer = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
+
+  // How each job did, per formation, and how strongly each block shows it.
+  const results = formations.map((f) =>
+    Array.from({ length: count }, (_, i) => exampleJob(hash(i, 1), hash(i, 2), hash(i, 7), f === "growth"))
+  );
+  const glow = new Float32Array(count);
+  const pop = new Float32Array(count);
+  let highlight: JobStatus | null = null;
+  let filter = 0;
+  let picked = -1;
+  let named = "";
+  let overControl = false;
+  let aimedTop = 0;
+  let settling = false;
+  let touchTimer = 0;
+  const focus = new Vector3();
+  const wave = { x: 0, z: 0, age: Infinity };
+  let greeted = false;
+
+  const aim = (e: MouseEvent) => {
     const box = canvas.getBoundingClientRect();
+    aimedTop = box.top;
     pointer.set(
       ((e.clientX - box.left) / box.width) * 2 - 1,
       -(((e.clientY - box.top) / box.height) * 2 - 1)
     );
-    hovering = Math.abs(pointer.y) <= 1;
+    hovering = Math.abs(pointer.y) <= 1 && Math.abs(pointer.x) <= 1;
+    overControl = e.target instanceof Element && e.target.closest("a, button, header") !== null;
+    dirty = true;
   };
-  if (!reducedMotion) window.addEventListener("pointermove", onPointer, { passive: true });
+  const onPointer = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") aim(e);
+  };
+  const onLeave = () => {
+    hovering = false;
+    dirty = true;
+  };
+  // Works for a mouse and for a tap. Scrolling with a finger never fires it.
+  const onClick = (e: MouseEvent) => {
+    aim(e);
+    if (overControl) return;
+    if (!window.matchMedia("(hover: hover)").matches) {
+      window.clearTimeout(touchTimer);
+      touchTimer = window.setTimeout(onLeave, 3200);
+    }
+    if (reducedMotion) return;
+    camera.updateMatrixWorld();
+    ray.setFromCamera(pointer, camera);
+    if (picked < 0 && !ray.ray.intersectPlane(ground, hit)) return;
+    wave.x = picked < 0 ? hit.x : focus.x;
+    wave.z = picked < 0 ? hit.z : focus.z;
+    wave.age = 0;
+  };
+  window.addEventListener("pointermove", onPointer, { passive: true });
+  document.documentElement.addEventListener("pointerleave", onLeave);
+  host.addEventListener("click", onClick);
 
   let width = 1;
   let height = 1;
@@ -283,8 +350,9 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
   const lookAt = new Vector3();
   const tag = new Vector3();
 
-  const draw = () => {
+  const draw = (dt: number) => {
     const max = formations.length - 1;
+    host.toggleAttribute("data-past-hero", p > 0.5);
     const from = Math.min(Math.floor(p), Math.max(0, max - 1));
     const to = Math.min(from + 1, max);
     // Hold each formation while its copy is centred, move in between.
@@ -328,6 +396,36 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
       if (ray.ray.intersectPlane(ground, hit)) bump.lerp(hit, 0.12);
     }
 
+    // The job under the cursor: nearest block the ray meets, from the positions
+    // on screen now. Every block is an upright box, so this is a slab test.
+    const near = results[p - from > 0.5 ? to : from];
+    let best = Infinity;
+    picked = -1;
+    if (hovering && !overControl && intro >= 1) {
+      const { origin: o, direction: d } = ray.ray;
+      const at = mesh.instanceMatrix.array;
+      for (let i = 0; i < count; i++) {
+        const q = i * 16;
+        const rx = at[q] / 2, ry = at[q + 5] / 2, rz = at[q + 10] / 2;
+        const x1 = (at[q + 12] - rx - o.x) / d.x, x2 = (at[q + 12] + rx - o.x) / d.x;
+        const y1 = (at[q + 13] - ry - o.y) / d.y, y2 = (at[q + 13] + ry - o.y) / d.y;
+        const z1 = (at[q + 14] - rz - o.z) / d.z, z2 = (at[q + 14] + rz - o.z) / d.z;
+        const enter = Math.max(Math.min(x1, x2), Math.min(y1, y2), Math.min(z1, z2));
+        const leave = Math.min(Math.max(x1, x2), Math.max(y1, y2), Math.max(z1, z2));
+        if (enter <= leave && enter > 0 && enter < best) {
+          best = enter;
+          picked = i;
+        }
+      }
+      if (picked >= 0) ray.ray.at(best, focus);
+    }
+    const front = wave.age * WAVE_SPEED;
+    const waving = wave.age < WAVE_LIFE;
+    const quick = reducedMotion ? 1 : 1 - Math.exp(-13 * dt);
+    const slow = reducedMotion ? 1 : 1 - Math.exp(-1.7 * dt);
+    filter += ((highlight ? 1 : 0) - filter) * (reducedMotion ? 1 : 1 - Math.exp(-7 * dt));
+    settling = Math.abs((highlight ? 1 : 0) - filter) > 0.01 || waving;
+
     // ── Blocks ──
     const a = sets[from];
     const b = sets[to];
@@ -340,14 +438,14 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
       if (aField || bField) {
         const x = aField ? a[o] : b[o];
         const z = aField ? a[o + 2] : b[o + 2];
-        const wave =
+        const swell =
           Math.sin(x * 0.42 + clock * 0.55) * 0.5 +
           Math.sin(z * 0.55 - clock * 0.42 + x * 0.2) * 0.5;
         const dx = x - bump.x;
         const dz = z - bump.z;
         const lift = Math.exp(-(dx * dx + dz * dz) / 2.2) * bumpPower;
         // The land climbs to the right: revenue is up.
-        const h = Math.max(0.12, 0.95 + wave * 0.75 + x * 0.09 + hash(i, 3) * 0.75 + lift * 1.5);
+        const h = Math.max(0.12, 0.95 + swell * 0.75 + x * 0.09 + hash(i, 3) * 0.75 + lift * 1.5);
         const tone = MathUtils.clamp((h - 0.75) / 2.1, 0, 1);
         if (aField) { ay = h / 2; ah = h; at = tone; }
         if (bField) { by = h / 2; bh = h; bt = tone; }
@@ -361,24 +459,73 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
       const delay = (i % cols) / cols * 0.45 + hash(i, 6) * 0.15;
       const grow = 1 - Math.pow(1 - MathUtils.clamp((intro - delay) / 0.4, 0, 1), 3);
 
-      const sy2 = Math.max(0.001, (ah + (bh - ah) * k) * grow);
-      m[0] = a[o + 3] + (b[o + 3] - a[o + 3]) * k;
+      const swellUp = 1 + pop[i] * 0.16;
+      const sy2 = Math.max(0.001, (ah + (bh - ah) * k) * grow) + pop[i] * 0.12;
+      m[0] = (a[o + 3] + (b[o + 3] - a[o + 3]) * k) * swellUp;
       m[5] = sy2;
-      m[10] = a[o + 5] + (b[o + 5] - a[o + 5]) * k;
+      m[10] = (a[o + 5] + (b[o + 5] - a[o + 5]) * k) * swellUp;
       m[12] = a[o] + (b[o] - a[o]) * k;
       m[13] = (ay + (by - ay) * k) * grow + arc;
       m[14] = a[o + 2] + (b[o + 2] - a[o + 2]) * k;
+
+      // ── What this block shows about its job ──
+      const { status } = near[i];
+      let want = highlight === status ? 1 : 0;
+      if (picked >= 0) {
+        const fx = m[12] - focus.x, fz = m[14] - focus.z;
+        const fy = Math.max(0, Math.abs(m[13] - focus.y) - sy2 / 2);
+        const d = Math.sqrt(fx * fx + fy * fy + fz * fz);
+        if (!highlight) want = Math.max(want, 1 - MathUtils.smoothstep(d, REACH * 0.45, REACH));
+      }
+      if (i === picked) want = 1;
+      if (waving) {
+        const d = Math.hypot(m[12] - wave.x, m[14] - wave.z);
+        if (!highlight && d < front) want = 1;
+        m[13] += Math.exp(-((d - front) * (d - front)) / 0.7) * 0.45 * (1 - wave.age / WAVE_LIFE);
+      }
+      glow[i] += (want - glow[i]) * (want > glow[i] ? quick : slow);
+      pop[i] += ((i === picked && !reducedMotion ? 1 : 0) - pop[i]) * quick;
+      if (Math.abs(want - glow[i]) > 0.01 || pop[i] > 0.01) settling = true;
       mesh.setMatrixAt(i, matrix);
 
       color.copy(LOW).lerp(HIGH, at + (bt - at) * k);
       const loss = a[o + 7] + (b[o + 7] - a[o + 7]) * k;
       if (loss > 0) color.lerp(LOSS, loss);
+      if (filter > 0.01 && status !== highlight) color.lerp(DIM, filter * 0.75);
+      if (glow[i] > 0.01) color.lerp(STATUS_COLOR[status], glow[i]);
       mesh.setColorAt(i, color);
     }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 
     renderer.render(scene, camera);
+
+    // ── Job card ──
+    const card = opts.card?.();
+    if (card) {
+      const box = canvas.getBoundingClientRect();
+      // The page moved out from under the pointer.
+      if (picked >= 0 && Math.abs(box.top - aimedTop) > 60) {
+        picked = -1;
+        onLeave();
+      }
+      card.style.opacity = picked >= 0 ? "1" : "0";
+      if (picked >= 0) {
+        const job = near[picked];
+        const text = [job.name, job.sold, job.kept, job.verdict];
+        if (named !== text.join()) {
+          named = text.join();
+          card.dataset.status = job.status;
+          card.querySelectorAll("[data-slot]").forEach((el, n) => (el.textContent = text[n]));
+        }
+        // Keep the card on screen, above the pointer, or below it near the top.
+        const px = ((pointer.x + 1) / 2) * width;
+        const py = ((1 - pointer.y) / 2) * height;
+        const half = card.offsetWidth / 2 + 12;
+        const above = py - card.offsetHeight - 26;
+        card.style.transform = `translate(${MathUtils.clamp(px, half, width - half) - half + 12}px, ${box.top + (box.top + above > 84 ? above : py + 30)}px)`;
+      }
+    }
 
     // ── Tower tags ──
     if (pillarsAt >= 0) {
@@ -404,23 +551,32 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
       const next = Math.round(target);
       if (next !== p || dirty) {
         p = next;
+        // The picked block is read from the last frame, so a jump draws twice.
+        draw(dt);
+        draw(dt);
         dirty = false;
-        draw();
       }
       return;
     }
 
     const settled = Math.abs(target - p) < 0.0005;
-    if (paused && settled && intro >= 1 && !dirty) return;
+    if (paused && settled && intro >= 1 && !dirty && !settling) return;
     dirty = false;
     p = settled ? target : MathUtils.damp(p, target, 5, dt);
     intro = Math.min(1, intro + dt / 2);
+    wave.age += dt;
+    // One wave on arrival shows that the jobs have colors to find.
+    if (!greeted && intro >= 1) {
+      greeted = true;
+      // Not on very short phones, where the hero copy sits over the blocks.
+      if (!paused && p < 0.2 && !(small && window.innerHeight < 700)) Object.assign(wave, { x: 9, z: 4, age: 0 });
+    }
     if (!paused) {
       clock += dt;
       eased.lerp(pointer, 1 - Math.exp(-3 * dt));
       bumpPower = MathUtils.damp(bumpPower, hovering ? 1 : 0, 3, dt);
     }
-    draw();
+    draw(dt);
   };
 
   const run = () => {
@@ -435,6 +591,11 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
   sizes.observe(canvas);
   const sight = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if (!visible) {
+      hovering = false;
+      const card = opts.card?.();
+      if (card) card.style.opacity = "0";
+    }
     run();
   });
   sight.observe(canvas);
@@ -443,6 +604,10 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
   run();
 
   return {
+    setHighlight(status) {
+      highlight = status;
+      dirty = true;
+    },
     setPaused(next) {
       paused = next || reducedMotion;
       dirty = true;
@@ -453,6 +618,9 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
       sight.disconnect();
       document.removeEventListener("visibilitychange", run);
       window.removeEventListener("pointermove", onPointer);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+      host.removeEventListener("click", onClick);
+      window.clearTimeout(touchTimer);
       mesh.dispose();
       geometry.dispose();
       material.dispose();

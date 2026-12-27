@@ -56,6 +56,7 @@ export function HomeStory() {
         <SceneCanvas
           formations={["field", "sales", "margin", "pillars", "growth"]}
           labels={PILLARS.map((p) => p.name)}
+          legend
         />
         <div className="stage-scrim pointer-events-none absolute inset-0" />
       </div>
