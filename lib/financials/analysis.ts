@@ -22,6 +22,14 @@ export type Finding = {
   lever: Lever;
 };
 
+/** The thresholds analyze() and the portal home scoreboard share. Mirrored in
+ *  .claude/skills/fpa-review/reference/fpa-framework.md; change both together. */
+export const BENCHMARKS = {
+  grossMargin: { critical: 40, target: 50 },
+  ebitdaMargin: { critical: 5, target: 12, high: 18 },
+  currentRatio: { critical: 1, target: 1.5 },
+} as const;
+
 const RANK: Record<Severity, number> = { critical: 0, warn: 1, good: 2 };
 
 export function analyze(periods: Period[]): Finding[] {
@@ -36,7 +44,7 @@ export function analyze(periods: Period[]): Finding[] {
   // ── Margin: gross ──────────────────────────────────────────────────────────
   if (pl && pl.grossMargin != null && pl.revenue > 0) {
     const gm = pl.grossMargin;
-    if (gm < 40) {
+    if (gm < BENCHMARKS.grossMargin.critical) {
       findings.push({
         id: "gross-margin",
         severity: "critical",
@@ -46,7 +54,7 @@ export function analyze(periods: Period[]): Finding[] {
         body: "Direct costs are eating too much of every dollar. Audit pricing, job costing, labor utilization, and material waste. It's usually the single biggest margin lever.",
         lever: "Margin Expansion",
       });
-    } else if (gm < 50) {
+    } else if (gm < BENCHMARKS.grossMargin.target) {
       findings.push({
         id: "gross-margin",
         severity: "warn",
@@ -72,7 +80,7 @@ export function analyze(periods: Period[]): Finding[] {
   // ── Margin: EBITDA ─────────────────────────────────────────────────────────
   if (pl && pl.ebitdaMargin != null && pl.revenue > 0) {
     const em = pl.ebitdaMargin;
-    if (em < 5) {
+    if (em < BENCHMARKS.ebitdaMargin.critical) {
       findings.push({
         id: "ebitda-margin",
         severity: "critical",
@@ -82,7 +90,7 @@ export function analyze(periods: Period[]): Finding[] {
         body: "There's little cushion for reinvestment, debt service, or a downturn. Attack overhead and pricing together; small moves compound fast at this level.",
         lever: "Margin Expansion",
       });
-    } else if (em < 12) {
+    } else if (em < BENCHMARKS.ebitdaMargin.target) {
       findings.push({
         id: "ebitda-margin",
         severity: "warn",
@@ -127,7 +135,7 @@ export function analyze(periods: Period[]): Finding[] {
   // ── Liquidity ──────────────────────────────────────────────────────────────
   if (bs && bs.currentRatio != null && bs.currentLiabilities > 0) {
     const cr = bs.currentRatio;
-    if (cr < 1) {
+    if (cr < BENCHMARKS.currentRatio.critical) {
       findings.push({
         id: "current-ratio",
         severity: "critical",
@@ -137,7 +145,7 @@ export function analyze(periods: Period[]): Finding[] {
         body: "Short-term obligations outweigh short-term assets, a cash-crunch risk. Build a 13-week cash forecast and prioritize collections and payment terms.",
         lever: "Cash & Capital",
       });
-    } else if (cr < 1.5) {
+    } else if (cr < BENCHMARKS.currentRatio.target) {
       findings.push({
         id: "current-ratio",
         severity: "warn",

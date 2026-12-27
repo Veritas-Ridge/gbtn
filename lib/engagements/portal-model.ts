@@ -537,7 +537,9 @@ export type CadenceOnboarding = {
   openClient: number;
   openGbtn: number;
   byPriority: { day_1: number; week_1: number; week_2: number; unscheduled: number };
+  /** The first few items the client owes. GBTN-owned items are only counted. */
   top: { id: string; item: string; category: string; priorityLabel: string | null }[];
+  /** Client-owned items beyond `top`. */
   more: number;
 };
 
@@ -587,10 +589,10 @@ function buildOnboarding(rows: OnboardingRow[], capped: boolean): CadenceOnboard
     else byPriority.unscheduled++;
   }
   const rank = (p: string | null) => (p === null ? 4 : PRIORITY_RANK.get(p) ?? 3);
-  const sorted = [...open].sort(
+  const clientOpen = open.filter((r) => r.owner === "client");
+  const sorted = [...clientOpen].sort(
     (a, b) =>
       rank(a.priority) - rank(b.priority) ||
-      (a.owner === b.owner ? 0 : a.owner === "client" ? -1 : 1) ||
       ascNullsLast(a.requestedOn, b.requestedOn) ||
       a.category.localeCompare(b.category, "en", { numeric: true }) ||
       a.item.localeCompare(b.item, "en", { numeric: true }) ||
@@ -602,16 +604,16 @@ function buildOnboarding(rows: OnboardingRow[], capped: boolean): CadenceOnboard
     category: r.category,
     priorityLabel: r.priority === null ? null : PRIORITY_LABEL.get(r.priority) ?? humanize(r.priority),
   }));
-  const openGbtn = open.filter((r) => r.owner === "gbtn").length;
+  const openGbtn = open.length - clientOpen.length;
   return {
     total: rows.length,
     totalIsCapped: capped,
     open: open.length,
-    openClient: open.length - openGbtn,
+    openClient: clientOpen.length,
     openGbtn,
     byPriority,
     top,
-    more: open.length - top.length,
+    more: clientOpen.length - top.length,
   };
 }
 
