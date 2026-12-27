@@ -4,6 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import {
   makeRazzleKeyAction,
   setAnthropicKeyAction,
+  setJobberAppAction,
   testAnthropicKeyAction,
   testRazzleKeyAction,
   type IntegrationState,
@@ -15,9 +16,11 @@ type KeyInfo = { configured: boolean; hint: string | null; updatedAt: string | n
 export function Integrations({
   anthropic,
   razzle,
+  jobber,
 }: {
   anthropic: KeyInfo;
   razzle: KeyInfo;
+  jobber: KeyInfo & { callback: string };
 }) {
   const [state, action, pending] = useActionState<IntegrationState, FormData>(setAnthropicKeyAction, {});
   const [test, setTest] = useState<IntegrationState | null>(null);
@@ -85,6 +88,7 @@ export function Integrations({
       </div>
 
       <RazzleCard info={razzle} />
+      <JobberCard info={jobber} />
     </section>
   );
 }
@@ -166,6 +170,35 @@ function RazzleCard({ info }: { info: KeyInfo }) {
       {made.error ? <p className="mt-2 text-sm text-loss">{made.error}</p> : null}
       {test.error ? <p className="mt-2 text-sm text-loss">Test: {test.error}</p> : null}
       {test.ok && test.message ? <p className="mt-2 text-sm text-brand-700">Test: {test.message}</p> : null}
+    </div>
+  );
+}
+
+function JobberCard({ info }: { info: KeyInfo & { callback: string } }) {
+  const [state, action, pending] = useActionState<IntegrationState, FormData>(setJobberAppAction, {});
+
+  return (
+    <div className="mt-4 rounded-xl border border-line p-4">
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold text-ink">Jobber (field service clients)</span>
+        <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-muted">
+          {info.configured ? "App saved" : "No app yet"}
+        </span>
+      </div>
+      <p className="mt-1 text-sm text-muted">
+        One Jobber app serves every client. Make it at developer.getjobber.com with read access to quotes and jobs only,
+        and give it this callback address:
+      </p>
+      <code className="mt-2 block select-all break-all text-xs text-ink">{info.callback}</code>
+      <form action={action} className="mt-3 flex flex-wrap items-center gap-2">
+        <input aria-label="Jobber client ID" name="clientId" autoComplete="off" placeholder="Client ID" className="field w-60 max-w-full" />
+        <input aria-label="Jobber client secret" type="password" name="clientSecret" autoComplete="off" placeholder="Client secret" className="field w-60 max-w-full" />
+        <button type="submit" disabled={pending} className="btn btn-secondary">
+          {pending ? "Saving…" : info.configured ? "Replace app" : "Save app"}
+        </button>
+      </form>
+      {state.error ? <p className="mt-2 text-sm text-loss">{state.error}</p> : null}
+      {state.ok && state.message ? <p className="mt-2 text-sm text-brand-700">{state.message}</p> : null}
     </div>
   );
 }

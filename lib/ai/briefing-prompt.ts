@@ -1,5 +1,5 @@
-import type { FpaReport } from "@/lib/financials/fpa";
-import type { BridgeReport } from "@/lib/briefing/bridge";
+import type { BooksRead } from "@/lib/briefing/books";
+import type { OperatingRead } from "@/lib/briefing/operating";
 import { money, percent } from "@/lib/financials/metrics";
 
 // Builds the grounded prompt for the AI CFO briefing. The model writes the
@@ -11,23 +11,26 @@ const pct = (v: number | null) => (v == null ? "n/a" : percent(v));
 const m = (v: number | null | undefined) => (v == null ? "n/a" : money(v));
 
 export const BRIEFING_SYSTEM = `
-You are the operator-CFO for a client of Growth by the Numbers, writing a short briefing for the client's owner. You are pragmatic, direct, and numerate — you sound like a CFO who has run the P&L of a growing trades business, not like a chatbot.
+You are the operator-CFO for a client of Growth by the Numbers, writing a short briefing for the client's owner. You are pragmatic, direct, and numerate. You sound like a CFO who has run the P&L of a growing service business, not like a chatbot.
 
 Hard rules:
 - Use ONLY the figures in the FACTS block. Never invent, estimate, or extrapolate a number that isn't given. If you want to make a point that needs a number you don't have, make the point qualitatively instead.
 - Round money the way the facts present it. Don't imply more precision than you're given.
 - No preamble, no sign-off, no "as an AI". Start with the single most important thing.
-- Plain text only — no markdown headers, no tables, no bullet characters. Short paragraphs a person can read on their phone.
+- Plain text only: no markdown headers, no tables, no bullet characters. Short paragraphs a person can read on their phone.
+- Never join words or clauses with a dash. Use a period, a comma or a colon.
+- Describe the business only as the facts do. If no operating system is connected, stay with the books: don't guess at jobs, backlog, staffing or pipeline.
 
 Write three short sections, each 2-4 sentences, separated by a blank line:
 1. Where the business stands this month (profitability and the one number that matters most).
 2. What's moving and why (the biggest driver behind the trend, from the facts).
-3. The one or two things to do next to scale profitably — concrete, tied to the levers in the facts (overhead lines, install throughput/backlog, cash).
+3. The one or two things to do next to scale profitably. Make them concrete and tied to the levers in the facts (overhead lines, cash, and the operating numbers when there are any).
 
 Total length: under 220 words. Be specific and useful, not generic.
 `.trim();
 
-export function buildBriefingPrompt(fpa: FpaReport, bridge: BridgeReport): string {
+export function buildBriefingPrompt(books: BooksRead, operating: OperatingRead[]): string {
+  const { fpa, cash } = books;
   const latest = fpa.kpis[fpa.kpis.length - 1];
   const monthLabel = latest?.label ?? "the latest month";
 
@@ -50,17 +53,22 @@ export function buildBriefingPrompt(fpa: FpaReport, bridge: BridgeReport): strin
     )
     .join("\n");
 
-  const bridgeFacts = bridge.hasOps
+  const cashFacts = cash
     ? [
-        `Ops as of ${bridge.asOf ?? "n/a"} (runs ahead of the closed books).`,
-        `Latest month booked (sold) ${m(bridge.latest?.booked)}, installed ${m(bridge.latest?.installed)}; book-to-bill ${bridge.bookToBill?.toFixed(2) ?? "n/a"}.`,
-        `Backlog (sold, not yet installed): ${m(bridge.backlog)} — about ${bridge.coverageMonths?.toFixed(1) ?? "n/a"} months of revenue.`,
-        `Customer deposits ${m(bridge.latest?.deposits)} cover ${bridge.depositCoverage == null ? "n/a" : percent(bridge.depositCoverage * 100, 0)} of the backlog. CWIP ${m(bridge.latest?.cwip)}.`,
+        `  - Cash at month end: ${m(cash.cash)}`,
+        cash.owedToYou < 0
+          ? `  - Customer balances are negative (${m(cash.owedToYou)}): more credits and prepayments than open invoices. Don't describe this as money customers owe.`
+          : `  - Owed by customers: ${m(cash.owedToYou)}${cash.collectDays == null ? "" : `, about ${Math.round(cash.collectDays)} days of revenue`}`,
+        `  - Owed to suppliers: ${m(cash.youOwe)}`,
       ].join("\n")
-    : "No operations (RFMS) data is linked for this client.";
+    : "  (no balance sheet for this month)";
+
+  const operatingFacts = operating.length
+    ? operating.map((o) => `From ${o.source}:\n${o.facts.map((f) => `  - ${f}`).join("\n")}`).join("\n\n")
+    : "No operating system is connected for this client.";
 
   return `
-FACTS — ${monthLabel}
+FACTS for ${monthLabel}
 
 Profitability (this month):
   - Revenue: ${m(latest?.revenue)}
@@ -75,8 +83,11 @@ ${sgaLatest || "  (none)"}
 Biggest month-over-month spend movers:
 ${movers || "  (none)"}
 
-Operations ↔ financials:
-${bridgeFacts}
+Cash:
+${cashFacts}
+
+Operations:
+${operatingFacts}
 
 Write the briefing now, following the rules exactly.
 `.trim();

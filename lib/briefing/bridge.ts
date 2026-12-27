@@ -45,7 +45,7 @@ const YMD = /^\d{4}-\d{2}-\d{2}$/;
 // Financial months from the loaded line items: recognized revenue + gross margin
 // (via computePL, so they match the Financials dashboard) and the two balance-
 // sheet lines the cash view needs.
-function financialMonths(fin: FpaRawItem[]): Omit<BridgeMonth, "booked" | "installed">[] {
+export function financialMonths(fin: FpaRawItem[]): Omit<BridgeMonth, "booked" | "installed">[] {
   const byLabel = new Map<string, { end: string | null; pl: LineItem[]; bs: FpaRawItem[] }>();
   for (const it of fin) {
     let m = byLabel.get(it.periodLabel);

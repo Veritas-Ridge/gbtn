@@ -84,6 +84,14 @@ QBO OAuth tokens are the exception to both Vault patterns — AES-256-GCM cipher
   - A pull writes a new `run_id` and publishes it with one update of `ops_feeds.current_run`. `refusal()` in `razzle-map.ts` turns away an empty, short or shrunken pull, and the last good one keeps showing.
   - Cancellations come from two places: Razzle's own flag, and the CGs the last upload called `CANCELED ORDER`. RFMS's `voided` is not a cancellation. An order canceled only in RFMS after that upload still counts as open.
   - The Operational Levers start at the feed's last full month whatever the mode is. Spend needs `marketing` and margin needs `financials`; install capacity and deposit share have no figure in Razzle and stay presets.
+- **Operating systems for the CFO Briefing** (`lib/operating/`, migration 0049). A client connects Clockify (API key) or Jobber (OAuth) on its Vantage page, and `vantage-sync` rereads it nightly. RFMS and Razzle are separate and unchanged.
+  - Every system becomes one `OperatingRead` through an adapter in `lib/briefing/sources.ts`. The page and the AI prompt read only that shape, so a new system needs an adapter and nothing else.
+  - `operating_connections.read` holds monthly totals only. Never store customer, project, job or staff names there.
+  - Both are read only: Clockify is GETs, Jobber is queries and never a mutation.
+  - Jobber's refresh tokens rotate, and reusing an old one can end the connection. Go through `jobberToken()` in `service.ts`, which lets one request refresh at a time.
+  - Jobber's field names came from public guides, not a live account. `plan()` checks Jobber's own schema before each pull and stops if a name is gone. `API_VERSION` in `jobber.ts` lasts at least 12 months.
+  - Secrets are sealed with `QBO_TOKEN_ENC_KEY`, so rotating it disconnects these too. GBTN's Jobber app ID and secret are the platform secret `jobber`.
+  - Until 0049 is run, the panel is hidden and the briefing reads the books alone.
 - Twilio, Resend and CallRail are hand-rolled fetch wrappers (only `@anthropic-ai/sdk` is a vendor SDK). Twilio's HMAC-SHA1 signature covers the full URL rebuilt from `x-forwarded-proto`/`x-forwarded-host`, so changing the hostname, adding a proxy, or appending a query param 403s every webhook with no other symptom — and the `fullUrl()` helper is copy-pasted in all three `app/api/twilio/*` routes.
 - Two independent CallRail clients: `lib/marketing/callrail.ts` (per-client vaulted key → `marketing_metrics_daily`) and `lib/crm/callrail.ts` (GBTN's own platform account → `crm_activities`). Never cross them.
 - Anthropic is pinned to `claude-opus-5` with no `temperature` and no `budget_tokens` (both 400 on opus-5); callers degrade silently on `{ ok:false, reason:'no_key' }`.
