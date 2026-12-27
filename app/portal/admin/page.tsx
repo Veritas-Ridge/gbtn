@@ -156,7 +156,7 @@ export default async function AdminPage() {
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-ink">
             Clients{" "}
-            <span className="text-sm font-normal text-muted-soft">
+            <span className="text-sm font-normal text-caption">
               ({clients.length})
             </span>
           </h2>
@@ -174,7 +174,7 @@ export default async function AdminPage() {
               >
                 <div>
                   <p className="text-sm font-semibold text-ink">{c.name}</p>
-                  <p className="text-xs text-muted-soft">/{c.slug}</p>
+                  <p className="text-xs text-caption">/{c.slug}</p>
                 </div>
                 <span className="rounded-full bg-paper-soft px-3 py-1 text-xs font-medium text-muted">
                   {counts.get(c.id) ?? 0}{" "}
@@ -190,11 +190,11 @@ export default async function AdminPage() {
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-ink">
             Users{" "}
-            <span className="text-sm font-normal text-muted-soft">
+            <span className="text-sm font-normal text-caption">
               ({users.length})
             </span>
           </h2>
-          <p className="mt-0.5 text-xs text-muted-soft">
+          <p className="mt-0.5 text-xs text-caption">
             Manage client access (a user can belong to several clients), see last
             login, and send password resets.
           </p>
@@ -217,7 +217,7 @@ export default async function AdminPage() {
       <section className="mt-6 rounded-2xl border border-line bg-white ring-soft">
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-ink">Usage analytics</h2>
-          <p className="mt-0.5 text-xs text-muted-soft">
+          <p className="mt-0.5 text-xs text-caption">
             Who&apos;s using the portal and what they use most. Pick a range.
           </p>
         </div>
@@ -228,11 +228,11 @@ export default async function AdminPage() {
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-ink">
             Contact inquiries{" "}
-            <span className="text-sm font-normal text-muted-soft">
+            <span className="text-sm font-normal text-caption">
               ({inquiries?.length ?? 0})
             </span>
           </h2>
-          <p className="mt-0.5 text-xs text-muted-soft">
+          <p className="mt-0.5 text-xs text-caption">
             Submissions from the website contact form. Most recent first.
           </p>
         </div>
@@ -256,16 +256,16 @@ export default async function AdminPage() {
                       {q.email}
                     </a>
                     {!q.notified ? (
-                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                      <span className="rounded-full bg-watch-tint px-2 py-0.5 text-[10px] font-semibold text-watch">
                         email not sent
                       </span>
                     ) : null}
                   </div>
-                  <span className="text-xs text-muted-soft">
+                  <span className="text-xs text-caption">
                     {fmtDate(q.created_at)}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-muted-soft">
+                <p className="mt-0.5 text-xs text-caption">
                   {[q.company, q.revenue_stage].filter(Boolean).join(" · ") ||
                     "—"}
                 </p>

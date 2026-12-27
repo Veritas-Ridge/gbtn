@@ -54,8 +54,8 @@ const INSTALL_COLS: DrillColumn[] = [
 ];
 
 const ORDERED = "#11294a";  // navy — demand coming in
-const INSTALL = "#b3761e";  // amber — load going out
-const RISK = "#b3313f";
+const INSTALL = "var(--color-steel)";  // steel, because a series is not a status
+const RISK = "var(--color-loss)";
 
 export function OrdersPipeline({
   buckets,
@@ -325,7 +325,7 @@ export function OrdersPipeline({
           onChange={(v) => setMeasure(v as Measure)}
         />
         <span className="ml-1 flex items-center gap-1.5" style={{ opacity: pending ? 0.5 : 1 }}>
-          <span className="font-label text-[10px] uppercase tracking-[0.1em] text-muted-soft">Counting</span>
+          <span className="font-label text-[10px] uppercase tracking-[0.1em] text-caption">Counting</span>
           <Seg
             options={[
               ["all", `All ${mix.total.toLocaleString()}`],
@@ -348,7 +348,7 @@ export function OrdersPipeline({
         className="flex flex-wrap items-center gap-2 border-b border-line pb-3"
         style={{ opacity: pending ? 0.5 : 1 }}
       >
-        <span className="font-label text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-soft">
+        <span className="font-label text-[10px] font-semibold uppercase tracking-[0.1em] text-caption">
           Period
         </span>
         <input
@@ -360,7 +360,7 @@ export function OrdersPipeline({
           aria-label="From date"
           className="rounded-md border border-line bg-white px-2 py-1 text-xs tabular-nums text-ink"
         />
-        <span className="text-xs text-muted-soft">→</span>
+        <span className="text-xs text-caption">→</span>
         <input
           type="date"
           value={window.to ?? ""}
@@ -372,7 +372,7 @@ export function OrdersPipeline({
         />
 
         <span className="ml-1 flex items-center gap-1.5">
-          <span className="font-label text-[10px] uppercase tracking-[0.1em] text-muted-soft">on</span>
+          <span className="font-label text-[10px] uppercase tracking-[0.1em] text-caption">on</span>
           <Seg
             options={[
               ["either", "Either date"],
@@ -424,7 +424,7 @@ export function OrdersPipeline({
       </div>
 
       {windowed && window.basis !== "either" ? (
-        <p className="-mt-2 text-[11px] text-muted-soft">
+        <p className="-mt-2 text-[11px] text-caption">
           Filtering on the{" "}
           <span className="font-medium text-ink">
             {window.basis === "order" ? "order" : "install"}
@@ -439,9 +439,9 @@ export function OrdersPipeline({
       ) : null}
 
       {scope === "all" && mix.boilerplate > 0 ? (
-        <p className="-mt-2 text-[11px] text-muted-soft">
+        <p className="-mt-2 text-[11px] text-caption">
           Counting every line in the export, including{" "}
-          <span className="font-medium text-crimson">{mix.boilerplate.toLocaleString()}</span> that carry no
+          <span className="font-medium text-watch">{mix.boilerplate.toLocaleString()}</span> that carry no
           quantity and no value (RFMS prints them on the customer&apos;s paperwork — &ldquo;5 YR WORRY FREE
           GUARANTEE&rdquo; and the like). They inflate volume by ~
           {Math.round((100 * mix.boilerplate) / Math.max(1, mix.total - mix.boilerplate))}% without
@@ -523,7 +523,7 @@ export function OrdersPipeline({
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-muted-soft">
+        <p className="mt-2 text-[11px] leading-relaxed text-caption">
           Bars are lines <span className="font-medium text-ink">ordered</span> in each {grainWord} (when
           the sale happened). The line is what&apos;s <span className="font-medium text-ink">installing</span>{" "}
           in that {grainWord} — the capacity actually consumed. Everything to the right of{" "}
@@ -635,7 +635,7 @@ function PeriodTable({
               className="font-label cursor-pointer px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-muted hover:text-ink"
             >
               {grain === "week" ? "Week of" : grain === "month" ? "Month" : "Day"}{" "}
-              <span className="text-crimson">{desc ? "▼" : "▲"}</span>
+              <span className="text-steel">{desc ? "▼" : "▲"}</span>
             </th>
             {(
               [
@@ -651,7 +651,7 @@ function PeriodTable({
               <th
                 key={i}
                 className={`font-label px-3 py-2 text-right text-[10px] font-semibold uppercase tracking-[0.08em] ${
-                  i === 6 ? "text-crimson/70" : "text-muted"
+                  i === 6 ? "text-loss" : "text-muted"
                 } ${startsGroup ? "border-l border-line" : ""}`}
               >
                 {h}
@@ -677,7 +677,7 @@ function PeriodTable({
                 {d.isPartial ? (
                   <span
                     title="Still in progress at the snapshot date — excluded from the averages."
-                    className="font-label ml-1.5 rounded-sm border border-crimson px-1 text-[9px] font-bold uppercase text-crimson"
+                    className="font-label ml-1.5 rounded-sm border border-watch px-1 text-[9px] font-bold uppercase text-watch"
                   >
                     Partial
                   </span>
@@ -719,7 +719,7 @@ function Num({
       onClick={onClick}
       title={onClick ? "See the CGs behind this number" : undefined}
       className={`px-3 py-1.5 text-right text-xs tabular-nums ${border ? "border-l border-line" : ""} ${
-        risk && v > 0 ? "font-semibold text-crimson" : dim ? "text-muted-soft" : "text-ink"
+        risk && v > 0 ? "font-semibold text-loss" : dim ? "text-caption" : "text-ink"
       } ${onClick ? "cursor-pointer hover:bg-paper-tint" : ""}`}
     >
       {v === 0 ? <span className="text-line">·</span> : isMoney ? money(v) : v.toLocaleString()}
@@ -764,7 +764,7 @@ function TipCard({
         <p className="mt-1 flex items-center gap-1.5 border-t border-line pt-1">
           <span className="h-2 w-2 rounded-sm" style={{ background: RISK }} />
           <span className="text-muted">Installing, no PO</span>
-          <span className="ml-auto font-semibold tabular-nums text-crimson">{b.installingNoPO}</span>
+          <span className="ml-auto font-semibold tabular-nums text-loss">{b.installingNoPO}</span>
         </p>
       ) : null}
     </div>

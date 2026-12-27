@@ -237,7 +237,7 @@ export function ActivityPanel({ activities, link }: {
           <li key={a.id} className="py-3">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
               <span className="font-semibold text-ink">{a.subject || (a.type === "note" ? "Note" : a.type.replace(/_/g, " "))}</span>
-              <span className="text-xs text-muted-soft">
+              <span className="text-xs text-caption">
                 {new Date(a.occurred_at).toLocaleString("en-US", { timeZone: "America/Phoenix", month: "short", day: "numeric", year: "numeric" })}
               </span>
             </p>

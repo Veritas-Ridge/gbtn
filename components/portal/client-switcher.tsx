@@ -22,7 +22,7 @@ export function ClientSwitcher({
       clients.find((c) => c.id === activeClientId) ?? clients[0];
     return (
       <div className="rounded-xl border border-line bg-paper-soft px-3 py-2.5">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-soft">
+        <p className="text-[11px] font-medium uppercase tracking-wide text-caption">
           Client
         </p>
         <p className="truncate text-sm font-semibold text-ink">
@@ -34,7 +34,7 @@ export function ClientSwitcher({
 
   return (
     <div>
-      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-muted-soft">
+      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-caption">
         Viewing client
       </label>
       <select

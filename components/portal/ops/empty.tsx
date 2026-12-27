@@ -7,7 +7,7 @@ export function NoOrdersState() {
         reports read the same export — the Install Pipeline rolls lines up per CG, and the Orders
         Pipeline buckets them by day, week, and month.
       </p>
-      <p className="mx-auto mt-3 max-w-lg text-xs text-muted-soft">
+      <p className="mx-auto mt-3 max-w-lg text-xs text-caption">
         The export needs at least the <span className="font-medium text-ink">Invoice_Num</span>,{" "}
         <span className="font-medium text-ink">LineNum</span>,{" "}
         <span className="font-medium text-ink">LineStatus</span>, and{" "}

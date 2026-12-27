@@ -44,7 +44,7 @@ export function Choice({ label, hint, value, options, onChange, empty = "Choose 
           ? <TextArea className="!min-h-[44px]" rows={2} value={value} onChange={(e) => { setTyping(true); onChange(e.target.value); }} aria-label={`${label}, your own`} />
           : <TextInput inputMode={numeric ? "decimal" : undefined} value={value} onChange={(e) => { setTyping(true); onChange(e.target.value); }} aria-label={`${label}, your own`} />
       ) : null}
-      {hint ? <span className="text-xs text-muted-soft">{hint}</span> : null}
+      {hint ? <span className="text-xs text-caption">{hint}</span> : null}
     </div>
   );
 }
@@ -118,7 +118,7 @@ export function PersonPicker({ label, hint, agreementId, people, name, email, on
         </div>
       ) : null}
       <ErrorText>{error}</ErrorText>
-      {hint ? <span className="text-xs text-muted-soft">{hint}</span> : null}
+      {hint ? <span className="text-xs text-caption">{hint}</span> : null}
     </div>
   );
 }

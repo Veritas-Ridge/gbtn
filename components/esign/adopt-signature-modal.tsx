@@ -21,7 +21,7 @@ const TEXT_MAX = 120;
 
 const labelCls = "mb-1.5 block text-sm font-medium text-ink";
 const inputCls =
-  "w-full rounded-md border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-muted-soft focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "w-full rounded-md border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
 const primaryBtn =
   "font-label inline-flex items-center justify-center rounded-md bg-gradient-brand px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100";
 const quietBtn =
@@ -173,11 +173,11 @@ function AdoptDialog({
             onChange={(e) => setName(e.target.value)}
             className={inputCls}
           />
-          <p className="mt-1.5 text-xs text-muted-soft">
+          <p className="mt-1.5 text-xs text-caption">
             Printed on the document and the signing certificate.
           </p>
           {name.length > 0 && !nameOk ? (
-            <p className="mt-1 text-xs text-crimson">
+            <p className="mt-1 text-xs text-loss">
               Enter your name ({TEXT_MIN}–{TEXT_MAX} characters).
             </p>
           ) : null}
@@ -217,7 +217,7 @@ function AdoptDialog({
             }}
           />
           {/* Always mounted so screen readers announce the text when it appears. */}
-          <p aria-live="polite" className="text-xs text-crimson">
+          <p aria-live="polite" className="text-xs text-loss">
             {drawTooSmall ? (
               <span className="mt-1.5 block">
                 That signature is too small to use. Keep drawing, or clear it and draw a fuller signature.
@@ -250,11 +250,11 @@ function AdoptDialog({
                   className="max-w-full truncate text-5xl leading-tight text-ink"
                 />
               ) : (
-                <span className="text-xs text-muted-soft">Your signature appears here.</span>
+                <span className="text-xs text-caption">Your signature appears here.</span>
               )}
             </div>
             {!typedCharsOk ? (
-              <p role="alert" className="mt-2 text-sm text-crimson">
+              <p role="alert" className="mt-2 text-sm text-loss">
                 Your name has characters the typed style can&apos;t show. Draw your
                 signature instead.
               </p>

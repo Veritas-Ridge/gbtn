@@ -222,7 +222,7 @@ export default function HvacPage() {
                   <tr>
                     <th scope="row" className="pt-4 pr-3">Left for the business</th>
                     <td className="pt-4 pl-3 text-right tabular-nums">{usd(profitA)}</td>
-                    <td className="pt-4 pl-3 text-right tabular-nums text-crimson">{usd(profitB)}</td>
+                    <td className="pt-4 pl-3 text-right tabular-nums text-loss">{usd(profitB)}</td>
                   </tr>
                 </tfoot>
               </table>

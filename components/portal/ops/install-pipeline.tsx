@@ -279,15 +279,15 @@ export function InstallPipeline({
                 title={STATUS_HELP[s]}
                 className="font-label inline-flex items-center gap-1.5 rounded border px-2 py-1 text-[11px] font-semibold tabular-nums transition-colors"
                 style={{
-                  color: on ? STATUS_COLOR[s] : "#9a958c",
+                  color: on ? STATUS_COLOR[s] : "var(--color-caption)",
                   borderColor: on ? STATUS_COLOR[s] : "#e7e0d3",
                 }}
               >
                 <span
                   className="h-1.5 w-1.5 rounded-full"
-                  style={{ background: on ? STATUS_COLOR[s] : "#9a958c" }}
+                  style={{ background: on ? STATUS_COLOR[s] : "var(--color-caption)" }}
                 />
-                {s} <span className="opacity-70">{chipCounts[s]}</span>
+                {s} <span>{chipCounts[s]}</span>
               </button>
             );
           })}
@@ -299,7 +299,7 @@ export function InstallPipeline({
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search CG, customer, city, rep…"
           aria-label="Search"
-          className="min-w-[190px] rounded-md border border-line bg-white px-2.5 py-1.5 text-xs text-ink placeholder:text-muted-soft"
+          className="min-w-[190px] rounded-md border border-line bg-white px-2.5 py-1.5 text-xs text-ink placeholder:text-caption"
         />
 
         <select
@@ -433,7 +433,7 @@ function Board({
         center ? "text-center" : "text-left"
       }`}
     >
-      {children} <span className="text-crimson">{arrow(k)}</span>
+      {children} <span className="text-steel">{arrow(k)}</span>
     </th>
   );
 
@@ -503,19 +503,19 @@ function FragmentRow({
         className={`cursor-pointer border-b border-line/60 ${isOpen ? "bg-paper-tint" : "hover:bg-paper-soft"}`}
       >
         <td className="whitespace-nowrap px-2.5 py-1.5 text-[12.5px] font-semibold tabular-nums text-ink">
-          <span className="inline-block w-3 text-muted-soft">{isOpen ? "▾" : "▸"}</span>
+          <span className="inline-block w-3 text-caption">{isOpen ? "▾" : "▸"}</span>
           {g.invoiceNum}
         </td>
         <td className="max-w-[210px] truncate px-2.5 py-1.5 text-[13px] text-ink" title={g.custName}>
           {g.custName}
-          {g.canceled ? <Tag tone="crimson">Canceled</Tag> : null}
-          {g.hold ? <Tag tone="amber">Hold</Tag> : null}
+          {g.canceled ? <Tag tone="loss">Canceled</Tag> : null}
+          {g.hold ? <Tag tone="watch">Hold</Tag> : null}
         </td>
         <td className="whitespace-nowrap px-2.5 py-1.5 text-xs text-muted">{g.shipCity || "—"}</td>
         <td className="whitespace-nowrap px-2.5 py-1.5 text-xs tabular-nums text-ink">
           {fmtDate(g.installDate)}
           {g.installDates.length > 1 ? (
-            <span className="ml-1 text-[10.5px] text-muted-soft">+{g.installDates.length - 1} more</span>
+            <span className="ml-1 text-[10.5px] text-caption">+{g.installDates.length - 1} more</span>
           ) : null}
           {g.hasFuture && scope !== "future" ? <Tag tone="navy">Fut</Tag> : null}
         </td>
@@ -538,13 +538,13 @@ function FragmentRow({
           <span className="inline-flex items-center gap-2">
             <span className="h-1 w-10 overflow-hidden rounded-full border border-line bg-paper-soft">
               <span
-                className="block h-full bg-[#2f7d57]"
+                className="block h-full bg-profit"
                 style={{ width: `${g.delShare * 100}%` }}
               />
             </span>
             <span
               className="font-label text-[10.5px] font-semibold uppercase tracking-[0.06em]"
-              style={{ color: g.ready === 2 ? "#2f7d57" : g.ready === 1 ? "#b3761e" : "#9a958c" }}
+              style={{ color: g.ready === 2 ? "var(--color-profit)" : g.ready === 1 ? "var(--color-watch)" : "var(--color-caption)" }}
             >
               {RLAB[g.ready]}
             </span>
@@ -557,9 +557,9 @@ function FragmentRow({
           <td colSpan={13} className="border-b border-line bg-paper-soft p-0">
             <div className="px-4 py-2.5 pl-8">
               {detail === "loading" || detail === undefined ? (
-                <p className="py-3 text-xs text-muted-soft">Loading lines…</p>
+                <p className="py-3 text-xs text-caption">Loading lines…</p>
               ) : detail === "error" ? (
-                <p className="py-3 text-xs text-red-600">
+                <p className="py-3 text-xs text-loss">
                   Couldn&apos;t load the lines for {g.invoiceNum}. Close the row and try again.
                 </p>
               ) : (
@@ -579,7 +579,7 @@ function FragmentRow({
                     >
                       <span className="tabular-nums text-muted">{l.lineNum}</span>
                       <StatusBadge status={l.lineStatus} />
-                      <span className="text-[10px] uppercase tracking-[0.06em] text-muted-soft">
+                      <span className="text-[10px] uppercase tracking-[0.06em] text-caption">
                         {l.lineClass === "other" ? "promo" : l.lineClass}
                       </span>
                       <span className="tabular-nums text-ink">
@@ -723,8 +723,8 @@ function Calendar({
                 } ${list.length ? "cursor-pointer hover:bg-paper-soft/70" : ""}`}
               >
                 <span className="flex items-center justify-between text-[11px] font-semibold tabular-nums text-muted">
-                  <span className={c.pad ? "opacity-40" : c.key === asOf ? "text-crimson" : ""}>{c.day}</span>
-                  {lines ? <span className="text-[9.5px] text-muted-soft">{lines}L</span> : null}
+                  <span className={c.pad ? "opacity-40" : c.key === asOf ? "text-steel" : ""}>{c.day}</span>
+                  {lines ? <span className="text-[9.5px] text-caption">{lines}L</span> : null}
                 </span>
                 {sorted.slice(0, 3).map((e) => (
                   <span
@@ -742,7 +742,7 @@ function Calendar({
                   </span>
                 ))}
                 {sorted.length > 3 ? (
-                  <span className="pl-1 text-[9.5px] text-muted-soft">+{sorted.length - 3} more</span>
+                  <span className="pl-1 text-[9.5px] text-caption">+{sorted.length - 3} more</span>
                 ) : null}
               </div>
             );
@@ -801,8 +801,8 @@ function Check({
   );
 }
 
-function Tag({ tone, children }: { tone: "crimson" | "amber" | "navy"; children: React.ReactNode }) {
-  const c = { crimson: "#b3313f", amber: "#b3761e", navy: "#11294a" }[tone];
+function Tag({ tone, children }: { tone: "loss" | "watch" | "navy"; children: React.ReactNode }) {
+  const c = { loss: "var(--color-loss)", watch: "var(--color-watch)", navy: "var(--color-navy)" }[tone];
   return (
     <span
       className="font-label ml-1 inline-block rounded-sm border px-1 text-[9px] font-bold uppercase tracking-[0.06em] align-[1px]"

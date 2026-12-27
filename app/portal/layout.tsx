@@ -34,8 +34,8 @@ export default async function PortalLayout({
       </Suspense>
       <div className="min-w-0">
         {mustChangePassword ? (
-          <div className="border-b border-amber-200 bg-amber-50 px-5 py-3 sm:px-8">
-            <p className="text-sm text-amber-900">
+          <div className="border-b border-watch/30 bg-watch-tint px-5 py-3 sm:px-8">
+            <p className="text-sm text-watch">
               You&apos;re signed in with a temporary password.{" "}
               <a
                 href="/portal/account"

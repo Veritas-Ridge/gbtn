@@ -49,7 +49,7 @@ export default async function ContactsPage({
         <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white ring-soft">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted-soft">
+              <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-caption">
                 <th className="px-5 py-3 font-medium">Name</th>
                 <th className="px-5 py-3 font-medium">Company</th>
                 <th className="px-5 py-3 font-medium">Stage</th>
@@ -70,7 +70,7 @@ export default async function ContactsPage({
                         <span className="block font-semibold text-ink group-hover:text-brand-700">
                           {contactName(c)}
                         </span>
-                        {c.email ? <span className="block text-xs text-muted-soft">{c.email}</span> : null}
+                        {c.email ? <span className="block text-xs text-caption">{c.email}</span> : null}
                       </span>
                     </Link>
                   </td>
@@ -87,7 +87,7 @@ export default async function ContactsPage({
                         {relativeTime(c.next_follow_up_at)}
                       </span>
                     ) : (
-                      <span className="text-muted-soft">—</span>
+                      <span className="text-caption">—</span>
                     )}
                   </td>
                   <td className="px-5 py-3 font-semibold text-ink">{c.lead_score || "—"}</td>
@@ -108,7 +108,7 @@ export default async function ContactsPage({
               ← Prev
             </Link>
           ) : null}
-          <span className="text-muted-soft">
+          <span className="text-caption">
             Page {pageNum} of {totalPages}
           </span>
           {pageNum < totalPages ? (

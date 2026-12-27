@@ -43,8 +43,8 @@ export function HistoryPanel({
           {busy ? "Pulling from QuickBooks…" : syncedAt ? "Pull again" : "Pull history"}
         </button>
       </div>
-      {result.error ? <p className="mt-3 text-sm text-red-600">{result.error}</p> : null}
-      {result.message ? <p className="mt-3 text-sm text-emerald-700">{result.message}</p> : null}
+      {result.error ? <p className="mt-3 text-sm text-loss">{result.error}</p> : null}
+      {result.message ? <p className="mt-3 text-sm text-profit">{result.message}</p> : null}
     </div>
   );
 }

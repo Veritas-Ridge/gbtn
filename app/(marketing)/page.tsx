@@ -92,13 +92,13 @@ export default function HomePage() {
           {/* The offer ladder, drawn as one: each step stands higher than the last. */}
           <div className="mt-14 grid gap-5 lg:grid-cols-4 lg:items-end lg:gap-0">
             <div className="rise flex flex-col rounded-lg border border-stone bg-white p-7 lg:rounded-r-none lg:border-r-0">
-              <p className="font-label text-lg font-medium text-crimson">{gutCheckStep.price}</p>
+              <p className="font-label text-lg font-medium text-profit">{gutCheckStep.price}</p>
               <h3 className="mt-2 text-2xl font-semibold tracking-[-0.01em] text-navy">{gutCheckStep.title}</h3>
               <p className="mt-3 text-base leading-relaxed text-muted">
                 Send in your numbers and we score all four pillars: what&apos;s
                 working and what&apos;s leaking.
               </p>
-              <Button href={gutCheckCta.href} variant="primary" className="mt-7">
+              <Button href={gutCheckCta.href} variant="profit" className="mt-7">
                 {GUT_CHECK.name}
               </Button>
             </div>
@@ -107,7 +107,7 @@ export default function HomePage() {
                 key={s.id}
                 className={`rise flex flex-col rounded-lg p-7 lg:rounded-b-none ${LADDER[i]}`}
               >
-                <p className="font-label text-lg font-medium text-rose-bright">{s.rungLabel}</p>
+                <p className="font-label text-lg font-medium text-steel-bright">{s.rungLabel}</p>
                 <h3 className="mt-2 text-2xl font-semibold tracking-[-0.01em] text-cream">{s.title}</h3>
                 <p className="mt-1 text-base text-cream/75">{s.timeline}</p>
                 <p className="mt-4 text-base leading-relaxed text-cream/85">{s.forWho}</p>

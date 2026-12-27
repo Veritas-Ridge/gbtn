@@ -85,7 +85,7 @@ export default function MetricsPage() {
               title="A sheet on the wall is the start. The cadence is the system."
               intro="Not sure which pillar is leaking? Send in your numbers and we'll score all four for free."
             />
-            <Button href={gutCheckCta.href} variant="primary">
+            <Button href={gutCheckCta.href} variant="profit">
               {gutCheckCta.label} <Arrow />
             </Button>
           </div>

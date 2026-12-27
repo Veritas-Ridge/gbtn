@@ -111,7 +111,7 @@ export function DealBoard({
           >
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-sm font-bold text-ink">{s.name}</span>
-              <span className="text-xs text-muted-soft">{formatCurrency(stageTotal(s.id))}</span>
+              <span className="text-xs text-caption">{formatCurrency(stageTotal(s.id))}</span>
             </div>
             <div className="flex flex-col gap-2">
               {byStage(s.id).map((d) => (
@@ -159,7 +159,7 @@ export function DealBoard({
                 </div>
               ))}
               {byStage(s.id).length === 0 ? (
-                <p className="px-1 py-4 text-center text-xs text-muted-soft">Drop deals here</p>
+                <p className="px-1 py-4 text-center text-xs text-caption">Drop deals here</p>
               ) : null}
             </div>
           </div>

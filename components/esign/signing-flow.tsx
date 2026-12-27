@@ -199,16 +199,16 @@ function paragraphsOf(text: string): string[] {
 const docCard = "rounded-2xl border border-line bg-white p-3 sm:p-6";
 const labelCls = "mb-1.5 block text-sm font-medium text-ink";
 const field =
-  "w-full rounded-md border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-muted-soft focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-paper-soft";
+  "w-full rounded-md border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-paper-soft";
 const codeField =
-  "w-40 rounded-md border border-line bg-white px-3 py-2.5 text-center text-lg tracking-[0.3em] text-ink placeholder:text-muted-soft focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "w-40 rounded-md border border-line bg-white px-3 py-2.5 text-center text-lg tracking-[0.3em] text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
 const dangerBtn =
-  "inline-flex items-center justify-center rounded-md border border-crimson/40 bg-white px-4 py-2.5 text-sm font-semibold text-crimson transition-colors hover:bg-crimson/5 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center rounded-md border border-loss/40 bg-white px-4 py-2.5 text-sm font-semibold text-loss transition-colors hover:bg-loss/5 disabled:cursor-not-allowed disabled:opacity-50";
 
 function FlashLine({ flash, area }: { flash: Flash | null; area: Area }) {
   if (!flash || flash.area !== area) return null;
   return flash.tone === "error" ? (
-    <p role="alert" className="mt-3 text-sm text-red-600">
+    <p role="alert" className="mt-3 text-sm text-loss">
       {flash.text}
     </p>
   ) : (
@@ -341,7 +341,7 @@ export function SigningFlow({
       {notice ? (
         <p
           role="alert"
-          className="rounded-xl border border-crimson/30 bg-white px-4 py-3 text-sm text-crimson"
+          className="rounded-xl border border-loss/30 bg-white px-4 py-3 text-sm text-loss"
         >
           {notice}
         </p>
@@ -460,7 +460,7 @@ function SignedWaitingCard({
       <p className="mt-2 text-sm text-muted">
         We&apos;ll email the executed copy to {view.emailMasked} when {others}.
       </p>
-      <p className="mt-1 text-xs text-muted-soft">
+      <p className="mt-1 text-xs text-caption">
         You signed {formatPhoenix(view.signedAt)}
       </p>
       <button type="button" onClick={check} disabled={busy} className={`${quietBtn} mt-5`}>
@@ -534,7 +534,7 @@ function CompletingCard({
         </p>
       </div>
       {view.signedAt ? (
-        <p className="mt-1 text-xs text-muted-soft">
+        <p className="mt-1 text-xs text-caption">
           You signed {formatPhoenix(view.signedAt)}
         </p>
       ) : null}
@@ -604,7 +604,7 @@ function CompletedCard({
       <p className="mt-2 text-sm text-muted">
         Everyone has signed. The executed copy was emailed to {view.emailMasked}.
       </p>
-      <p className="mt-1 text-xs text-muted-soft">
+      <p className="mt-1 text-xs text-caption">
         Completed {formatPhoenix(view.completedAt)}
       </p>
       {view.sealedDownloadAvailable && !windowClosed ? (
@@ -618,7 +618,7 @@ function CompletedCard({
         </button>
       ) : null}
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-loss">
           {error}
         </p>
       ) : null}
@@ -1280,7 +1280,7 @@ function OpenFlow({
                       </span>
                     </label>
                     {view.mode === "certificate" && !originalOpened ? (
-                      <p className="mt-1.5 pl-8 text-xs text-muted-soft">
+                      <p className="mt-1.5 pl-8 text-xs text-caption">
                         You haven&apos;t opened the original yet.
                       </p>
                     ) : null}
@@ -1337,7 +1337,7 @@ function OpenFlow({
                       </div>
                     )}
                     {view.fields.some((f) => f.kind !== "signature") ? (
-                      <p className="mt-1.5 text-xs text-muted-soft">
+                      <p className="mt-1.5 text-xs text-caption">
                         Your printed name and the date are added to their boxes
                         automatically.
                       </p>

@@ -10,15 +10,15 @@ export function DataSourceNote({ src, isAdmin, clientId }: { src: FinancialSourc
     <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
       {src.source === "quickbooks" ? (
         <>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden /> Live from QuickBooks
+          <span className="inline-flex items-center gap-1 rounded-full bg-profit-tint px-2 py-0.5 font-semibold text-profit">
+            <span className="h-1.5 w-1.5 rounded-full bg-profit" aria-hidden /> Live from QuickBooks
           </span>
           <span>
             Through {src.through}
             {asOf ? `, refreshed ${asOf}` : ""}.
           </span>
           {isAdmin && src.unmappedAccounts > 0 ? (
-            <a href={`/portal/vantage?client=${clientId}`} className="font-semibold text-amber-700 underline-offset-4 hover:underline">
+            <a href={`/portal/vantage?client=${clientId}`} className="font-semibold text-watch underline-offset-4 hover:underline">
               {src.unmappedAccounts} account{src.unmappedAccounts === 1 ? "" : "s"} with activity not yet mapped
             </a>
           ) : null}

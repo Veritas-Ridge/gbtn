@@ -16,9 +16,9 @@ import { aggregatePL, money, percent, ratio } from "@/lib/financials/metrics";
 import { analyze, type Finding, type Severity } from "@/lib/financials/analysis";
 
 const SEV_STYLES: Record<Severity, { dot: string; ring: string; chip: string }> = {
-  critical: { dot: "bg-red-500", ring: "border-red-200", chip: "bg-red-50 text-red-700" },
-  warn: { dot: "bg-amber-500", ring: "border-amber-200", chip: "bg-amber-50 text-amber-700" },
-  good: { dot: "bg-brand-500", ring: "border-brand-200", chip: "bg-brand-50 text-brand-700" },
+  critical: { dot: "bg-loss", ring: "border-loss/30", chip: "bg-loss-tint text-loss" },
+  warn: { dot: "bg-watch", ring: "border-watch/30", chip: "bg-watch-tint text-watch" },
+  good: { dot: "bg-profit", ring: "border-profit/30", chip: "bg-profit-tint text-profit" },
 };
 
 type RangeKind = "ytd" | "last" | "custom";
@@ -26,7 +26,7 @@ type RangeKind = "ytd" | "last" | "custom";
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">
+      <p className="text-xs font-semibold uppercase tracking-wide text-caption">
         {label}
       </p>
       <p className="mt-2 text-2xl font-bold tracking-tight text-ink">
@@ -128,7 +128,7 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
       {/* Range selector */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">
+          <p className="text-xs font-semibold uppercase tracking-wide text-caption">
             Showing
           </p>
           <p className="text-sm font-bold text-ink">{current.label || "—"}</p>
@@ -159,7 +159,7 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
                   </option>
                 ))}
               </select>
-              <span className="text-xs text-muted-soft">to</span>
+              <span className="text-xs text-caption">to</span>
               <select
                 value={toIdx}
                 onChange={(e) => setToIdx(Number(e.target.value))}
@@ -215,7 +215,7 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
                   contentStyle={{ borderRadius: 6, border: "1px solid #e7e0d3", fontSize: 13 }}
                 />
                 <Bar yAxisId="rev" dataKey="revenue" name="Revenue" fill="#16335b" radius={[4, 4, 0, 0]} maxBarSize={56} />
-                <Line yAxisId="pct" dataKey="grossMargin" name="Gross Margin" stroke="#9e2335" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line yAxisId="pct" dataKey="grossMargin" name="Gross Margin" stroke="var(--color-steel-bright)" strokeWidth={2} dot={{ r: 3 }} connectNulls />
                 <Line yAxisId="pct" dataKey="ebitdaMargin" name="EBITDA Margin" stroke="#9a958c" strokeWidth={2} dot={{ r: 3 }} connectNulls />
               </ComposedChart>
             </ResponsiveContainer>
@@ -229,7 +229,7 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
           Top areas for improvement
         </h3>
         {improvements.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-brand-200 bg-brand-50/50 p-5 text-sm text-ink/80">
+          <p className="mt-3 rounded-2xl border border-profit/30 bg-profit-tint/50 p-5 text-sm text-ink/80">
             Nothing flagged against our benchmarks for {current.label || "this range"} —
             the numbers look healthy. Keep the cadence and protect what&apos;s working.
           </p>
@@ -250,11 +250,11 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
                   </div>
                   <div className="mt-3 flex gap-6 text-sm">
                     <div>
-                      <p className="text-xs text-muted-soft">Current</p>
+                      <p className="text-xs text-caption">Current</p>
                       <p className="font-bold text-ink">{f.current}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-soft">Target</p>
+                      <p className="text-xs text-caption">Target</p>
                       <p className="font-bold text-ink">{f.target}</p>
                     </div>
                   </div>
@@ -272,13 +272,13 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
           <h3 className="text-base font-bold tracking-tight text-ink">What&apos;s working</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {strengths.map((f) => (
-              <div key={f.id} className="rounded-xl border border-brand-100 bg-brand-50/40 p-4">
+              <div key={f.id} className="rounded-xl border border-profit/30 bg-profit-tint/40 p-4">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-brand-500" />
+                  <span className="h-2 w-2 rounded-full bg-profit" />
                   <p className="text-sm font-semibold text-ink">{f.title}</p>
                 </div>
                 <p className="mt-1 text-sm text-muted">
-                  {f.current} <span className="text-muted-soft">vs {f.target}</span>
+                  {f.current} <span className="text-caption">vs {f.target}</span>
                 </p>
               </div>
             ))}

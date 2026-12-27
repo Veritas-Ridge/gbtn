@@ -27,7 +27,7 @@ function Top({ title, items, empty }: { title: string; items: [string, number][]
   return (
     <div className="min-w-0">
       <h3 className="text-sm font-semibold text-ink">{title}</h3>
-      {items.length === 0 ? <p className="mt-2 text-sm text-muted-soft">{empty}</p> : (
+      {items.length === 0 ? <p className="mt-2 text-sm text-caption">{empty}</p> : (
         <ul className="mt-2 flex flex-col gap-1.5">
           {items.map(([name, n]) => (
             <li key={name} className="flex justify-between gap-3 text-sm">
@@ -47,7 +47,7 @@ export function LeadSources({ report, period }: { report: LeadReport | null; per
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
         <div>
           <h2 className="text-base font-bold text-ink">Where leads come from</h2>
-          <p className="mt-0.5 text-xs text-muted-soft">People who first reached us in this period, and what has come of them since.</p>
+          <p className="mt-0.5 text-xs text-caption">People who first reached us in this period, and what has come of them since.</p>
         </div>
         <nav className="flex gap-4 text-sm" aria-label="Period">
           {LEAD_PERIODS.map((p) => (
@@ -70,7 +70,7 @@ export function LeadSources({ report, period }: { report: LeadReport | null; per
           <div className="overflow-x-auto px-3 py-2">
             <table className="w-full text-sm text-ink">
               <thead>
-                <tr className="text-xs text-muted-soft">
+                <tr className="text-xs text-caption">
                   <th scope="col" className="px-3 py-2 text-left font-medium">Found us through</th>
                   {["Leads", "Real leads", "Booked a call", "Deals", "Won", "Won value"].map((h) => (
                     <th key={h} scope="col" className="whitespace-nowrap px-3 py-2 text-right font-medium">{h}</th>
@@ -99,7 +99,7 @@ export function LeadSources({ report, period }: { report: LeadReport | null; per
             <Top title="First page they saw" items={report.pages} empty="No visits recorded yet." />
             <Top title="Campaigns" items={report.campaigns} empty="No campaign links used yet." />
           </div>
-          <p className="border-t border-line px-6 py-3 text-xs text-muted-soft">
+          <p className="border-t border-line px-6 py-3 text-xs text-caption">
             Real leads leaves out anyone marked as junk, and so does every column after it. People you add by hand count
             once they have a deal or you set how they found us on their contact page.
           </p>

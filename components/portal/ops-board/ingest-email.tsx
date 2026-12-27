@@ -164,18 +164,18 @@ export function IngestEmailModal({
         <div className="rounded-xl border border-line bg-paper-soft/60 p-3">
           <p className="text-xs font-semibold text-muted">Proposal</p>
           {proposal.action === "skip" ? (
-            <p className="mt-2 text-sm font-medium text-amber-800">Skip — {proposal.reason}</p>
+            <p className="mt-2 text-sm font-medium text-watch">Skip — {proposal.reason}</p>
           ) : (
             <p className="mt-2 text-sm text-ink">Create an Inbox card.</p>
           )}
-          <p className="mt-1 text-xs text-muted-soft">
+          <p className="mt-1 text-xs text-caption">
             {proposal.owner
               ? `Suggested owner: ${OPS_BOARD_OWNER_LABEL[proposal.owner]}${
                   proposal.ownerRationale ? ` — ${proposal.ownerRationale}` : ""
                 }`
               : "Suggested owner: none"}
           </p>
-          <p className="mt-1 break-all text-[11px] text-muted-soft">Key {resolvedKey || "…"}</p>
+          <p className="mt-1 break-all text-[11px] text-caption">Key {resolvedKey || "…"}</p>
         </div>
 
         <Field label="Title">

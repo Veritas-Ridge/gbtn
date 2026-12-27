@@ -231,7 +231,7 @@ export function RecipientsStep({
             </button>
           ))}
         </div>
-        <p className="mt-1 text-xs text-muted-soft">
+        <p className="mt-1 text-xs text-caption">
           {sequential
             ? "Each signer gets their link after the one before them signs. Drag rows, or focus a row and press Alt+↑/↓."
             : "Every signer gets a link now. The document completes when the last one signs."}
@@ -241,7 +241,7 @@ export function RecipientsStep({
       {/* Signers */}
       <div>
         <span className="block text-sm font-medium text-ink">
-          Signers <span className="font-normal text-muted-soft">({value.list.length} of up to {cap})</span>
+          Signers <span className="font-normal text-caption">({value.list.length} of up to {cap})</span>
         </span>
         {value.list.length === 0 ? (
           <p className="mt-2 rounded-lg border border-dashed border-line px-3 py-3 text-sm text-muted">
@@ -304,7 +304,7 @@ export function RecipientsStep({
                             move(from, over);
                           }}
                           onPointerCancel={() => setDragging(null)}
-                          className="cursor-grab touch-none rounded px-1 text-muted-soft hover:text-ink"
+                          className="cursor-grab touch-none rounded px-1 text-caption hover:text-ink"
                         >
                           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor">
                             <circle cx="5.5" cy="4" r="1.2" />
@@ -374,7 +374,7 @@ export function RecipientsStep({
                           <p className="break-all text-xs text-muted">{r.email}</p>
                         </>
                       )}
-                      {showProblem ? <p className="mt-1 text-xs text-red-700">{problem}</p> : null}
+                      {showProblem ? <p className="mt-1 text-xs text-loss">{problem}</p> : null}
                     </div>
 
                     <div className="flex shrink-0 items-center gap-0.5">
@@ -409,7 +409,7 @@ export function RecipientsStep({
                         aria-label={`Remove ${r.displayName || "signer"}`}
                         disabled={disabled}
                         onClick={() => remove(r.key)}
-                        className="rounded p-1 text-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-30"
+                        className="rounded p-1 text-muted hover:bg-loss-tint hover:text-loss disabled:opacity-30"
                       >
                         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
                           <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -422,7 +422,7 @@ export function RecipientsStep({
             })}
           </ol>
         )}
-        {problems[""] && value.list.length > 0 ? <p className="mt-2 text-xs text-red-700">{problems[""]}</p> : null}
+        {problems[""] && value.list.length > 0 ? <p className="mt-2 text-xs text-loss">{problems[""]}</p> : null}
       </div>
 
       {/* Add signers */}
@@ -433,9 +433,9 @@ export function RecipientsStep({
         <div>
           <span className="block text-xs font-medium text-muted">Client contacts</span>
           {staff.contacts.length === 0 ? (
-            <p className="mt-1 text-xs text-muted-soft">No contacts on file for this client.</p>
+            <p className="mt-1 text-xs text-caption">No contacts on file for this client.</p>
           ) : availableContacts.length === 0 ? (
-            <p className="mt-1 text-xs text-muted-soft">Every contact is already a signer.</p>
+            <p className="mt-1 text-xs text-caption">Every contact is already a signer.</p>
           ) : (
             <ul className="mt-1 space-y-1.5">
               {availableContacts.map((c) => {
@@ -445,7 +445,7 @@ export function RecipientsStep({
                     key={c.id}
                     className="flex items-start justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
-                    <span className={`min-w-0 break-words ${problem ? "text-muted-soft" : "text-ink"}`}>
+                    <span className={`min-w-0 break-words ${problem ? "text-caption" : "text-ink"}`}>
                       {[c.full_name, c.title, c.email].filter(Boolean).join(" · ")}
                       {problem ? ` (${problem})` : null}
                     </span>
@@ -460,7 +460,7 @@ export function RecipientsStep({
                           email: c.email ?? "",
                         })
                       }
-                      className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:cursor-not-allowed disabled:text-muted-soft disabled:hover:bg-transparent"
+                      className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:cursor-not-allowed disabled:text-caption disabled:hover:bg-transparent"
                     >
                       Add
                     </button>
@@ -487,14 +487,14 @@ export function RecipientsStep({
         <div>
           <span className="block text-xs font-medium text-muted">GBTN countersigner</span>
           {hasStaff ? (
-            <p className="mt-1 text-xs text-muted-soft">A countersigner is already added.</p>
+            <p className="mt-1 text-xs text-caption">A countersigner is already added.</p>
           ) : type.requireSmsOtp ? (
-            <p className="mt-1 text-xs text-amber-800">
+            <p className="mt-1 text-xs text-watch">
               This type sends an SMS code, and GBTN countersigners have no mobile number on file, so they can&apos;t
               sign it.
             </p>
           ) : staff.staffSigners.length === 0 ? (
-            <p className="mt-1 text-xs text-muted-soft">No platform admins are available to countersign.</p>
+            <p className="mt-1 text-xs text-caption">No platform admins are available to countersign.</p>
           ) : (
             <div className="mt-1 flex flex-wrap gap-2">
               <select
@@ -521,7 +521,7 @@ export function RecipientsStep({
               </button>
             </div>
           )}
-          <p className="mt-1 text-xs text-muted-soft">
+          <p className="mt-1 text-xs text-caption">
             Countersigners must be signed in to the GBTN portal in the browser they sign from.
           </p>
         </div>

@@ -95,7 +95,7 @@ export function DrilldownDrawer({ view, onClose }: { view: DrillView | null; onC
           <div className="min-w-0">
             <h2 className="truncate text-[15px] font-bold tracking-tight text-ink">{view.title}</h2>
             {view.subtitle ? <p className="mt-0.5 text-xs text-muted">{view.subtitle}</p> : null}
-            <p className="mt-1 text-[11px] tabular-nums text-muted-soft">
+            <p className="mt-1 text-[11px] tabular-nums text-caption">
               {rows
                 ? `${rows.length.toLocaleString()} CG${rows.length === 1 ? "" : "s"}${
                     total !== null ? ` · ${money(total)}` : ""
@@ -132,7 +132,7 @@ export function DrilldownDrawer({ view, onClose }: { view: DrillView | null; onC
           {view.rows === "loading" ? (
             <p className="px-5 py-12 text-center text-sm text-muted">Loading…</p>
           ) : view.rows === "error" ? (
-            <p className="px-5 py-12 text-center text-sm text-red-600">
+            <p className="px-5 py-12 text-center text-sm text-loss">
               Couldn&apos;t load this slice. Close the panel and try again.
             </p>
           ) : rows && rows.length === 0 ? (

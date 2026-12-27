@@ -34,7 +34,7 @@ export function ProveRail({ items }: { items: ProveItem[] }) {
             className="group flex flex-col rounded-2xl border border-line bg-white p-5 ring-soft transition-all hover:-translate-y-0.5 hover:ring-card"
           >
             <div className="flex items-baseline justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-soft">{item.title}</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-caption">{item.title}</h3>
               <span aria-hidden="true" className="text-brand-600 transition-transform group-hover:translate-x-0.5">
                 →
               </span>

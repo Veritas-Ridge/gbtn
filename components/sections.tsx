@@ -60,7 +60,7 @@ export function SeatCards() {
           style={{ top: `${6.5 + i * 1.25}rem` }}
         >
           <div className="flex flex-col p-7 sm:p-12">
-            <p className="font-label text-lg font-medium text-crimson">{s.label}</p>
+            <p className="font-label text-lg font-medium text-steel">{s.label}</p>
             <h3 className="mt-3 text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-navy sm:text-[2.75rem]">
               {s.title}
             </h3>

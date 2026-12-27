@@ -53,7 +53,7 @@ export default async function OpsBoardPage() {
         }
       />
       {error ? (
-        <p className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <p className="mt-6 rounded-xl bg-loss-tint px-4 py-3 text-sm font-medium text-loss">
           {error.message || "The board could not be loaded."}
         </p>
       ) : (

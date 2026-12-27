@@ -15,6 +15,30 @@
   --color-stone: #c0b7a6; /* taupe — dividers, captions */
   --color-paper-ink: #1b1d24; /* body text */
 
+  /* Profit: healthy numbers, wins, the lead call to action on light surfaces */
+  --color-profit: #1f6b4f;
+  --color-profit-hover: #185640;
+  --color-profit-bright: #7cc4a2; /* on navy and stage only */
+  --color-profit-tint: #e2efe8;
+
+  /* Steel: links, section labels, charts, info */
+  --color-steel: #2f6299;
+  --color-steel-bright: #94bbe2; /* on navy and stage only */
+  --color-steel-tint: #e3ecf6;
+
+  /* Watch: needs attention, not failing yet */
+  --color-watch: #8f540a;
+  --color-watch-bright: #e8b45c; /* on navy and stage only */
+  --color-watch-tint: #f9e9cf;
+
+  /* Loss: money leaking, behind, failed */
+  --color-loss: #9e2335; /* same value as crimson */
+  --color-loss-bright: #e0475e; /* bars and shapes on navy, never text */
+  --color-loss-tint: #f8e4e6;
+
+  /* Small text on light surfaces */
+  --color-caption: #6e695f;
+
   /* ── Back-compat token names (remapped to the heritage palette) so the
      existing components recolor without a full rewrite ──────────────────── */
   --color-ink: #11294a; /* dark sections + headings (navy) */
@@ -87,10 +111,10 @@ body {
   background-image: linear-gradient(180deg, #16335b, #11294a);
 }
 
-/* Emphasis text → crimson, the signature ledger accent. */
+/* Headline totals. Navy, because crimson says a number is losing money. */
 @utility text-gradient {
-  color: var(--color-crimson);
-  -webkit-text-fill-color: var(--color-crimson);
+  color: var(--color-navy);
+  -webkit-text-fill-color: var(--color-navy);
 }
 
 /* Cream emphasis for use on navy backgrounds (hero words, etc.). */

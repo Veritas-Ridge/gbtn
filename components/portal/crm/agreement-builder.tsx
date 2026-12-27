@@ -220,7 +220,7 @@ function Builder(p: Props & { onSent: (r: SendAgreementResult) => void }) {
             >
               {t.label}
               {editable && count(t.key) > 0 ? (
-                <span className="ml-1.5 rounded-full bg-amber-200 px-1.5 text-[11px] text-ink" aria-label={`${count(t.key)} to fix`}>{count(t.key)}</span>
+                <span className="ml-1.5 rounded-full bg-watch-tint px-1.5 text-[11px] text-ink" aria-label={`${count(t.key)} to fix`}>{count(t.key)}</span>
               ) : null}
             </button>
           ))}

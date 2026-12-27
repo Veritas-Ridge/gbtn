@@ -97,7 +97,7 @@ export function OperatingModel() {
   let verdict: { color: string; badge: string; text: React.ReactNode };
   if (diff > 0.05) {
     verdict = {
-      color: "var(--lv-crimson)",
+      color: "var(--color-loss)",
       badge: "Installs behind sales",
       text: (
         <>
@@ -110,7 +110,7 @@ export function OperatingModel() {
     };
   } else if (diff < -0.05) {
     verdict = {
-      color: "var(--lv-green)",
+      color: "var(--color-profit)",
       badge: "Capacity to spare",
       text: (
         <>
@@ -275,14 +275,14 @@ export function OperatingModel() {
 }
 
 const CSS = `
-.levers-tool{--lv-navy:#16335B;--lv-navy-deep:#11294A;--lv-crimson:#9E2335;--lv-stone:#C8C1B6;--lv-ink:#1c2330;--lv-green:#2E7D55;--lv-display:"Oswald","Arial Black",Arial,sans-serif;--lv-body:"Spectral",Georgia,serif;color:var(--lv-ink);font-family:var(--lv-body);line-height:1.5}
-.levers-tool h2{font-family:var(--lv-display);font-weight:600;color:var(--lv-navy);letter-spacing:.02em;font-size:18px;text-transform:uppercase;margin:26px 0 10px;border-left:4px solid var(--lv-crimson);padding-left:10px}
+.levers-tool{--lv-navy:#16335B;--lv-navy-deep:#11294A;--lv-steel:var(--color-steel);--lv-stone:#C8C1B6;--lv-ink:#1c2330;--lv-display:"Oswald","Arial Black",Arial,sans-serif;--lv-body:"Spectral",Georgia,serif;color:var(--lv-ink);font-family:var(--lv-body);line-height:1.5}
+.levers-tool h2{font-family:var(--lv-display);font-weight:600;color:var(--lv-navy);letter-spacing:.02em;font-size:18px;text-transform:uppercase;margin:26px 0 10px;border-left:4px solid var(--lv-steel);padding-left:10px}
 .levers-tool .grid{display:grid;gap:12px}
 .levers-tool .cards4{grid-template-columns:repeat(4,1fr)}
 @media(max-width:820px){.levers-tool .cards4{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.levers-tool .cards4{grid-template-columns:1fr}}
 .levers-tool .pillar{background:#fff;border:1px solid var(--lv-stone);border-radius:10px;padding:14px;border-top:5px solid var(--lv-navy)}
-.levers-tool .pillar .tag{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:var(--lv-crimson);font-weight:600}
+.levers-tool .pillar .tag{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:var(--lv-steel);font-weight:600}
 .levers-tool .pillar .who{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.04em;font-size:12.5px;color:#5b6678;font-weight:600;margin-top:1px}
 .levers-tool .pillar .val{font-family:var(--lv-display);font-weight:700;font-size:34px;color:var(--lv-navy);margin:6px 0 0;line-height:1}
 .levers-tool .pillar .unit{font-size:12px;color:#5b6678;font-weight:400}
@@ -292,13 +292,13 @@ const CSS = `
 .levers-tool .panel{background:#fff;border:1px solid var(--lv-stone);border-radius:12px;padding:16px}
 .levers-tool .grp{margin-bottom:16px}
 .levers-tool .grp:last-child{margin-bottom:0}
-.levers-tool .grp h3{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--lv-crimson);margin:0 0 8px;font-weight:600}
+.levers-tool .grp h3{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--lv-steel);margin:0 0 8px;font-weight:600}
 .levers-tool .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
 @media(max-width:640px){.levers-tool .controls{grid-template-columns:1fr}}
 .levers-tool .ctl label{display:block;font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--lv-navy);font-weight:600;margin-bottom:2px}
 .levers-tool .ctl .row{display:flex;align-items:center;gap:10px}
-.levers-tool input[type=range]{flex:1;accent-color:var(--lv-crimson)}
-.levers-tool .ctl output{font-family:var(--lv-display);font-weight:700;color:var(--lv-crimson);min-width:84px;text-align:right;font-size:15px}
+.levers-tool input[type=range]{flex:1;accent-color:var(--lv-steel)}
+.levers-tool .ctl output{font-family:var(--lv-display);font-weight:700;color:var(--lv-steel);min-width:84px;text-align:right;font-size:15px}
 .levers-tool table{width:100%;border-collapse:collapse;font-size:14.5px}
 .levers-tool th,.levers-tool td{text-align:left;padding:9px 10px;border-bottom:1px solid #e7e1d6}
 .levers-tool td.num,.levers-tool th.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -311,10 +311,10 @@ const CSS = `
 .levers-tool .seg button.on{background:var(--lv-navy);color:#fff}
 .levers-tool .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:2px}
 .levers-tool .flow .node{flex:1;min-width:120px;text-align:center;background:var(--lv-navy);color:#fff;border-radius:10px;padding:10px 8px}
-.levers-tool .flow .node.sold{background:var(--lv-crimson)}
+.levers-tool .flow .node.sold{background:var(--lv-steel)}
 .levers-tool .flow .node .n{font-family:var(--lv-display);font-weight:700;font-size:26px;line-height:1}
 .levers-tool .flow .node .t{font-family:var(--lv-display);text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;margin-top:3px;color:#cdd6e6}
-.levers-tool .flow .conv{display:flex;align-items:center;justify-content:center;font-family:var(--lv-display);font-weight:700;color:var(--lv-crimson);font-size:13px;padding:0 8px;min-width:54px}
+.levers-tool .flow .conv{display:flex;align-items:center;justify-content:center;font-family:var(--lv-display);font-weight:700;color:var(--lv-steel);font-size:13px;padding:0 8px;min-width:54px}
 @media(max-width:640px){.levers-tool .flow .conv{width:100%;padding:4px 0}}
 .levers-tool .foot{font-size:12.5px;color:#5b6678;margin-top:10px}
 .levers-tool b.navy{color:var(--lv-navy)}

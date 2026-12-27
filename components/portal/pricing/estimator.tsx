@@ -173,9 +173,9 @@ export function PricingEstimator({
           </div>
           <div className="mt-3 max-h-80 space-y-1.5 overflow-y-auto pr-1">
             {catalog === null ? (
-              <p className="py-6 text-center text-sm text-muted-soft">Loading catalog…</p>
+              <p className="py-6 text-center text-sm text-caption">Loading catalog…</p>
             ) : results.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-soft">No matches.</p>
+              <p className="py-6 text-center text-sm text-caption">No matches.</p>
             ) : (
               results.map((p) => {
                 const r = priceProduct(p.cost, a);
@@ -187,11 +187,11 @@ export function PricingEstimator({
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-ink">{p.name}</p>
-                      <p className="truncate text-[11px] text-muted-soft">{p.supplier} · {p.cat}</p>
+                      <p className="truncate text-[11px] text-caption">{p.supplier} · {p.cat}</p>
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold text-ink">{money(r.book)}</p>
-                      <p className="text-[11px] text-muted-soft">cost {money(r.base)}</p>
+                      <p className="text-[11px] text-caption">cost {money(r.base)}</p>
                     </div>
                   </button>
                 );
@@ -213,9 +213,9 @@ export function PricingEstimator({
       {/* Retail estimate */}
       <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
         <h3 className="text-sm font-bold text-ink">Retail estimate</h3>
-        <p className="mt-0.5 text-xs text-muted-soft">Listed at book price.</p>
+        <p className="mt-0.5 text-xs text-caption">Listed at book price.</p>
         {empty ? (
-          <p className="py-8 text-center text-sm text-muted-soft">
+          <p className="py-8 text-center text-sm text-caption">
             Search the catalog above and click a product to add it.
           </p>
         ) : (
@@ -223,7 +223,7 @@ export function PricingEstimator({
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-muted-soft">
+                  <tr className="text-left text-[11px] uppercase tracking-wide text-caption">
                     <th className="pb-2 font-semibold">Item</th>
                     <th className="pb-2 text-right font-semibold">Qty</th>
                     <th className="pb-2 text-right font-semibold">Book price</th>
@@ -238,7 +238,7 @@ export function PricingEstimator({
                       <tr key={l.product.id} className="border-t border-line">
                         <td className="py-2 pr-2">
                           <p className="font-medium text-ink">{l.product.name}</p>
-                          <p className="text-[11px] text-muted-soft">{l.product.supplier} · {l.product.cat}</p>
+                          <p className="text-[11px] text-caption">{l.product.supplier} · {l.product.cat}</p>
                         </td>
                         <td className="py-2 text-right">
                           <input
@@ -252,7 +252,7 @@ export function PricingEstimator({
                         <td className="py-2 text-right tabular-nums text-muted">{money(r.book)}</td>
                         <td className="py-2 text-right font-semibold tabular-nums text-ink">{money(r.book * l.qty)}</td>
                         <td className="py-2 pl-2 text-right">
-                          <button onClick={() => removeLine(l.product.id)} className="text-muted-soft hover:text-red-600" aria-label="Remove">
+                          <button onClick={() => removeLine(l.product.id)} className="text-caption hover:text-loss" aria-label="Remove">
                             ✕
                           </button>
                         </td>
@@ -284,17 +284,17 @@ export function PricingEstimator({
       {/* Job costing */}
       <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
         <h3 className="text-sm font-bold text-ink">Job costing</h3>
-        <p className="mt-0.5 text-xs text-muted-soft">
+        <p className="mt-0.5 text-xs text-caption">
           GM is measured on net revenue (price less warranty &amp; finance pass-throughs) vs. product + commission cost.
         </p>
         {empty ? (
-          <p className="py-8 text-center text-sm text-muted-soft">Add products above to see the cost breakdown.</p>
+          <p className="py-8 text-center text-sm text-caption">Add products above to see the cost breakdown.</p>
         ) : (
           <>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[680px] text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-muted-soft">
+                  <tr className="text-left text-[11px] uppercase tracking-wide text-caption">
                     <th className="pb-2 font-semibold">Item / cost breakdown</th>
                     <th className="pb-2 text-right font-semibold">Qty</th>
                     <th className="pb-2 text-right font-semibold">Cost (COGS)</th>
@@ -311,17 +311,17 @@ export function PricingEstimator({
                       <tr key={l.product.id} className="border-t border-line align-top">
                         <td className="py-2 pr-2">
                           <p className="font-medium text-ink">{l.product.name}</p>
-                          <p className="mt-0.5 text-[11px] text-muted-soft">
+                          <p className="mt-0.5 text-[11px] text-caption">
                             {comps.map(([k, v]) => `${COMP_LABELS[k] ?? k} ${money(v)}`).join(" · ") || "—"} · comm {money(c.p.commission)}
                           </p>
-                          <p className="text-[11px] text-muted-soft">
+                          <p className="text-[11px] text-caption">
                             pass-through: warr {money(c.p.warranty)}
                             {c.p.financeFee > 0 ? ` · fin ${money(cashDiscount ? 0 : c.p.financeFee)}` : ""}
                           </p>
                         </td>
                         <td className="py-2 text-right tabular-nums text-muted">{money(c.cogs)}</td>
                         <td className="py-2 text-right tabular-nums text-ink">{money(c.netRev)}</td>
-                        <td className={`py-2 text-right tabular-nums ${lineGm != null && lineGm < 40 ? "text-red-600" : "text-muted"}`}>
+                        <td className={`py-2 text-right tabular-nums ${lineGm != null && lineGm < 40 ? "text-loss" : "text-muted"}`}>
                           {pct(lineGm, 0)}
                         </td>
                         <td className="py-2 text-right tabular-nums text-muted">{l.qty}</td>
@@ -341,7 +341,7 @@ export function PricingEstimator({
                 <Row label="Gross profit" value={money(totals.gp)} strong />
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-sm font-semibold text-ink">Gross margin</span>
-                  <span className={`text-lg font-bold ${totals.gm != null && totals.gm < 40 ? "text-red-600" : "text-gradient"}`}>
+                  <span className={`text-lg font-bold ${totals.gm != null && totals.gm < 40 ? "text-loss" : totals.gm != null ? "text-profit" : "text-gradient"}`}>
                     {pct(totals.gm, 1)}
                   </span>
                 </div>
@@ -357,8 +357,8 @@ export function PricingEstimator({
 function Row({ label, value, sub, strong }: { label: string; value: string; sub?: boolean; strong?: boolean }) {
   return (
     <div className="flex items-center justify-between">
-      <span className={sub ? "text-muted-soft" : strong ? "font-semibold text-ink" : "text-muted"}>{label}</span>
-      <span className={`tabular-nums ${strong ? "font-bold text-ink" : sub ? "text-muted-soft" : "text-ink"}`}>{value}</span>
+      <span className={sub ? "text-caption" : strong ? "font-semibold text-ink" : "text-muted"}>{label}</span>
+      <span className={`tabular-nums ${strong ? "font-bold text-ink" : sub ? "text-caption" : "text-ink"}`}>{value}</span>
     </div>
   );
 }
@@ -389,11 +389,11 @@ function DiscountCard({
           />
           <span>
             Cash discount (= finance fee, {(financeFee * 100).toFixed(0)}%)
-            <span className="block text-[11px] text-muted-soft">Customer pays cash price; finance cost drops to $0.</span>
+            <span className="block text-[11px] text-caption">Customer pays cash price; finance cost drops to $0.</span>
           </span>
         </label>
         <div className="flex items-center gap-2">
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-soft">Additional discount</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wide text-caption">Additional discount</label>
           <input
             type="number"
             min={0}
@@ -403,7 +403,7 @@ function DiscountCard({
             onChange={(e) => setDiscountPct(Math.max(0, Number(e.target.value)) / 100)}
             className="w-16 rounded-md border border-line px-2 py-1.5 text-right text-sm focus:border-navy-2 focus:outline-none"
           />
-          <span className="text-sm text-muted-soft">%</span>
+          <span className="text-sm text-caption">%</span>
         </div>
       </div>
     </div>
@@ -423,7 +423,7 @@ function PercentInput({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-soft">{label}</label>
+      <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-caption">{label}</label>
       <div className="flex items-center">
         <input
           type="number"
@@ -435,7 +435,7 @@ function PercentInput({
           onChange={(e) => onChange(Number(e.target.value) / 100)}
           className="w-20 rounded-md border border-line px-2 py-1.5 text-right text-sm focus:border-navy-2 focus:outline-none disabled:bg-paper-soft disabled:text-muted"
         />
-        <span className="ml-1 text-sm text-muted-soft">%</span>
+        <span className="ml-1 text-sm text-caption">%</span>
       </div>
     </div>
   );
@@ -477,7 +477,7 @@ function AssumptionsCard({
             {saving ? "Saving…" : "Save"}
           </button>
         ) : (
-          <span className="text-[11px] text-muted-soft">Set by your advisor</span>
+          <span className="text-[11px] text-caption">Set by your advisor</span>
         )}
       </div>
 
@@ -488,7 +488,7 @@ function AssumptionsCard({
         <PercentInput label="Finance fee" value={a.financeFee} onChange={(v) => setA({ ...a, financeFee: v })} disabled={!isAdmin} />
       </div>
 
-      {saveState.error ? <p className="mt-2 text-sm text-red-600">{saveState.error}</p> : null}
+      {saveState.error ? <p className="mt-2 text-sm text-loss">{saveState.error}</p> : null}
       {saveState.ok && saveState.message ? <p className="mt-2 text-sm text-brand-700">{saveState.message}</p> : null}
     </form>
   );

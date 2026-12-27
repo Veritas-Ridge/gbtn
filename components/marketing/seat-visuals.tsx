@@ -12,12 +12,12 @@ function CashForecast() {
           <div key={i} className="grid grid-rows-[78%_22%]" style={{ "--i": i } as React.CSSProperties}>
             <div className="flex items-end border-b border-cream/40">
               {v > 0 ? (
-                <div className="bar w-full rounded-t-[2px] bg-cream" style={{ height: `${(v / 66) * 100}%` }} />
+                <div className="bar w-full rounded-t-[2px] bg-profit-bright" style={{ height: `${(v / 66) * 100}%` }} />
               ) : null}
             </div>
             <div>
               {v < 0 ? (
-                <div className="bar bar-down w-full rounded-b-[2px] bg-[#e0475e]" style={{ height: `${(-v / 18) * 100}%` }} />
+                <div className="bar bar-down w-full rounded-b-[2px] bg-loss-bright" style={{ height: `${(-v / 18) * 100}%` }} />
               ) : null}
             </div>
           </div>
@@ -50,7 +50,7 @@ function Scorecard() {
             </div>
             <div className="mt-3 h-1.5 rounded-full bg-cream/15" aria-hidden="true">
               <div
-                className={`bar bar-across h-full rounded-full ${r.late ? "bg-[#e0475e]" : "bg-cream"}`}
+                className={`bar bar-across h-full rounded-full ${r.late ? "bg-loss-bright" : "bg-profit-bright"}`}
                 style={{ width: `${r.done * 100}%` }}
               />
             </div>

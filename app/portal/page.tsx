@@ -36,10 +36,10 @@ function DeltaBadge({
   const good = flat ? null : up === goodUp;
   const color =
     good == null
-      ? "bg-paper-soft text-muted-soft"
+      ? "bg-paper-soft text-caption"
       : good
-        ? "bg-emerald-50 text-emerald-700"
-        : "bg-red-50 text-red-700";
+        ? "bg-profit-tint text-profit"
+        : "bg-loss-tint text-loss";
   const arrow = flat ? "→" : up ? "▲" : "▼";
   const text =
     unit === "$"
@@ -67,7 +67,7 @@ function StatCard({
 }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-soft">
+      <p className="text-xs font-semibold uppercase tracking-wide text-caption">
         {label}
       </p>
       <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -102,15 +102,15 @@ function Sparkline({ values }: { values: number[] }) {
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-12 w-full" aria-hidden="true">
       <defs>
         <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#9e2335" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#9e2335" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--color-steel)" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="var(--color-steel)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={area} fill="url(#spark)" />
       <path
         d={line}
         fill="none"
-        stroke="#9e2335"
+        stroke="var(--color-steel)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -121,9 +121,9 @@ function Sparkline({ values }: { values: number[] }) {
 }
 
 const SEV_DOT: Record<string, string> = {
-  critical: "bg-red-500",
-  warn: "bg-amber-500",
-  good: "bg-brand-500",
+  critical: "bg-loss",
+  warn: "bg-watch",
+  good: "bg-profit",
 };
 
 export default async function PortalHome({
@@ -314,7 +314,7 @@ export default async function PortalHome({
               eyebrow={runEyebrow}
               aside={
                 <>
-                  <span className="text-xs text-muted-soft">This month · {latest.label}</span>
+                  <span className="text-xs text-caption">This month · {latest.label}</span>
                   <Link href={finHref} className="text-xs font-semibold text-brand-700 hover:underline">
                     Full dashboard →
                   </Link>
@@ -368,7 +368,7 @@ export default async function PortalHome({
                   <div className="rounded-2xl border border-line bg-white p-6 ring-soft lg:col-span-2">
                     <div className="flex items-baseline justify-between">
                       <h3 className="text-sm font-bold text-ink">Revenue trend</h3>
-                      <span className="text-xs text-muted-soft">
+                      <span className="text-xs text-caption">
                         {periods[0].label} – {latest.label}
                       </span>
                     </div>
@@ -378,15 +378,15 @@ export default async function PortalHome({
                     {ytd && (
                       <dl className="mt-5 grid grid-cols-3 gap-4 border-t border-line pt-4">
                         <div>
-                          <dt className="text-xs text-muted-soft">YTD revenue</dt>
+                          <dt className="text-xs text-caption">YTD revenue</dt>
                           <dd className="mt-0.5 text-lg font-bold text-ink">{money(ytd.revenue)}</dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-muted-soft">YTD gross margin</dt>
+                          <dt className="text-xs text-caption">YTD gross margin</dt>
                           <dd className="mt-0.5 text-lg font-bold text-ink">{percent(ytd.grossMargin)}</dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-muted-soft">YTD EBITDA</dt>
+                          <dt className="text-xs text-caption">YTD EBITDA</dt>
                           <dd className="mt-0.5 text-lg font-bold text-ink">{money(ytd.ebitda)}</dd>
                         </div>
                       </dl>
@@ -408,7 +408,7 @@ export default async function PortalHome({
                             <div>
                               <p className="text-sm font-semibold text-ink">{f.title}</p>
                               <p className="text-xs text-muted">
-                                {f.current} <span className="text-muted-soft">vs {f.target}</span>
+                                {f.current} <span className="text-caption">vs {f.target}</span>
                               </p>
                             </div>
                           </li>

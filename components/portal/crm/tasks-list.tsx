@@ -55,7 +55,7 @@ export function TasksList({ tasks }: { tasks: CrmTaskJoined[] }) {
                   className="h-4 w-4"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold ${t.status === "done" ? "text-muted-soft line-through" : "text-ink"}`}>
+                  <p className={`text-sm font-semibold ${t.status === "done" ? "text-caption line-through" : "text-ink"}`}>
                     {t.title}
                   </p>
                   {t.contact ? (
@@ -69,7 +69,7 @@ export function TasksList({ tasks }: { tasks: CrmTaskJoined[] }) {
                 </div>
                 {t.priority === "high" ? <Badge tone="red">high</Badge> : null}
                 {t.due_at ? (
-                  <span className={`shrink-0 text-xs ${overdue ? "font-semibold text-brand-700" : "text-muted-soft"}`}>
+                  <span className={`shrink-0 text-xs ${overdue ? "font-semibold text-brand-700" : "text-caption"}`}>
                     {relativeTime(t.due_at)}
                   </span>
                 ) : null}

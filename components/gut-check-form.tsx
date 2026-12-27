@@ -23,9 +23,9 @@ import {
 const initial: GutCheckState = {};
 
 const field =
-  "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-muted-soft focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-caption focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
 const labelCls = "mb-1.5 block text-sm font-medium text-ink";
-const hintCls = "font-normal text-muted-soft";
+const hintCls = "font-normal text-caption";
 
 function Label({ htmlFor, children, optional }: { htmlFor: string; children: ReactNode; optional?: boolean }) {
   return (
@@ -277,12 +277,12 @@ export function GutCheckForm() {
           </span>
         </label>
 
-        {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+        {state.error ? <p className="text-sm text-loss">{state.error}</p> : null}
 
         <button
           type="submit"
           disabled={pending}
-          className="font-label bg-gradient-brand inline-flex min-h-12 items-center justify-center rounded-md px-6 py-3 text-base font-medium text-white ring-soft transition-all hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60 disabled:hover:translate-y-0"
+          className="font-label inline-flex bg-profit min-h-12 items-center justify-center rounded-md px-6 py-3 text-base font-medium text-white ring-soft transition-all hover:-translate-y-0.5 hover:bg-profit-hover disabled:opacity-60 disabled:hover:translate-y-0"
         >
           {pending ? "Sending…" : `Get my ${GUT_CHECK.name}`}
         </button>

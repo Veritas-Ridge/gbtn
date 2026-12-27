@@ -43,7 +43,7 @@ export function ClientCarousel() {
                   target="_blank"
                   rel="noopener noreferrer"
                   tabIndex={copy ? -1 : undefined}
-                  className="flex flex-col items-center text-ink/80 hover:text-crimson"
+                  className="flex flex-col items-center text-ink/80 hover:text-steel"
                 >
                   <span className="flex h-20 items-center gap-3">
                     {c.logo ? (

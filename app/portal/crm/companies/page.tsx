@@ -36,7 +36,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
             >
               <p className="text-base font-bold text-ink">{c.name}</p>
               <p className="mt-1 text-sm text-muted">{c.industry || c.domain || (c.client_id ? "Client" : "")}</p>
-              {c.phone ? <p className="mt-2 text-xs text-muted-soft">{c.phone}</p> : null}
+              {c.phone ? <p className="mt-2 text-xs text-caption">{c.phone}</p> : null}
             </Link>
           ))}
         </div>

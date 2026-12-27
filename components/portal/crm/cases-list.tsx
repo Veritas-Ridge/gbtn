@@ -61,7 +61,7 @@ export function CasesList({
             return (
               <li key={c.id} className="flex items-center gap-3 px-5 py-3.5">
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold ${c.status === "closed" ? "text-muted-soft line-through" : "text-ink"}`}>
+                  <p className={`text-sm font-semibold ${c.status === "closed" ? "text-caption line-through" : "text-ink"}`}>
                     {c.title}
                   </p>
                   {c.contact ? (
@@ -78,7 +78,7 @@ export function CasesList({
                 </Badge>
                 {c.priority === "high" ? <Badge tone="red">high</Badge> : null}
                 {c.due_at ? (
-                  <span className={`shrink-0 text-xs ${overdue ? "font-semibold text-brand-700" : "text-muted-soft"}`}>
+                  <span className={`shrink-0 text-xs ${overdue ? "font-semibold text-brand-700" : "text-caption"}`}>
                     {relativeTime(c.due_at)}
                   </span>
                 ) : null}

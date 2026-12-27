@@ -9,7 +9,7 @@ import { inlineRuns, type Block, type RenderedDoc } from "@/lib/crm/agreements/m
 function marked(text: string): ReactNode[] {
   return text.split(/(\{\{[^}]*\}\}|\$?\[[^\]\n]{0,80}\])/).filter(Boolean).map((s, i) =>
     /^(\{\{|\$?\[)/.test(s) ? (
-      <mark key={i} className="rounded bg-amber-200 px-1 text-ink">
+      <mark key={i} className="rounded bg-watch-tint px-1 text-ink">
         {s.startsWith("{{") ? s.replace(/[{}]/g, "").trim().replace(/_/g, " ") : s}
       </mark>
     ) : (

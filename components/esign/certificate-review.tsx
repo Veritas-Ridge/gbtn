@@ -118,11 +118,11 @@ export function OriginalFileCard({
           {busy ? "Preparing…" : "Download original"}
         </button>
         {!opened ? (
-          <p className="text-xs text-muted-soft">You haven&apos;t opened the original yet.</p>
+          <p className="text-xs text-caption">You haven&apos;t opened the original yet.</p>
         ) : null}
       </div>
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-loss">
           {error}
         </p>
       ) : null}

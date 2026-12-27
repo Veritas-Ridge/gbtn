@@ -157,7 +157,7 @@ export function PortalNav({
             </span>
             <span className="flex flex-col leading-none">
               <span className="text-[14px] font-bold tracking-tight text-ink">GBTN Portal</span>
-              <span className="text-[11px] text-muted-soft">Growth by the Numbers</span>
+              <span className="text-[11px] text-caption">Growth by the Numbers</span>
             </span>
           </Link>
 
@@ -188,7 +188,7 @@ export function PortalNav({
           </nav>
 
           <div className="mt-auto border-t border-line pt-4">
-            <p className="truncate px-3 text-xs text-muted-soft" title={userEmail}>
+            <p className="truncate px-3 text-xs text-caption" title={userEmail}>
               {userEmail}
             </p>
             <form action="/auth/signout" method="post" className="mt-2">

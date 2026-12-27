@@ -57,7 +57,7 @@ export function TwilioForm({ configured }: { configured: boolean }) {
           </Field>
         </div>
         <ErrorText>{error}</ErrorText>
-        {msg ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">{msg}</p> : null}
+        {msg ? <p className="rounded-lg bg-profit-tint px-3 py-2 text-xs font-medium text-profit">{msg}</p> : null}
         <div className="flex justify-end">
           <Button onClick={submit} disabled={pending}>
             {pending ? "Saving…" : "Save Twilio"}
@@ -103,7 +103,7 @@ export function CallRailForm({ configured }: { configured: boolean }) {
           <TextInput value={f.accountId} onChange={set("accountId")} placeholder="ACC…" />
         </Field>
         <ErrorText>{error}</ErrorText>
-        {msg ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">{msg}</p> : null}
+        {msg ? <p className="rounded-lg bg-profit-tint px-3 py-2 text-xs font-medium text-profit">{msg}</p> : null}
         <div className="flex justify-end">
           <Button onClick={submit} disabled={pending}>
             {pending ? "Saving…" : "Save CallRail"}
@@ -164,7 +164,7 @@ export function MicrosoftForm({ configured, redirectUri }: { configured: boolean
           <TextInput type="password" value={f.clientSecret} onChange={set("clientSecret")} autoComplete="off" />
         </Field>
         <ErrorText>{error}</ErrorText>
-        {msg ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700" role="status">{msg}</p> : null}
+        {msg ? <p className="rounded-lg bg-profit-tint px-3 py-2 text-xs font-medium text-profit" role="status">{msg}</p> : null}
         <div className="flex justify-end">
           <Button onClick={submit} disabled={pending}>{pending ? "Saving…" : "Save Microsoft"}</Button>
         </div>
@@ -235,7 +235,7 @@ export function CalendlyForm({ status }: { status: CalendlyStatus }) {
           : "Puts every booked call on the contact's timeline and opens a deal for new prospects."}
       </p>
       <div className="flex flex-col gap-3">
-        {note ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">{note}</p> : null}
+        {note ? <p className="rounded-lg bg-watch-tint px-3 py-2 text-xs font-medium text-watch">{note}</p> : null}
         <Field
           label="Personal access token"
           hint={saved ? "leave blank to reconnect with the saved one" : "Calendly → Integrations → API and webhooks"}
@@ -253,7 +253,7 @@ export function CalendlyForm({ status }: { status: CalendlyStatus }) {
           encrypted.
         </p>
         <ErrorText>{error}</ErrorText>
-        {msg ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">{msg}</p> : null}
+        {msg ? <p className="rounded-lg bg-profit-tint px-3 py-2 text-xs font-medium text-profit">{msg}</p> : null}
         <div className="flex justify-end gap-2">
           {saved ? (
             <Button variant="ghost" onClick={disconnect} disabled={pending}>

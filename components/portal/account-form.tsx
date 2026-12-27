@@ -11,11 +11,11 @@ import {
 const initial: AccountState = {};
 
 const field =
-  "w-full rounded-md border border-line bg-white px-4 py-2.5 text-sm text-ink placeholder:text-muted-soft focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "w-full rounded-md border border-line bg-white px-4 py-2.5 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
 const labelCls = "mb-1.5 block text-sm font-medium text-ink";
 
 function Feedback({ state }: { state: AccountState }) {
-  if (state.error) return <p className="text-sm text-red-600">{state.error}</p>;
+  if (state.error) return <p className="text-sm text-loss">{state.error}</p>;
   if (state.ok && state.message)
     return <p className="text-sm text-brand-700">{state.message}</p>;
   return null;

@@ -287,7 +287,7 @@ export function FieldBox({
         {field.required ? null : <span className="font-normal opacity-80">optional</span>}
       </div>
       {badge ? (
-        <div className="pointer-events-none absolute left-0 top-full mt-0.5 whitespace-nowrap rounded bg-amber-100 px-1 py-px text-[10px] font-semibold text-amber-900 ring-1 ring-amber-300">
+        <div className="pointer-events-none absolute left-0 top-full mt-0.5 whitespace-nowrap rounded bg-watch-tint px-1 py-px text-[10px] font-semibold text-watch ring-1 ring-watch/30">
           {badge}
         </div>
       ) : null}
@@ -315,7 +315,7 @@ export function FieldBox({
               e.stopPropagation();
               onDelete();
             }}
-            className="absolute -right-3 -top-3 grid h-6 w-6 place-items-center rounded-full border border-line bg-white text-muted shadow hover:text-red-600 pointer-coarse:h-11 pointer-coarse:w-11"
+            className="absolute -right-3 -top-3 grid h-6 w-6 place-items-center rounded-full border border-line bg-white text-muted shadow hover:text-loss pointer-coarse:h-11 pointer-coarse:w-11"
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

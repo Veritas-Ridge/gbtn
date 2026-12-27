@@ -51,7 +51,7 @@ export function OpsReportsNav() {
             title={r.blurb}
             className={`font-label whitespace-nowrap border-b-2 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
               active
-                ? "border-crimson text-ink"
+                ? "border-steel text-ink"
                 : "border-transparent text-muted hover:border-line hover:text-ink"
             }`}
           >

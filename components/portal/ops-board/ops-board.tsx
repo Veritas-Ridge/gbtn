@@ -234,7 +234,7 @@ export function OpsBoard({
             >
               <div className="mb-2 flex items-center justify-between px-1">
                 <span className="text-sm font-bold text-ink">{column.label}</span>
-                <span className="text-xs text-muted-soft">{cards.length}</span>
+                <span className="text-xs text-caption">{cards.length}</span>
               </div>
               <div className="flex min-h-40 flex-col gap-2">
                 {cards.map((item) => (
@@ -253,7 +253,7 @@ export function OpsBoard({
                   />
                 ))}
                 {cards.length === 0 ? (
-                  <p className="px-1 py-4 text-center text-xs text-muted-soft">Drop cards here</p>
+                  <p className="px-1 py-4 text-center text-xs text-caption">Drop cards here</p>
                 ) : null}
               </div>
             </div>
@@ -480,22 +480,22 @@ function Card({
       </div>
       {item.next_action ? (
         <p className="mt-2 text-sm text-ink">
-          <span className="text-muted-soft">Next · </span>
+          <span className="text-caption">Next · </span>
           {item.next_action}
         </p>
       ) : null}
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         {item.due_on ? (
-          <span className={overdue ? "font-semibold text-red-700" : "text-muted"}>
+          <span className={overdue ? "font-semibold text-loss" : "text-muted"}>
             Due {formatBoardDate(item.due_on)}
             {overdue ? " · Overdue" : ""}
           </span>
         ) : null}
-        {item.source ? <span className="text-muted-soft">{item.source}</span> : null}
+        {item.source ? <span className="text-caption">{item.source}</span> : null}
       </div>
-      {item.notes ? <p className="mt-2 line-clamp-2 text-xs text-muted-soft">{item.notes}</p> : null}
+      {item.notes ? <p className="mt-2 line-clamp-2 text-xs text-caption">{item.notes}</p> : null}
       {item.status === "done" && item.completed_at ? (
-        <p className="mt-2 text-[11px] text-muted-soft">{completedLabel(item.completed_at)}</p>
+        <p className="mt-2 text-[11px] text-caption">{completedLabel(item.completed_at)}</p>
       ) : null}
       <div className="mt-3 flex items-center gap-2 border-t border-line/60 pt-2">
         <label className="flex min-w-0 flex-1 items-center gap-1.5 text-[11px] font-medium text-muted">
@@ -606,7 +606,7 @@ function CardModal({
             </Select>
           </Field>
         ) : (
-          <p className="text-xs text-muted-soft">New cards start in Inbox.</p>
+          <p className="text-xs text-caption">New cards start in Inbox.</p>
         )}
         <Field
           label="Owner"

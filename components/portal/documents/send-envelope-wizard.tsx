@@ -379,7 +379,7 @@ export function SendEnvelopeWizard({
                 <span
                   aria-current={step === s.n ? "step" : undefined}
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold ${
-                    step === s.n ? "bg-brand-50 text-brand-700" : step > s.n ? "text-ink" : "text-muted-soft"
+                    step === s.n ? "bg-brand-50 text-brand-700" : step > s.n ? "text-ink" : "text-caption"
                   }`}
                 >
                   <span className="grid h-5 w-5 place-items-center rounded-full border border-current text-[10px]">
@@ -424,8 +424,8 @@ export function SendEnvelopeWizard({
                         l.url === null
                           ? "bg-paper-soft text-muted"
                           : l.emailed
-                            ? "bg-emerald-50 text-emerald-800"
-                            : "bg-red-50 text-red-700"
+                            ? "bg-profit-tint text-profit"
+                            : "bg-loss-tint text-loss"
                       }`}
                     >
                       {l.url === null
@@ -452,7 +452,7 @@ export function SendEnvelopeWizard({
             <div className="mx-auto max-w-2xl space-y-5">
               <p
                 className={`rounded-lg px-3 py-2 text-xs ${
-                  uploaderIsStaff ? "bg-white text-muted" : "bg-amber-50 text-amber-900"
+                  uploaderIsStaff ? "bg-white text-muted" : "bg-watch-tint text-watch"
                 }`}
               >
                 Uploaded by {uploader?.name ?? "unknown"} ({uploaderKind})
@@ -510,7 +510,7 @@ export function SendEnvelopeWizard({
               </div>
 
               {eligibility.ok ? null : (
-                <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{eligibility.reason}</p>
+                <p className="rounded-lg bg-loss-tint px-3 py-2 text-xs font-medium text-loss">{eligibility.reason}</p>
               )}
 
               {chosenType ? (
@@ -552,8 +552,8 @@ export function SendEnvelopeWizard({
                   {preparing ? (
                     <p className="py-16 text-center text-sm text-muted">Checking the file…</p>
                   ) : prepareError ? (
-                    <div className="rounded-xl border border-red-200 bg-white p-5 text-center">
-                      <p className="text-sm font-medium text-red-700">{prepareError}</p>
+                    <div className="rounded-xl border border-loss/30 bg-white p-5 text-center">
+                      <p className="text-sm font-medium text-loss">{prepareError}</p>
                       <button
                         type="button"
                         onClick={() => void prepare()}
@@ -572,9 +572,9 @@ export function SendEnvelopeWizard({
                         {source.fileName} · {source.extension.replace(/^\./, "").toUpperCase()} ·{" "}
                         {source.contentTypeSniffed}
                       </p>
-                      <p className="break-all font-mono text-[11px] text-muted-soft">SHA-256 {source.sha256}</p>
+                      <p className="break-all font-mono text-[11px] text-caption">SHA-256 {source.sha256}</p>
                       {modeProblem ? (
-                        <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{modeProblem}</p>
+                        <p className="rounded-lg bg-loss-tint px-3 py-2 text-xs font-medium text-loss">{modeProblem}</p>
                       ) : null}
                     </div>
                   ) : null}
@@ -608,7 +608,7 @@ export function SendEnvelopeWizard({
       {/* Footer */}
       <div className="border-t border-line bg-white px-4 py-3 sm:px-6">
         {error ? (
-          <p className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{error}</p>
+          <p className="mb-2 rounded-lg bg-loss-tint px-3 py-2 text-xs font-medium text-loss">{error}</p>
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="min-w-0 text-xs text-muted">

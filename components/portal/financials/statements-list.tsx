@@ -39,12 +39,12 @@ export function StatementsList({ statements }: { statements: StatementRow[] }) {
                 {s.statement_type === "pl" ? "P&L" : "Balance Sheet"}
               </span>
               <span className="text-sm font-medium text-ink">{s.period_label}</span>
-              <span className="text-xs text-muted-soft">{formatDate(s.created_at)}</span>
+              <span className="text-xs text-caption">{formatDate(s.created_at)}</span>
             </div>
             <button
               onClick={() => remove(s.id)}
               disabled={pending}
-              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-loss-tint hover:text-loss disabled:opacity-50"
             >
               Delete
             </button>

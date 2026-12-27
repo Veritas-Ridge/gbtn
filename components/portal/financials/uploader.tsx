@@ -134,7 +134,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
         </button>
       </div>
 
-      {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="mt-3 text-sm text-loss">{error}</p> : null}
 
       {/* Step 1 — upload form */}
       {(step === "form" || step === "parsing") && (
@@ -162,7 +162,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-ink">
-                Period end <span className="text-muted-soft">(optional)</span>
+                Period end <span className="text-caption">(optional)</span>
               </label>
               <input
                 type="date"
@@ -174,7 +174,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-ink">
-              File <span className="text-muted-soft">(.xlsx, .xls, or .csv export)</span>
+              File <span className="text-caption">(.xlsx, .xls, or .csv export)</span>
             </label>
             <input
               ref={inputRef}
@@ -222,7 +222,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
 
           <div className="mt-4 max-h-[28rem] overflow-auto rounded-xl border border-line">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-paper-soft text-xs uppercase tracking-wide text-muted-soft">
+              <thead className="sticky top-0 bg-paper-soft text-xs uppercase tracking-wide text-caption">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">Line item</th>
                   <th className="px-4 py-2.5 text-right font-medium">Amount</th>
