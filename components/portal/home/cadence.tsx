@@ -1,15 +1,15 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Cadence, CadencePhase, CadenceOnboarding } from "@/lib/engagements/portal-model";
+import type { Cadence, CadencePhase } from "@/lib/engagements/portal-model";
 import { HomeSection, Pill, SoftNote } from "./section";
 
 // Cadence: what is happening now and what comes next, read from the existing
-// 0029 phases, deliverables and onboarding checklist. Read-only — there is no
+// 0029 phases, and deliverables. The open work itself is
+// listed in the scoreboard cards above. Read-only — there is no
 // phase editor in Phase 2.
 
 const CARD = "rounded-2xl border border-line bg-white p-6 ring-soft";
 const EYEBROW = "text-xs font-semibold uppercase tracking-wide text-caption";
-const COLS: Record<number, string> = { 1: "", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3" };
+const COLS: Record<number, string> = { 1: "", 2: "lg:grid-cols-2" };
 
 const EMPTY_TITLE = "Cadence will show here once phases are set";
 const EMPTY_CLIENT_BODY =
@@ -23,16 +23,9 @@ function plural(n: number, one: string, many: string): string {
 export function CadenceSection({
   cadence,
   showStaffDetail,
-  showOnboardingItems,
-  documentsHref,
-  clientId,
 }: {
   cadence: Cadence;
   showStaffDetail: boolean;
-  /** Item names and categories — financials capability only. */
-  showOnboardingItems: boolean;
-  documentsHref: string | null;
-  clientId: string;
 }) {
   const { current } = cadence;
   // Staff see the Advantage OS module; clients keep the plain label.
@@ -56,19 +49,6 @@ export function CadenceSection({
   if (cadence.phaseCount > 0 && !cadence.allPhasesComplete && !cadence.phasesFailed && current) {
     cards.push(<PhaseNextCard key="next" cadence={cadence} current={current} />);
   }
-  if (cadence.onboarding) {
-    cards.push(
-      <OnboardingCard
-        key="onboarding"
-        onboarding={cadence.onboarding}
-        showStaffDetail={showStaffDetail}
-        showItems={showOnboardingItems}
-        documentsHref={documentsHref}
-        clientId={clientId}
-      />
-    );
-  }
-
   return (
     <HomeSection id="home-cadence" eyebrow={eyebrow} aside={aside}>
       <div className={`grid gap-4 ${COLS[cards.length] ?? ""}`}>{cards}</div>
@@ -106,45 +86,10 @@ function PhaseNowCard({ cadence, showStaffDetail }: { cadence: Cadence; showStaf
       {c.dateLabel ? <p className="mt-0.5 text-xs text-muted">{c.dateLabel}</p> : null}
       {c.purpose ? <p className="mt-3 line-clamp-3 text-sm text-muted">{c.purpose}</p> : null}
 
-      {cadence.deliverables !== null ? (
-        <div className="mt-4 border-t border-line pt-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-caption">
-            <span>{cadence.deliverablesIncludeEarlier ? "Open deliverables (incl. earlier phases)" : "Open deliverables"}</span>
-            {c.deliverableTotal > 0 ? (
-              <span>
-                Phase {c.ordinal}: {c.deliverableDone} of {c.deliverableTotal} delivered
-              </span>
-            ) : null}
-          </div>
-          {cadence.deliverables.length > 0 ? (
-            <ul className="mt-2 space-y-2">
-              {cadence.deliverables.map((d) => (
-                <li key={d.id} className="flex items-start justify-between gap-3">
-                  <span className="text-sm text-ink">
-                    {d.name}
-                    {!d.inCurrentPhase ? (
-                      <span className="ml-1 text-xs text-caption">· Phase {d.phaseOrdinal}</span>
-                    ) : null}
-                  </span>
-                  {d.dueLabel === null ? null : d.overdue ? (
-                    <Pill tone="alert">{d.dueLabel}</Pill>
-                  ) : (
-                    <span className="shrink-0 text-xs text-caption">{d.dueLabel}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-sm text-muted">
-              {c.deliverableTotal === 0
-                ? "No deliverables listed for this phase yet."
-                : "Every deliverable in this phase has been delivered."}
-            </p>
-          )}
-          {cadence.moreDeliverables > 0 ? (
-            <p className="mt-2 text-xs text-caption">+{cadence.moreDeliverables} more open</p>
-          ) : null}
-        </div>
+      {cadence.deliverables !== null && c.deliverableTotal > 0 ? (
+        <p className="mt-4 text-sm text-muted">
+          {c.deliverableDone} of {c.deliverableTotal} delivered
+        </p>
       ) : null}
     </div>
   );
@@ -179,101 +124,6 @@ function PhaseNextCard({ cadence, current }: { cadence: Cadence; current: Cadenc
           {plural(n.deliverableTotal, "deliverable", "deliverables")} planned
         </p>
       ) : null}
-    </div>
-  );
-}
-
-function OnboardingCard({
-  onboarding: o,
-  showStaffDetail,
-  showItems,
-  documentsHref,
-  clientId,
-}: {
-  onboarding: CadenceOnboarding;
-  showStaffDetail: boolean;
-  showItems: boolean;
-  documentsHref: string | null;
-  clientId: string;
-}) {
-  if (o.open === 0) {
-    return (
-      <div className={CARD}>
-        <p className={EYEBROW}>Onboarding</p>
-        <p className="mt-2 text-sm text-muted">
-          Onboarding complete — all {o.totalIsCapped ? "500+" : o.total} items received or waived.
-        </p>
-      </div>
-    );
-  }
-
-  const split = [
-    o.openClient > 0 ? `${o.openClient} ${showStaffDetail ? "waiting on client" : "with your team"}` : null,
-    o.openGbtn > 0 ? `${o.openGbtn} with GBTN` : null,
-  ]
-    .filter((s): s is string => s !== null)
-    .join(" · ");
-
-  const chips = [
-    ["Day 1", o.byPriority.day_1],
-    ["Week 1", o.byPriority.week_1],
-    ["Week 2", o.byPriority.week_2],
-    ["Unscheduled", o.byPriority.unscheduled],
-  ] as const;
-
-  return (
-    <div className={CARD}>
-      <p className={EYEBROW}>Onboarding</p>
-      <p className="mt-2 text-3xl font-bold tracking-tight text-ink">
-        <span className="text-gradient">{o.open}</span>{" "}
-        <span className="text-base font-medium text-muted">
-          of {o.totalIsCapped ? "500+" : o.total} outstanding
-        </span>
-      </p>
-      {split ? <p className="mt-1 text-xs text-caption">{split}</p> : null}
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {chips
-          .filter(([, count]) => count > 0)
-          .map(([label, count]) => (
-            <Pill key={label} tone="neutral">
-              {label} · {count}
-            </Pill>
-          ))}
-      </div>
-
-      {showItems ? (
-        <>
-          <ul className="mt-4 space-y-2.5">
-            {o.top.map((t) => (
-              <li key={t.id}>
-                <p className="text-sm text-ink">{t.item}</p>
-                {t.category || t.priorityLabel ? (
-                  <p className="mt-0.5 text-xs text-caption">
-                    {[t.category, t.priorityLabel].filter(Boolean).join(" · ")}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          {o.more > 0 ? <p className="mt-2 text-xs text-caption">+{o.more} more</p> : null}
-          <Link
-            href={`/portal/onboarding?client=${encodeURIComponent(clientId)}`}
-            className="mt-3 mr-4 inline-block text-xs font-semibold text-brand-700 hover:underline"
-          >
-            {showStaffDetail ? "See the full list" : "See the full list and mark items done"} →
-          </Link>
-          {documentsHref ? (
-            <Link
-              href={documentsHref}
-              className="mt-3 inline-block text-xs font-semibold text-brand-700 hover:underline"
-            >
-              Share files in Documents →
-            </Link>
-          ) : null}
-        </>
-      ) : (
-        <p className="mt-3 text-xs text-caption">Your finance lead can see the full request list.</p>
-      )}
     </div>
   );
 }

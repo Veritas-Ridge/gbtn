@@ -1,129 +1,27 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession, getActiveClient, sessionCan } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell, NoClientState } from "@/components/portal/ui";
 import { loadFinancialItems, periodsFrom } from "@/lib/financials/source";
-import { aggregatePL, money, percent, ratio } from "@/lib/financials/metrics";
+import { buildScoreboard } from "@/lib/financials/scoreboard";
 import { analyze } from "@/lib/financials/analysis";
-import { canSeeNav, NAV_CAPABILITY, visibleDocumentCategories } from "@/lib/permissions";
+import { canSeeNav } from "@/lib/permissions";
 import { loadPortalHomeEngagement } from "@/lib/engagements/portal";
 import {
   arizonaToday,
   EMPTY_HOME_ENGAGEMENT,
   type PortalHomeEngagement,
 } from "@/lib/engagements/portal-model";
-import { HomeSection, SoftNote } from "@/components/portal/home/section";
+import { SoftNote } from "@/components/portal/home/section";
 import { EngagementStrip } from "@/components/portal/home/engagement-strip";
 import { CadenceSection } from "@/components/portal/home/cadence";
-import { ProveRail, type ProveItem } from "@/components/portal/home/prove-rail";
-import type { ReactNode } from "react";
+import { FixFirstCard, ComingCard, MarginHero, ScoreTiles, WaitingCard } from "@/components/portal/home/scoreboard";
+import { DataSourceNote } from "@/components/portal/data-source-note";
 
-// ── Small presentational helpers (server components) ─────────────────────────
-
-function DeltaBadge({
-  value,
-  unit,
-  goodUp = true,
-}: {
-  value: number | null;
-  unit: "%" | "pts" | "$";
-  goodUp?: boolean;
-}) {
-  if (value == null || !Number.isFinite(value)) return null;
-  const flat = Math.abs(value) < (unit === "pts" ? 0.1 : unit === "$" ? 1 : 0.5);
-  const up = value > 0;
-  const good = flat ? null : up === goodUp;
-  const color =
-    good == null
-      ? "bg-paper-soft text-caption"
-      : good
-        ? "bg-profit-tint text-profit"
-        : "bg-loss-tint text-loss";
-  const arrow = flat ? "→" : up ? "▲" : "▼";
-  const text =
-    unit === "$"
-      ? money(Math.abs(value))
-      : `${Math.abs(value).toFixed(1)}${unit === "pts" ? " pts" : "%"}`;
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${color}`}
-    >
-      {arrow} {text}
-    </span>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  delta,
-  sub,
-}: {
-  label: string;
-  value: string;
-  delta?: ReactNode;
-  sub?: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-caption">
-        {label}
-      </p>
-      <div className="mt-2 flex items-baseline justify-between gap-2">
-        <p className="text-2xl font-bold tracking-tight text-ink">
-          <span className="text-gradient">{value}</span>
-        </p>
-        {delta}
-      </div>
-      {sub ? <p className="mt-0.5 text-xs text-muted">{sub}</p> : null}
-    </div>
-  );
-}
-
-function Sparkline({ values }: { values: number[] }) {
-  if (values.length < 2) return null;
-  const w = 240;
-  const h = 48;
-  const pad = 4;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  const pts = values.map((v, i) => {
-    const x = pad + (i / (values.length - 1)) * (w - 2 * pad);
-    const y = h - pad - ((v - min) / span) * (h - 2 * pad);
-    return [x, y] as const;
-  });
-  const line = pts
-    .map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`)
-    .join(" ");
-  const area = `${line} L${pts[pts.length - 1][0].toFixed(1)} ${h} L${pts[0][0].toFixed(1)} ${h} Z`;
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-12 w-full" aria-hidden="true">
-      <defs>
-        <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--color-steel)" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="var(--color-steel)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={area} fill="url(#spark)" />
-      <path
-        d={line}
-        fill="none"
-        stroke="var(--color-steel)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
-const SEV_DOT: Record<string, string> = {
-  critical: "bg-loss",
-  warn: "bg-watch",
-  good: "bg-profit",
+const CARD_COLS: Record<number, string> = {
+  1: "",
+  2: "md:grid-cols-2",
+  3: "lg:grid-cols-3",
 };
 
 export default async function PortalHome({
@@ -166,24 +64,11 @@ export default async function PortalHome({
   const showStaffDetail = Boolean(session?.isAdmin);
   const today = arizonaToday();
 
-  // The Prove rail's document count must match the Documents page, which hides
-  // Financials-category files from roles without the financials capability.
-  const docCats = visibleDocumentCategories(
-    session ? session.roles[activeClient.id] : null,
-    Boolean(session?.isAdmin)
-  );
-  let docCountQuery = supabase
-    .from("documents")
-    .select("*", { count: "exact", head: true })
-    .eq("client_id", activeClient.id);
-  if (!docCats.all) docCountQuery = docCountQuery.not("category", "in", `(${docCats.hidden.join(",")})`);
-
   // Financials: live QuickBooks history when the client has it, else the
   // month-end uploads. Only loaded when this viewer can see financials (the
   // sessionCan check above is this page's inline gate).
-  const [{ count: docCount }, finSrc, engagementHome] =
+  const [finSrc, engagementHome] =
     await Promise.all([
-      canSeeDocuments ? docCountQuery : Promise.resolve({ count: null as number | null }),
       canSeeFinancials ? loadFinancialItems(supabase, activeClient.id) : Promise.resolve(null),
       canViewWorkspace
         ? loadPortalHomeEngagement(activeClient.id, { today, viewerIsAdmin: showStaffDetail }).catch(
@@ -194,262 +79,77 @@ export default async function PortalHome({
 
   const periods = finSrc ? periodsFrom(finSrc) : [];
 
-  const firstName = session?.profile?.full_name?.split(" ")[0] ?? "there";
   const hasData = periods.length > 0;
-
-  const latest = periods[periods.length - 1];
-  const prev = periods.length > 1 ? periods[periods.length - 2] : null;
-  const pl = latest?.pl ?? null;
-  const bs = latest?.bs ?? null;
-
-  // YTD: aggregate P&L across periods in the latest period's calendar year.
-  const latestYear = latest?.periodEnd?.slice(0, 4) ?? null;
-  const ytdPls = periods
-    .filter((p) => (latestYear ? (p.periodEnd ?? "").slice(0, 4) === latestYear : true))
-    .map((p) => p.pl)
-    .filter((p): p is NonNullable<typeof p> => p != null);
-  const ytd = aggregatePL(ytdPls);
-
-  // Top focus areas straight from the analysis engine.
+  const board = buildScoreboard(periods);
   const focus = analyze(periods)
     .filter((f) => f.severity !== "good")
-    .slice(0, 3);
+    .slice(0, 2);
 
-  // Latest-month deltas vs the prior month.
-  const revDelta =
-    pl && prev?.pl && prev.pl.revenue
-      ? ((pl.revenue - prev.pl.revenue) / prev.pl.revenue) * 100
-      : null;
-  const gmDelta =
-    pl?.grossMargin != null && prev?.pl?.grossMargin != null
-      ? pl.grossMargin - prev.pl.grossMargin
-      : null;
-  const emDelta =
-    pl?.ebitdaMargin != null && prev?.pl?.ebitdaMargin != null
-      ? pl.ebitdaMargin - prev.pl.ebitdaMargin
-      : null;
-  const cashDelta =
-    bs && prev?.bs ? bs.cash - prev.bs.cash : null;
-
-  const finHref = `/portal/financials?client=${activeClient.id}`;
-  const docHref = `/portal/documents?client=${activeClient.id}`;
-  const vsPrev = prev ? `vs ${prev.label}` : undefined;
-
-  // Prove: one card per surface this viewer can actually open. Each uses the
-  // capability its target page passes to requireCapability, so none bounces.
-  const clientId = activeClient.id;
-  const q = `?client=${clientId}`;
-  const canOpen = (key: ProveItem["key"]): boolean => {
-    if (!session) return false;
-    const cap = NAV_CAPABILITY[key];
-    return cap === null || sessionCan(session, clientId, cap);
-  };
-  const proveItems: ProveItem[] = [];
-  if (canOpen("financials")) {
-    proveItems.push({
-      key: "financials",
-      href: `/portal/financials${q}`,
-      title: "Financials",
-      ...(hasData
-        ? { stat: String(periods.length), statLabel: periods.length === 1 ? "month tracked" : "months tracked" }
-        : {}),
-      body: hasData
-        ? "Monthly P&L, balance sheet and your top areas for improvement."
-        : "Your dashboards appear once month-end numbers are loaded.",
-    });
-  }
-  if (canOpen("documents")) {
-    proveItems.push({
-      key: "documents",
-      href: `/portal/documents${q}`,
-      title: "Documents",
-      stat: String(docCount ?? 0),
-      statLabel: docCount === 1 ? "file shared" : "files shared",
-      body: "Securely exchange statements, contracts, and reports.",
-    });
-  }
-  if (canOpen("briefing")) {
-    proveItems.push({
-      key: "briefing",
-      href: `/portal/briefing${q}`,
-      title: "CFO Briefing",
-      body: "Operations and financials, joined.",
-    });
-  }
-  if (canOpen("fpa")) {
-    proveItems.push({
-      key: "fpa",
-      href: `/portal/fpa${q}`,
-      title: "FP&A",
-      body: "Overhead and cost trends, month over month.",
-    });
-  }
-
-  const subtitle = canSeeFinancials
-    ? hasData
-      ? `${activeClient.name} · operating snapshot through ${latest.label}`
-      : `${activeClient.name} · your operating snapshot`
-    : `${activeClient.name} · engagement, cadence and documents`;
-  // Staff see the Advantage OS module names (Engage / Run / Prove); clients keep plain labels.
-  const runEyebrow = showStaffDetail ? "Run · Operating snapshot" : "Operating snapshot";
+  const q = `?client=${activeClient.id}`;
+  const finHref = `/portal/financials${q}`;
+  const ready = engagementHome.state === "ready" ? engagementHome : null;
+  const cards = (hasData ? 1 : 0) + (ready ? 2 : 0);
+  const subtitle = board
+    ? board.comparedWith
+      ? `${board.period}, compared with ${board.comparedWith}`
+      : board.period
+    : canSeeFinancials
+      ? "Your operating snapshot"
+      : "Your engagement and documents";
 
   return (
     <PortalShell>
-      <PortalHeader title={`Hi ${firstName}`} subtitle={subtitle} />
+      <PortalHeader title={activeClient.name} subtitle={subtitle} />
+      {finSrc ? <DataSourceNote src={finSrc} isAdmin={showStaffDetail} clientId={activeClient.id} /> : null}
 
-      <div className="mt-8 space-y-8">
-        {/* Engage */}
-        <EngagementStrip
-          data={engagementHome}
-          showStaffDetail={showStaffDetail}
-          clientId={activeClient.id}
-          clientName={activeClient.name}
-        />
-
-        {/* Run — financials capability only */}
-        {canSeeFinancials ? (
-          hasData ? (
-            <HomeSection
-              id="home-run"
-              eyebrow={runEyebrow}
-              aside={
-                <>
-                  <span className="text-xs text-caption">This month · {latest.label}</span>
-                  <Link href={finHref} className="text-xs font-semibold text-brand-700 hover:underline">
-                    Full dashboard →
-                  </Link>
-                </>
-              }
-            >
-              <div className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {pl && (
-                    <>
-                      <StatCard
-                        label="Revenue"
-                        value={money(pl.revenue)}
-                        delta={<DeltaBadge value={revDelta} unit="%" />}
-                        sub={vsPrev}
-                      />
-                      <StatCard
-                        label="Gross Margin"
-                        value={percent(pl.grossMargin)}
-                        delta={<DeltaBadge value={gmDelta} unit="pts" />}
-                        sub={`Gross profit ${money(pl.grossProfit)}`}
-                      />
-                      <StatCard
-                        label="EBITDA Margin"
-                        value={percent(pl.ebitdaMargin)}
-                        delta={<DeltaBadge value={emDelta} unit="pts" />}
-                        sub={`EBITDA ${money(pl.ebitda)}`}
-                      />
-                    </>
-                  )}
-                  {bs ? (
-                    <StatCard
-                      label="Cash"
-                      value={money(bs.cash)}
-                      delta={<DeltaBadge value={cashDelta} unit="$" />}
-                      sub={`Current ratio ${ratio(bs.currentRatio)}`}
-                    />
-                  ) : (
-                    pl && (
-                      <StatCard
-                        label="Net Income"
-                        value={money(pl.netIncome)}
-                        sub={vsPrev}
-                      />
-                    )
-                  )}
-                </div>
-
-                {/* Trend + YTD */}
-                <div className="grid gap-4 lg:grid-cols-3">
-                  <div className="rounded-2xl border border-line bg-white p-6 ring-soft lg:col-span-2">
-                    <div className="flex items-baseline justify-between">
-                      <h3 className="text-sm font-bold text-ink">Revenue trend</h3>
-                      <span className="text-xs text-caption">
-                        {periods[0].label} – {latest.label}
-                      </span>
-                    </div>
-                    <div className="mt-4">
-                      <Sparkline values={periods.map((p) => p.pl?.revenue ?? 0)} />
-                    </div>
-                    {ytd && (
-                      <dl className="mt-5 grid grid-cols-3 gap-4 border-t border-line pt-4">
-                        <div>
-                          <dt className="text-xs text-caption">YTD revenue</dt>
-                          <dd className="mt-0.5 text-lg font-bold text-ink">{money(ytd.revenue)}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-caption">YTD gross margin</dt>
-                          <dd className="mt-0.5 text-lg font-bold text-ink">{percent(ytd.grossMargin)}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs text-caption">YTD EBITDA</dt>
-                          <dd className="mt-0.5 text-lg font-bold text-ink">{money(ytd.ebitda)}</dd>
-                        </div>
-                      </dl>
-                    )}
-                  </div>
-
-                  {/* Top focus area */}
-                  <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
-                    <h3 className="text-sm font-bold text-ink">Where to focus</h3>
-                    {focus.length === 0 ? (
-                      <p className="mt-3 text-sm text-muted">
-                        Nothing flagged against our benchmarks — the numbers look healthy.
-                      </p>
-                    ) : (
-                      <ul className="mt-3 space-y-3">
-                        {focus.map((f) => (
-                          <li key={f.id} className="flex items-start gap-2.5">
-                            <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${SEV_DOT[f.severity]}`} />
-                            <div>
-                              <p className="text-sm font-semibold text-ink">{f.title}</p>
-                              <p className="text-xs text-muted">
-                                {f.current} <span className="text-caption">vs {f.target}</span>
-                              </p>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <Link href={finHref} className="mt-4 inline-block text-xs font-semibold text-brand-700 hover:underline">
-                      See the full breakdown →
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </HomeSection>
-          ) : (
-            <HomeSection id="home-run" eyebrow={runEyebrow}>
-              <SoftNote
-                title="No month-end numbers loaded yet"
-                body={
-                  showStaffDetail
-                    ? "Load the month-end (MRP) workbook on the Financials tab to build the snapshot."
-                    : "This month, the revenue trend, year to date and where to focus will appear here once your month-end numbers are loaded."
-                }
-                action={{ href: finHref, label: "Go to Financials →" }}
-              />
-            </HomeSection>
-          )
-        ) : null}
-
-        {/* Cadence — only when an engagement loaded */}
-        {engagementHome.state === "ready" ? (
-          <CadenceSection
-            cadence={engagementHome.cadence}
-            showStaffDetail={showStaffDetail}
-            showOnboardingItems={canSeeFinancials}
-            documentsHref={canSeeFinancials && canSeeDocuments ? docHref : null}
-            clientId={activeClient.id}
+      <div className="mt-6 space-y-4 sm:space-y-5">
+        {/* Financials capability only: periods is empty for everyone else. */}
+        {board ? (
+          <>
+            <MarginHero board={board} driversHref={`/portal/fpa${q}`} />
+            <ScoreTiles tiles={board.tiles} />
+          </>
+        ) : canSeeFinancials ? (
+          <SoftNote
+            title={hasData ? `No profit and loss for ${periods[periods.length - 1].label} yet` : "No month-end numbers loaded yet"}
+            body={
+              showStaffDetail
+                ? "Connect QuickBooks in Vantage, or load the month-end workbook on the Financials tab, to build the scoreboard."
+                : "Your margin, cash and what to fix first will show here once your month-end numbers are loaded."
+            }
+            action={{ href: finHref, label: "Go to Financials" }}
           />
         ) : null}
 
-        {/* Prove */}
-        <ProveRail items={proveItems} />
+        {cards > 0 ? (
+          <div className={`grid gap-4 ${CARD_COLS[cards]}`}>
+            {hasData ? <FixFirstCard findings={focus} measurable={board !== null && board.margin.tone !== "plain"} href={finHref} /> : null}
+            {ready ? (
+              <>
+                <WaitingCard
+                  cadence={ready.cadence}
+                  failed={ready.failed.includes("onboarding")}
+                  isStaff={showStaffDetail}
+                  showItems={canSeeFinancials}
+                  listHref={`/portal/onboarding${q}`}
+                  documentsHref={canSeeDocuments ? `/portal/documents${q}` : null}
+                />
+                <ComingCard cadence={ready.cadence} isStaff={showStaffDetail} />
+              </>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* The plan: which engagement, which phase, and staff's rung editor. */}
+        <div id="plan" className="scroll-mt-20 space-y-8 pt-5">
+          <EngagementStrip
+            data={engagementHome}
+            showStaffDetail={showStaffDetail}
+            clientId={activeClient.id}
+            clientName={activeClient.name}
+          />
+          {ready ? <CadenceSection cadence={ready.cadence} showStaffDetail={showStaffDetail} /> : null}
+        </div>
       </div>
     </PortalShell>
   );
