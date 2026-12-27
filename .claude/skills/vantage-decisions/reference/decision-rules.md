@@ -13,8 +13,8 @@ The math and limits behind each test in `scripts/decide.mjs`. If you change one,
 ## Shared terms
 - **Contribution margin %** = (revenue − direct job costs) ÷ revenue. This matches gross margin in the
   Vantage readout, where sales commissions and merchant fees sit in overhead.
-- **Usable cash** = bank balance − customer deposits on work not yet done − money owed for payroll
-  and sales taxes. An unused credit line is not cash.
+- **Usable cash** = bank balance − customer deposits on work not yet done − accrued payroll, payroll
+  taxes and sales tax owed. An unused credit line is not cash.
 - **Fixed monthly costs** = overhead + debt payments + owner draws + the direct cost that would not
   go away in a slow month. Keep each item in one place: an owner salary already in overhead is not
   also a draw.
@@ -37,6 +37,11 @@ useful version.
 
 Agree the actions at kickoff, before anyone is under pressure. This is a cushion check. It does not
 replace the 13 week forecast, which shows the week cash actually runs short.
+
+The portal's Vantage readout runs the same check from the books (`lib/vantage/cash.ts`; change the
+levels in both places). It counts all direct labor as fixed because the books cannot say how much would
+stop, and it estimates draws and loan principal from balance changes. Expect the skill's answer to
+differ when the owner gives you better inputs, and say which one you are quoting.
 
 ## hire
 Loaded cost = pay × (1 + burden %) + yearly tools, vehicle and software.
