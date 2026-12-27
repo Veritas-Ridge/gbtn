@@ -9,7 +9,7 @@ export function Container({
   className?: string;
 }) {
   return (
-    <div className={`mx-auto w-full max-w-6xl px-5 sm:px-8 ${className}`}>
+    <div className={`mx-auto w-full max-w-7xl px-5 sm:px-8 ${className}`}>
       {children}
     </div>
   );
@@ -25,7 +25,7 @@ export function Section({
   id?: string;
 }) {
   return (
-    <section id={id} className={`py-20 sm:py-28 ${className}`}>
+    <section id={id} className={`py-24 sm:py-36 ${className}`}>
       {children}
     </section>
   );
@@ -41,11 +41,10 @@ export function Eyebrow({
 }) {
   return (
     <span
-      className={`font-label inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] ${
+      className={`block text-lg font-medium italic ${
         dark ? "text-rose" : "text-crimson"
       }`}
     >
-      <span className={`h-px w-8 ${dark ? "bg-rose" : "bg-crimson"}`} />
       {children}
     </span>
   );
@@ -66,7 +65,7 @@ export function Button({
   className?: string;
 }) {
   const base =
-    "font-label inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2";
+    "font-label group/btn inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 py-3 text-base font-medium tracking-[0.01em] transition-[transform,background-color,border-color,filter] duration-200 active:translate-y-0 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2";
   const variants: Record<string, string> = {
     primary:
       "bg-gradient-brand text-cream ring-soft hover:brightness-110 hover:-translate-y-0.5",
@@ -78,7 +77,7 @@ export function Button({
     ghost:
       "text-ink border border-stone hover:border-navy-2 hover:text-navy-2 bg-white",
     light:
-      "bg-white/10 text-cream border border-white/20 backdrop-blur hover:bg-white/15",
+      "bg-stage/70 text-cream border border-cream/40 backdrop-blur-md hover:border-cream hover:bg-stage/90",
   };
   const classes = `${base} ${variants[variant]} ${className}`;
   if (download) {
@@ -98,7 +97,7 @@ export function Button({
 export function Arrow({ className = "" }: { className?: string }) {
   return (
     <svg
-      className={`h-4 w-4 ${className}`}
+      className={`h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1 ${className}`}
       viewBox="0 0 16 16"
       fill="none"
       aria-hidden="true"
@@ -149,11 +148,11 @@ export function SectionHeading({
 }) {
   return (
     <div
-      className={`max-w-2xl ${align === "center" ? "mx-auto text-center" : ""}`}
+      className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""}`}
     >
       {eyebrow ? <Eyebrow dark={dark}>{eyebrow}</Eyebrow> : null}
       <h2
-        className={`mt-5 text-balance text-3xl font-semibold leading-[1.12] sm:text-[2.6rem] ${
+        className={`text-balance text-[2.1rem] font-semibold leading-[1.08] tracking-[-0.02em] sm:text-5xl ${eyebrow ? "mt-3" : ""} ${
           dark ? "text-cream" : "text-navy-2"
         }`}
       >
@@ -161,7 +160,7 @@ export function SectionHeading({
       </h2>
       {intro ? (
         <p
-          className={`mt-4 text-lg leading-relaxed ${
+          className={`mt-5 max-w-2xl text-lg leading-relaxed ${align === "center" ? "mx-auto" : ""} ${
             dark ? "text-cream/70" : "text-muted"
           }`}
         >

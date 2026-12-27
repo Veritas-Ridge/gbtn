@@ -47,6 +47,28 @@ export const positioning = {
   },
 } as const;
 
+/** The scroll story under the home hero. Each chapter matches a formation in
+ *  components/marketing/block-scene.ts, in this order after the hero. */
+export const story = {
+  sales: {
+    title: "Every block is a job you sold.",
+    body: "Revenue is up, the team is busy, and from the top line it all looks healthy.",
+  },
+  margin: {
+    title: "Now look at what each one made.",
+    body: "Same jobs, measured by margin. The red ones cost you money. Clean books tell you what happened last month. They don't tell you which work to stop selling.",
+  },
+  pillars: {
+    title: "Four pillars hold the business up.",
+    body: "Every dollar you spend funds one of them. We score all four, so you fix the leak that costs the most first.",
+  },
+  growth: {
+    title: "Fix the leaks and growth starts to pay.",
+    body: "A weekly scorecard, a cash forecast 13 weeks out and one system from lead to payment keep it that way.",
+  },
+  note: "The blocks are an illustration, not client data.",
+} as const;
+
 // What a client gets: people in the seat plus the system they run. Every line
 // here is something we do or have built. Client results and usage figures stay
 // out until that client agrees to them being published.
@@ -150,15 +172,6 @@ export const stats = [
   { value: "~30%", label: "Faster reporting after a ServiceTitan and Power BI rollout" },
   { value: "20+", label: "Acquisitions taken from diligence to integration" },
   { value: "12+ yrs", label: "Inside PE-backed and owner-led operators" },
-] as const;
-
-// Logos / platforms the founder has operated inside (real associations).
-export const platforms = [
-  { name: "Semper Fi Heating & Cooling", note: "Pulte Capital-backed" },
-  { name: "Panoramic Health", note: "Audax-backed" },
-  { name: "OfferPad", note: "PE-backed iBuyer" },
-  { name: "Window Rock Capital", note: "Family office" },
-  { name: "Copper Mountain Capital", note: "Founder" },
 ] as const;
 
 // GBTN clients, past and present (scrolling band on Home and Results).

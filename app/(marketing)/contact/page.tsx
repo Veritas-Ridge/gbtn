@@ -1,6 +1,7 @@
-import { Container, Eyebrow } from "@/components/ui";
+import { Container, Button, Arrow } from "@/components/ui";
 import { ContactForm } from "@/components/contact-form";
 import { site } from "@/lib/site";
+import { PageHero } from "@/components/marketing/page-hero";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -25,24 +26,20 @@ const contactItems = [
 export default function ContactPage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-ink">
-        <div className="absolute inset-0 grid-texture opacity-50" />
-        <div className="glow absolute inset-x-0 -top-24 h-72" />
-        <Container className="relative py-20 sm:py-24">
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow dark>Consultation</Eyebrow>
-            <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              Book a 30 minute call.
-            </h1>
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/70">
-              Tell us the decision in front of you and what you want out of the
-              call. If there&apos;s a fit, we&apos;ll set a time. If there
-              isn&apos;t, we&apos;ll point you in a better direction. Best fit:
-              founder-led service businesses doing $5M to $50M.
-            </p>
-          </div>
-        </Container>
-      </section>
+      <PageHero
+        formation="field"
+        title="Book a 30 minute call."
+        intro="Tell us the decision in front of you and what you want out of the call. If there's a fit, we'll set a time. If there isn't, we'll point you in a better direction."
+      >
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button href={site.founder.calendly} variant="onDark">
+            Pick a time <Arrow />
+          </Button>
+          <Button href="#message" variant="light">
+            Send a message
+          </Button>
+        </div>
+      </PageHero>
 
       <section className="py-16 sm:py-24">
         <Container>
@@ -51,14 +48,14 @@ export default function ContactPage() {
               <h2 className="text-xl font-bold tracking-tight text-ink">
                 Reach us directly
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted">
+              <p className="mt-3 text-base leading-relaxed text-muted">
                 Every request is read by a person, not a bot. No gatekeepers, no
                 ticket queue.
               </p>
               <dl className="mt-8 space-y-5">
                 {contactItems.map((c) => (
                   <div key={c.label}>
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted-soft">
+                    <dt className="text-base font-medium text-muted">
                       {c.label}
                     </dt>
                     <dd className="mt-1 text-base font-medium text-ink">
@@ -84,8 +81,8 @@ export default function ContactPage() {
               </dl>
 
               {site.founder.calendly ? (
-                <div className="mt-10 rounded-2xl border border-line bg-paper-soft p-5">
-                  <p className="text-sm text-muted">
+                <div className="mt-10 rounded-lg border border-line bg-paper-soft p-5">
+                  <p className="text-base text-muted">
                     Prefer to self-schedule?{" "}
                     <a
                       href={site.founder.calendly}
@@ -101,11 +98,11 @@ export default function ContactPage() {
               ) : null}
             </div>
 
-            <div className="rounded-3xl border border-line bg-white p-7 ring-card sm:p-9">
+            <div id="message" className="scroll-mt-28 self-start rounded-lg border border-line bg-white p-7 ring-card sm:p-9">
               <h2 className="mb-1 text-lg font-bold tracking-tight text-ink">
                 Request a consultation
               </h2>
-              <p className="mb-6 text-sm text-muted">
+              <p className="mb-6 text-base text-muted">
                 Company and revenue stage help us prep. The message is what we
                 actually talk about on the call.
               </p>

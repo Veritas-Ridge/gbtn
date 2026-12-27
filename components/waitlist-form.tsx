@@ -93,7 +93,7 @@ export function WaitlistForm({
       <button
         type="submit"
         disabled={pending}
-        className="font-label inline-flex items-center justify-center rounded-md bg-crimson px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-cream transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60 disabled:hover:translate-y-0 sm:mb-px"
+        className="font-label inline-flex items-center justify-center rounded-md bg-crimson px-6 py-3 min-h-12 text-base font-medium text-cream transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-60 disabled:hover:translate-y-0 sm:mb-px"
       >
         {pending ? "Saving…" : submitLabel ?? (isMetrics ? "Get the one-pager" : "Get on the list")}
       </button>

@@ -1,12 +1,12 @@
 import {
   Container,
   Section,
-  Eyebrow,
   SectionHeading,
 } from "@/components/ui";
-import { StatBar, CtaBand } from "@/components/sections";
+import { CtaBand } from "@/components/sections";
 import { ClientCarousel } from "@/components/client-carousel";
 import { results } from "@/lib/site";
+import { PageHero } from "@/components/marketing/page-hero";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -20,26 +20,11 @@ export default function ResultsPage() {
   return (
     <>
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-ink">
-        <div className="absolute inset-0 grid-texture opacity-50" />
-        <div className="glow absolute inset-x-0 -top-24 h-80" />
-        <Container className="relative py-20 sm:py-28">
-          <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow dark>Results</Eyebrow>
-            <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              The numbers behind the numbers.
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-              We don&apos;t sell theory. Here&apos;s what our founder&apos;s
-              financial leadership produced inside the companies he operated:
-              the same playbook our team brings to your business.
-            </p>
-          </div>
-          <div className="mt-16">
-            <StatBar dark />
-          </div>
-        </Container>
-      </section>
+      <PageHero
+        formation="growth"
+        title="The numbers behind the numbers."
+        intro="We don't sell theory. Here's what our founder's financial leadership produced inside the companies he operated: the same playbook our team brings to your business."
+      />
 
       {/* ── Outcome cards ── */}
       <Section>
@@ -48,28 +33,25 @@ export default function ResultsPage() {
             eyebrow="Selected outcomes"
             title="Value created, measured in the metrics that move enterprise value."
           />
-          <div className="mt-12 grid gap-6 sm:grid-cols-2">
+          <ol className="mt-14 border-t border-stone">
             {results.map((r) => (
-              <div
+              <li
                 key={r.title}
-                className="relative overflow-hidden rounded-2xl border border-line bg-white p-8 ring-card"
+                className="grid gap-5 border-b border-stone py-10 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-14 lg:py-14"
               >
-                <div className="absolute right-6 top-6 h-16 w-16 rounded-full bg-brand-50 blur-2xl" />
-                <p className="relative text-4xl font-bold tracking-tight">
-                  <span className="text-gradient">{r.metric}</span>
+                <p className="wipe font-label whitespace-nowrap text-[clamp(3rem,8vw,7rem)] font-semibold leading-none tracking-[-0.03em] text-navy">
+                  {r.metric}
                 </p>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted-soft">
-                  {r.sector}
-                </p>
-                <h3 className="mt-4 text-lg font-bold text-ink">{r.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {r.body}
-                </p>
-              </div>
+                <div>
+                  <h3 className="text-2xl font-semibold tracking-[-0.01em] text-navy sm:text-3xl">{r.title}</h3>
+                  <p className="mt-3 text-lg leading-relaxed text-muted">{r.body}</p>
+                  <p className="mt-3 text-base text-muted">{r.sector}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
 
-          <p className="mt-8 text-center text-sm text-muted-soft">
+          <p className="mt-8 max-w-2xl text-base text-muted">
             {/* TODO: Tyler, add named client case studies & testimonials as they're approved for use. */}
             Figures reflect outcomes achieved in roles as President, CFO, and
             integration leader. Detailed case studies available on request.
@@ -101,10 +83,10 @@ export default function ResultsPage() {
               ].map((c) => (
                 <div
                   key={c.t}
-                  className="rounded-2xl border border-line bg-white p-6 ring-soft"
+                  className="rounded-lg border border-line bg-white p-6 ring-soft"
                 >
                   <h3 className="text-base font-bold text-ink">{c.t}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                  <p className="mt-2 text-base leading-relaxed text-muted">
                     {c.d}
                   </p>
                 </div>

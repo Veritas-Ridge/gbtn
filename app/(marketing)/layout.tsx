@@ -20,7 +20,7 @@ export default function MarketingLayout({
       />
       <AttributionTracker />
       <SiteNav />
-      <main>{children}</main>
+      <main className="overflow-x-clip">{children}</main>
       <SiteFooter />
     </>
   );

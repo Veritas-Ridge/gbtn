@@ -5,6 +5,8 @@
      Navy leads. Crimson signs, sparingly. Cream + stone breathe. */
   --color-navy: #11294a; /* primary dark / backgrounds */
   --color-navy-2: #16335b; /* headings on light */
+  --color-rose-bright: #f0b3ba; /* large accent type over the 3D stage */
+  --color-stage: #0b1c34; /* the 3D stage; must match BACKDROP in block-scene.ts */
   --color-crimson: #9e2335; /* accent — rules, emphasis (sparingly) */
   --color-crimson-bright: #b31942;
   --color-rose: #c98a92; /* muted accent on dark */
@@ -57,6 +59,12 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -186,5 +194,188 @@ body {
   .marquee-copy,
   .marquee-toggle {
     display: none;
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────────
+   Everything below is progressive: the finished state is the default, and the
+   animation only exists where the browser can tie it to scroll and the visitor
+   hasn't asked for less motion. No JavaScript, so nothing can get stuck hidden. */
+
+/* Hero copy arrives line by line. */
+@keyframes hero-in {
+  from {
+    transform: translateY(1.75rem);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-0.2em -0.2em -0.2em -0.2em);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in > * {
+    animation: hero-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-in > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .hero-in > :nth-child(3) {
+    animation-delay: 0.22s;
+  }
+}
+
+@keyframes rise-3d {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateY(70px) rotateX(-16deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px);
+  }
+}
+
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-0.2em -0.2em -0.2em -0.2em);
+  }
+}
+
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes grow-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* A block tips up into place as it enters. */
+    .rise {
+      animation: rise-3d linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+      transform-origin: 50% 100%;
+    }
+    /* A big number is uncovered left to right. */
+    .wipe {
+      animation: wipe-in linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 38%;
+    }
+    /* Bars grow from their baseline. Scoped to the nearest .bars. */
+    .bars {
+      view-timeline: --bars block;
+    }
+    .bars .bar {
+      transform-origin: 50% 100%;
+      animation: grow-up cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-timeline: --bars;
+      animation-range: entry calc(20% + var(--i, 0) * 2%) cover calc(38% + var(--i, 0) * 1.4%);
+    }
+    .bars .bar-down {
+      transform-origin: 50% 0;
+    }
+    .bars .bar-across {
+      transform-origin: 0 50%;
+      animation-name: grow-across;
+    }
+  }
+}
+
+/* Pointer tilt. components/marketing/tilt.tsx sets --rx and --ry. */
+.tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-style: preserve-3d;
+}
+
+/* The book: a cover, a page block and a spine edge, all CSS. */
+.book {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateY(-24deg) rotateX(5deg);
+}
+.book-cover {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(18px);
+  border-radius: 2px 6px 6px 2px;
+}
+.book-back {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(-18px);
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: 34px 44px 60px -18px rgba(11, 28, 52, 0.5);
+}
+.book-pages {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  right: 3px;
+  width: 36px;
+  transform: translateX(18px) rotateY(90deg);
+  background: repeating-linear-gradient(to right, #fbf8f2 0 2px, #e2d9c8 2px 3px);
+}
+
+/* A lead moving through the one system, from first call to payment. */
+@keyframes token {
+  0%,
+  12% {
+    left: 0%;
+  }
+  29%,
+  37% {
+    left: 33.33%;
+  }
+  54%,
+  62% {
+    left: 66.66%;
+  }
+  79%,
+  100% {
+    left: 100%;
+  }
+}
+.token {
+  left: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .token {
+    animation: token 4.5s cubic-bezier(0.65, 0, 0.35, 1) 1 both;
+    animation-timeline: auto;
+  }
+  @supports (animation-timeline: view()) {
+    .token {
+      animation: token linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 62%;
+    }
+  }
+}
+
+/* Keeps hero and chapter copy readable over the 3D stage. */
+.stage-scrim {
+  background: linear-gradient(180deg, rgba(11, 28, 52, 0.55), rgba(11, 28, 52, 0) 35%);
+}
+@media (min-width: 48rem) {
+  .stage-scrim {
+    background: linear-gradient(
+      90deg,
+      rgba(11, 28, 52, 0.92) 0%,
+      rgba(11, 28, 52, 0.84) 40%,
+      rgba(11, 28, 52, 0) 72%
+    );
   }
 }

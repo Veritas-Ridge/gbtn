@@ -11,6 +11,7 @@ import {
 } from "@/components/ui";
 import { ProcessSteps, CtaBand } from "@/components/sections";
 import { site, stats, primaryCta, gutCheckCta, hvacPage, valuationGuide, cashGuide } from "@/lib/site";
+import { PageHero } from "@/components/marketing/page-hero";
 import { pageMetadata, serviceSchema } from "@/lib/seo";
 
 const DESCRIPTION =
@@ -121,48 +122,40 @@ export default function HvacPage() {
       />
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-ink">
-        <div className="absolute inset-0 grid-texture opacity-50" />
-        <div className="glow absolute inset-x-0 -top-24 h-80" />
-        <Container className="relative py-20 sm:py-28">
-          <div className="mx-auto max-w-3xl text-center">
-            <Eyebrow dark>HVAC · $5M to $50M</Eyebrow>
-            <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              Fractional CFO for HVAC companies.{" "}
-              <span className="text-rose">From people who&apos;ve run one.</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-              Your trucks are full and revenue is up, but the bank account
-              doesn&apos;t show it. We find which jobs, crews and techs make
-              money, plan your cash through the slow season, and run the
-              numbers with your team every week.
-            </p>
-            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button href={primaryCta.href} variant="onDark">
-                {primaryCta.label} <Arrow />
-              </Button>
-              <Button href={gutCheckCta.href} variant="light">
-                {gutCheckCta.label}
-              </Button>
-            </div>
-          </div>
+      <PageHero
+        formation="margin"
+        title={
+          <>
+            Fractional CFO for HVAC companies.{" "}
+            <span className="text-rose-bright">From people who&apos;ve run one.</span>
+          </>
+        }
+        intro="Your trucks are full and revenue is up, but the bank account doesn't show it. We find which jobs, crews and techs make money, plan your cash through the slow season, and run the numbers with your team every week."
+      >
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button href={primaryCta.href} variant="onDark">
+            {primaryCta.label} <Arrow />
+          </Button>
+          <Button href={gutCheckCta.href} variant="light">
+            {gutCheckCta.label}
+          </Button>
+        </div>
+      </PageHero>
 
-          <dl className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-white/10 ring-1 ring-white/10 lg:grid-cols-4">
-            {proof.map((s) => (
-              <div key={s.label} className="flex flex-col-reverse justify-end gap-1.5 bg-navy p-6">
-                <dt className="text-sm leading-snug text-cream/70">{s.label}</dt>
-                <dd className="font-label text-2xl font-semibold text-cream sm:text-3xl">
-                  {s.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 text-center text-sm text-white/60">
-            Results from our founder&apos;s time as President and CFO of an HVAC
-            company.
-          </p>
-        </Container>
-      </section>
+      <Container className="py-14">
+        <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
+          {proof.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse justify-end border-t border-stone py-5">
+              <dt className="mt-2 text-base leading-snug text-muted">{s.label}</dt>
+              <dd className="font-label whitespace-nowrap text-3xl font-semibold text-navy sm:text-4xl">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-base text-muted">
+          Results from our founder&apos;s time as President and CFO of an HVAC
+          company.
+        </p>
+      </Container>
 
       {/* ── Leaks ── */}
       <Section>
@@ -201,7 +194,7 @@ export default function HvacPage() {
             </div>
             <div className="rounded-lg border border-line bg-white p-5 ring-card sm:p-8">
               <table className="w-full text-left text-sm sm:text-base">
-                <caption className="mb-4 text-left text-sm text-muted">
+                <caption className="mb-4 text-left text-base text-muted">
                   Example numbers, for illustration only.
                 </caption>
                 <thead>
@@ -250,13 +243,13 @@ export default function HvacPage() {
               />
               <Link
                 href="/metrics"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
+                className="mt-6 inline-flex items-center gap-2 text-base font-semibold text-brand-700 hover:text-brand-600"
               >
                 Get the free scorecard <Arrow />
               </Link>
               <Link
                 href={cashGuide.href}
-                className="mt-3 flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
+                className="mt-3 flex items-center gap-2 text-base font-semibold text-brand-700 hover:text-brand-600"
               >
                 Get the 13 week cash template <Arrow />
               </Link>
@@ -300,7 +293,7 @@ export default function HvacPage() {
             </div>
             <Link
               href="/about"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
+              className="mt-6 inline-flex items-center gap-2 text-base font-semibold text-brand-700 hover:text-brand-600"
             >
               See the full track record <Arrow />
             </Link>
@@ -342,7 +335,7 @@ export default function HvacPage() {
             </dl>
             <Link
               href={valuationGuide.href}
-              className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
+              className="mt-8 inline-flex items-center gap-2 text-base font-semibold text-brand-700 hover:text-brand-600"
             >
               Estimate what your HVAC business is worth <Arrow />
             </Link>
