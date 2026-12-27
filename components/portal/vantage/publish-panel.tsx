@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { publishReadoutAction, unpublishReadoutAction, type VantageActionState } from "@/app/portal/vantage/actions";
+import { useAsk } from "@/components/portal/ask";
 
 const primary =
   "btn btn-primary";
@@ -26,6 +27,7 @@ export function PublishPanel({
   findings: PublishableFinding[];
   current: { count: number; publishedAt: string; note: string | null } | null;
 }) {
+  const ask = useAsk();
   const [picked, setPicked] = useState<Set<string>>(() => new Set(findings.filter((f) => f.severity === "high").map((f) => f.key)));
   const [note, setNote] = useState(current?.note ?? "");
   const [pending, start] = useTransition();
@@ -89,8 +91,8 @@ export function PublishPanel({
             type="button"
             className={danger}
             disabled={pending}
-            onClick={() => {
-              if (confirm("Take the readout down from the client's portal?")) start(async () => setResult(await unpublishReadoutAction(clientId)));
+            onClick={async () => {
+              if (await ask.confirm({ title: "Take the readout down?", body: "The client stops seeing it in their portal.", action: "Take down", danger: true })) start(async () => setResult(await unpublishReadoutAction(clientId)));
             }}
           >
             Take down

@@ -6,6 +6,7 @@ import {
   syncAccountsAction,
   type VantageActionState,
 } from "@/app/portal/vantage/actions";
+import { useAsk } from "@/components/portal/ask";
 
 const primary =
   "btn btn-primary";
@@ -37,6 +38,7 @@ export function ConnectionPanel({
   connection: ConnectionView | null;
   configured: boolean;
 }) {
+  const ask = useAsk();
   const [pending, start] = useTransition();
   const [result, setResult] = useState<VantageActionState>({});
   const connectHref = `/api/vantage/qbo/connect?client=${encodeURIComponent(clientId)}`;
@@ -86,8 +88,8 @@ export function ConnectionPanel({
                 type="button"
                 className={danger}
                 disabled={pending}
-                onClick={() => {
-                  if (confirm("Disconnect QuickBooks? Vantage stops reading the books until it's connected again.")) {
+                onClick={async () => {
+                  if (await ask.confirm({ title: "Disconnect QuickBooks?", body: "Vantage stops reading the books until it's connected again.", action: "Disconnect", danger: true })) {
                     run(() => disconnectAction(clientId));
                   }
                 }}

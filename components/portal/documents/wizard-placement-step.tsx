@@ -26,6 +26,7 @@ import {
 import { PdfSandbox, fetchVerified } from "@/components/esign/pdf-sandbox";
 import { PdfPages, type PageSize } from "@/components/esign/pdf-pages";
 import { FieldBox, KIND_LABELS } from "@/components/portal/documents/field-box";
+import { useAsk } from "@/components/portal/ask";
 
 // Step 2 of the send wizard: staff see the exact bytes that will be frozen and
 // place each signer's boxes on them.
@@ -214,6 +215,7 @@ export function PlacementStep({
   const pageSizes = useMemo(() => pages.map(pageSizeOf), [pages]);
   const pageCount = pages.length;
 
+  const ask = useAsk();
   const [load, setLoad] = useState<LoadState>({ phase: "loading" });
   const [sandbox, setSandbox] = useState<PdfSandbox | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -635,10 +637,10 @@ export function PlacementStep({
                 <button
                   type="button"
                   disabled={disabled || !ready || detecting || !sandbox}
-                  onClick={() => {
+                  onClick={async () => {
                     if (!sandbox) return;
                     const hasDetected = fields.some((f) => f.origin === "detected");
-                    if (hasDetected && !confirm("Replace the detected boxes? Boxes you added stay.")) return;
+                    if (hasDetected && !(await ask.confirm({ title: "Replace the detected boxes?", body: "Boxes you added stay.", action: "Replace them" }))) return;
                     void runDetection(sandbox, numPages);
                   }}
                   className="btn btn-sm btn-secondary"
