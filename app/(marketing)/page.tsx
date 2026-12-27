@@ -381,24 +381,6 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      <Section>
-        <Container>
-          <figure className="mx-auto max-w-3xl text-center">
-            <div className="text-gradient text-5xl font-bold leading-none">
-              &ldquo;
-            </div>
-            <blockquote className="mt-4 text-balance text-2xl font-medium leading-relaxed tracking-tight text-ink sm:text-3xl">
-              Tyler walked into a fast-growth mess and gave us a financial
-              operating system. For the first time, we made decisions on data
-              instead of gut.
-            </blockquote>
-            <figcaption className="mt-6 text-sm font-medium text-muted">
-              Owner &amp; Founder, PE-backed home services platform
-            </figcaption>
-          </figure>
-        </Container>
-      </Section>
-
       <CtaBand />
     </>
   );
