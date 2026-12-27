@@ -13,9 +13,9 @@ import { trackRecord, site } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "About Tyler Briggs and Our Fractional CFO Firm · GBTN",
+  title: "About Tyler Briggs and Growth by the Numbers · GBTN",
   description:
-    "A fractional CFO firm for home service companies, founded by Tyler Briggs, who scaled a PE-backed HVAC company from $30M to $100M+ as President and CFO.",
+    "Fractional CFO, COO and software for home service companies, founded by Tyler Briggs, who scaled a PE-backed HVAC company from $30M to $100M+.",
   path: "/about",
 });
 
@@ -50,14 +50,14 @@ export default function AboutPage() {
             <div>
               <Eyebrow dark>About</Eyebrow>
               <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                A CFO firm built by someone who has sat in your seat.
+                An operating team built by someone who has sat in your seat.
               </h1>
               <p className="mt-6 text-lg leading-relaxed text-white/70">
-                Growth by the Numbers is a fractional CFO firm for home service
-                companies. We give owners doing $5M to $50M the finance team a
-                PE-backed platform would have: margin by job and crew, a cash
-                forecast you can plan around, and a weekly scorecard your
-                managers actually run, without the cost of a full-time CFO.
+                Growth by the Numbers puts a fractional CFO or COO in home
+                service companies doing $5M to $50M, and builds the software
+                they run on. You get what a PE-backed platform would have:
+                margin by job and crew, cash you can plan around, and a weekly
+                scorecard your managers use, without full-time executive cost.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Button href="/contact" variant="onDark">

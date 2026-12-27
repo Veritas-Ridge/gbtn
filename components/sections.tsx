@@ -1,5 +1,5 @@
-import { stats, platforms, process, site, primaryCta, gutCheckCta } from "@/lib/site";
-import { Container, Button, Arrow, Eyebrow } from "./ui";
+import { stats, platforms, process, seats, site, primaryCta, gutCheckCta } from "@/lib/site";
+import { Container, Button, Arrow, Check, Eyebrow } from "./ui";
 
 export function StatBar({ dark = false }: { dark?: boolean }) {
   return (
@@ -60,6 +60,40 @@ export function LogoWall() {
   );
 }
 
+/** The three things a client gets: CFO seat, COO seat, software and AI. */
+export function SeatCards() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      {seats.map((s) => (
+        <div
+          key={s.id}
+          id={s.id}
+          className="flex scroll-mt-24 flex-col rounded-lg border border-line bg-white p-7 ring-card"
+        >
+          <p className="font-label text-xs font-semibold uppercase tracking-[0.16em] text-crimson">
+            {s.label}
+          </p>
+          <h3 className="mt-3 text-xl font-bold tracking-tight text-ink">
+            {s.title}
+          </h3>
+          <p className="mt-3 text-base leading-relaxed text-muted">{s.body}</p>
+          <ul className="mt-6 space-y-2.5">
+            {s.points.map((p) => (
+              <li
+                key={p}
+                className="flex items-start gap-2.5 text-sm text-ink/80"
+              >
+                <Check className="text-brand-500" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ProcessSteps() {
   return (
     <div className="grid gap-6 md:grid-cols-3">
@@ -90,7 +124,7 @@ export function CtaBand() {
       <Container className="relative py-20 text-center">
         <Eyebrow dark>Let&apos;s talk numbers</Eyebrow>
         <h2 className="mx-auto mt-5 max-w-2xl text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Your business is bigger than your finance function. Let&apos;s fix
+          Your business has outgrown the way it runs. Let&apos;s fix
           that.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">

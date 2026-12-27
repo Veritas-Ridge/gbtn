@@ -4,9 +4,9 @@ import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Book a Fractional CFO Call · Growth by the Numbers",
+  title: "Book a Fractional CFO or COO Call · GBTN",
   description:
-    "Book a 30 minute call with a fractional CFO firm built for HVAC, plumbing, electrical and roofing companies. Talk through your margin and your cash.",
+    "Book a 30 minute call about a fractional CFO, COO or software for your HVAC, plumbing, electrical or roofing company. Bring the number that worries you.",
   path: "/contact",
 });
 

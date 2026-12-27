@@ -8,9 +8,10 @@ import {
   Eyebrow,
   SectionHeading,
 } from "@/components/ui";
-import { ProcessSteps, CtaBand } from "@/components/sections";
+import { ProcessSteps, SeatCards, CtaBand } from "@/components/sections";
 import {
   services,
+  aiUses,
   addOns,
   audiences,
   gutCheckStep,
@@ -23,9 +24,9 @@ import { GUT_CHECK } from "@/lib/gut-check";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Fractional CFO Services for HVAC and the Trades · GBTN",
+  title: "Fractional CFO and COO Services for the Trades · GBTN",
   description:
-    "Fractional CFO services for home service companies doing $5M to $50M: a profit diagnostic, a weekly scorecard your team runs, and PE ready finance.",
+    "Fractional CFO and COO services for home service companies doing $5M to $50M: a profit diagnostic, a weekly scorecard, and software built for your team.",
   path: "/services",
 });
 
@@ -38,25 +39,44 @@ export default function ServicesPage() {
         <div className="glow absolute inset-x-0 -top-24 h-80" />
         <Container className="relative py-20 text-center sm:py-28">
           <div className="mx-auto max-w-3xl">
-            <Eyebrow dark>Fractional CFO services</Eyebrow>
+            <Eyebrow dark>CFO, COO and software</Eyebrow>
             <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
               From {GUT_CHECK.name} to{" "}
               <span className="text-rose">{GUT_CHECK.fixName}.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
               Built for HVAC, plumbing, electrical and roofing companies doing
-              $5M to $50M. A diagnostic, a build phase, and an optional weekly
-              cadence retainer, each aimed at the pillars that are leaking.
-              Every engagement is scoped to one outcome: predictable profit and
-              cash.
+              $5M to $50M. We find the leaks, take the CFO or COO seat, and
+              build the software your team runs on. Every engagement is scoped
+              to one outcome: predictable profit and cash.
             </p>
           </div>
         </Container>
       </section>
 
+      {/* ── What you get ── */}
+      <Section className="bg-paper-soft">
+        <Container>
+          <SectionHeading
+            eyebrow="What we do"
+            title="People in the seat. Software that does the work."
+            intro="Take one seat or both. Add software when it pays for itself. Fees are quoted in writing before any work starts, with software priced on its own."
+          />
+          <div className="mt-12">
+            <SeatCards />
+          </div>
+        </Container>
+      </Section>
+
       {/* ── Service detail blocks ── */}
       <Section>
         <Container>
+          <SectionHeading
+            eyebrow="How we work"
+            title="Diagnose, install, institutionalize."
+            intro="Start free, or start with the diagnostic. Each stage stands on its own."
+          />
+          <div className="h-12" />
           <div className="space-y-8">
             <div
               id="gut-check"
@@ -190,6 +210,32 @@ export default function ServicesPage() {
         </Container>
       </Section>
 
+      {/* ── AI ── */}
+      <section id="ai" className="relative scroll-mt-16 overflow-hidden bg-ink">
+        <div className="absolute inset-0 grid-texture opacity-50" />
+        <Container className="relative py-20 sm:py-28">
+          <SectionHeading
+            eyebrow="Where AI fits"
+            title="AI does the repetitive work. Your people make the decisions."
+            intro="We use it where it saves your team hours, and keep a person in charge of anything that touches a customer or your money."
+            dark
+          />
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {aiUses.map((u) => (
+              <div
+                key={u.title}
+                className="rounded-lg border border-white/10 bg-white/[0.03] p-7"
+              >
+                <h3 className="text-lg font-semibold text-white">{u.title}</h3>
+                <p className="mt-3 text-base leading-relaxed text-white/70">
+                  {u.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
       {/* ── Add-on modules ── */}
       <Section className="bg-paper-soft">
         <Container>
@@ -266,7 +312,7 @@ export default function ServicesPage() {
         <Container>
           <SectionHeading
             eyebrow="How it works"
-            title="A clear path from financial fog to financial command."
+            title="Start with one call. Build from there."
             align="center"
           />
           <div className="mt-14">

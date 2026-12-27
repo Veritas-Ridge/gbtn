@@ -14,6 +14,7 @@ import {
   StatBar,
   LogoWall,
   ProcessSteps,
+  SeatCards,
   CtaBand,
 } from "@/components/sections";
 import { ClientCarousel } from "@/components/client-carousel";
@@ -33,9 +34,9 @@ import {
 import { GUT_CHECK, PILLARS } from "@/lib/gut-check";
 
 export const metadata = pageMetadata({
-  title: "Growth by the Numbers · Fractional CFO for Home Services",
+  title: "Fractional CFO, COO and Software for Home Services · GBTN",
   description:
-    "Fractional CFO for HVAC, plumbing, electrical and roofing companies doing $5M to $50M. Know your margin by job and crew, and your cash 13 weeks out.",
+    "A fractional CFO or COO for home service companies doing $5M to $50M, plus the software and AI to run on. Know your margin by job and your cash 13 weeks out.",
   path: "/",
 });
 
@@ -81,6 +82,24 @@ export default function HomePage() {
       <LogoWall />
       <ClientCarousel />
 
+      <Section className="bg-paper-soft">
+        <Container>
+          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+            <SectionHeading
+              eyebrow="What we do"
+              title="People in the seat. Software that does the work."
+              intro="Most advisors hand you a report. Most software companies hand you a login. We do the job and build the system, so the plan actually gets run."
+            />
+            <Button href="/services#ai" variant="ghost" className="shrink-0">
+              How we use AI <Arrow />
+            </Button>
+          </div>
+          <div className="mt-12">
+            <SeatCards />
+          </div>
+        </Container>
+      </Section>
+
       <Section>
         <Container>
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
@@ -91,10 +110,9 @@ export default function HomePage() {
                 intro="Most home service companies have someone recording history and no one engineering the future. Clean books tell you what happened last month. They don't tell you which jobs lose money, whether you can afford the next truck and tech, or what a buyer would pay for the business."
               />
               <p className="mt-5 text-lg leading-relaxed text-muted">
-                That&apos;s the difference between accounting and a CFO. We sit
-                on the strategy side of the numbers: forecasting cash,
-                pressure-testing decisions, and building the financial engine
-                that compounds value quarter after quarter.
+                That&apos;s the difference between keeping books and running
+                the business on them. We forecast the cash, pressure-test the
+                decisions, and stay to see them carried out in the field.
               </p>
               <div className="mt-8">
                 <Link
@@ -324,7 +342,7 @@ export default function HomePage() {
         <Container>
           <SectionHeading
             eyebrow="How it works"
-            title="A clear path from financial fog to financial command."
+            title="Start with one call. Build from there."
             align="center"
           />
           <div className="mt-14">

@@ -11,7 +11,7 @@ export const site = {
   /** Legal entity behind the brand — used in legal notices and copyright. */
   legalName: "Tyler M Briggs Inc",
   tagline:
-    "Fractional CFO for home service companies. Know your margin by job, crew and branch.",
+    "Fractional CFO, COO and software for home service companies. Know your margin by job, crew and branch.",
   domain: "growthbythenumbers.com",
   url: "https://growthbythenumbers.com",
   /** The host that actually serves the site (the bare domain 308s here). Search
@@ -35,17 +35,73 @@ export const site = {
 // One buyer: owner-led home service companies doing $5M to $50M (HVAC,
 // plumbing, electrical, roofing and the trades around them). PE-backed home
 // services platforms are the second audience, reached through the top rung of
-// the ladder. The four pillars (lib/gut-check.ts) are the method; the free Gut
+// the ladder. What they buy is three things together (see `seats`): a CFO or
+// COO in the seat, and the software and AI the company runs on. The four pillars (lib/gut-check.ts) are the method; the free Gut
 // Check is the secondary, lower-commitment path, not the headline offer.
 export const positioning = {
-  badge: "Fractional CFO for home services · $5M to $50M",
+  badge: "For home services · $5M to $50M",
   hero: {
     headline: "You're booking more jobs than ever.",
     accent: "So where's the profit?",
     subhead:
-      "We're a fractional CFO firm for HVAC, plumbing, electrical and roofing companies. We show you margin by job, crew and branch, forecast your cash 13 weeks out, and run the weekly numbers alongside your team, so growth finally turns into profit.",
+      "We take the CFO or COO seat in your HVAC, plumbing, electrical or roofing company, then build and run the software it operates on. You see margin by job and crew, cash 13 weeks out, and one system from lead to payment.",
   },
 } as const;
+
+// What a client gets: people in the seat plus the system they run. Every line
+// here is something we do or have built. Client results and usage figures stay
+// out until that client agrees to them being published.
+export const seats = [
+  {
+    id: "cfo",
+    label: "The CFO seat",
+    title: "Know where the money goes",
+    body: "A senior finance lead who turns your books into decisions, without the cost of a full-time CFO.",
+    points: [
+      "Margin by job, crew and branch",
+      "Cash forecast 13 weeks out",
+      "Pricing, budgets and lender reporting",
+    ],
+  },
+  {
+    id: "coo",
+    label: "The COO seat",
+    title: "Get the work running without you",
+    body: "An operations lead who fixes the handoffs between sales, dispatch and the crews, and holds the team to the plan.",
+    points: [
+      "A weekly meeting run on the scorecard",
+      "Clear owners, dates and written processes",
+      "Less that only the owner can do",
+    ],
+  },
+  {
+    id: "software",
+    label: "Software and AI",
+    title: "Run on one system",
+    body: "We build and run the tools your team works in, connected to the systems you already have.",
+    points: [
+      "Leads, quotes, jobs and payments in one place",
+      "Your financials and job numbers behind one login",
+      "AI for the repetitive work, people for the decisions",
+    ],
+  },
+] as const;
+
+/** Where AI earns its keep. Shown on Services. */
+export const aiUses = [
+  {
+    title: "It listens to the calls",
+    body: "AI writes a summary of each recorded call, so managers can see what customers asked for and coach from what was said.",
+  },
+  {
+    title: "It drafts the monthly briefing",
+    body: "A short, plain-English read on your month, written only from figures in your own books. It's told never to make up a number.",
+  },
+  {
+    title: "It helps with follow-up",
+    body: "It drafts the next message to a lead from the history on file. Your team decides what goes out.",
+  },
+] as const;
 
 /** The primary call to action, used by the nav, hero and closing band. */
 export const primaryCta = {
@@ -224,15 +280,17 @@ export const services = [
     title: "Scale by the Numbers",
     timeline: "6 to 12 weeks, then a retainer",
     summary:
-      "The weekly scorecard your GMs, dispatch and sales managers actually run, not just month-end financials. We install the operating system and the rhythm that makes it stick.",
+      "We put a CFO or COO in the seat, build the software your team runs on, and start the weekly rhythm that makes it stick. Software is scoped and quoted on its own, so you only build what pays.",
     deliverables: [
+      "A CFO, a COO, or both, working alongside your managers",
+      "Weekly KPI dashboard + decision rhythm",
+      "One system from lead to payment, built in stages",
       "Budget + rolling forecast (best / base / downside)",
       "Unit economics by branch / crew / channel",
       "Monthly close cadence + leadership pack",
-      "Weekly KPI dashboard + decision rhythm",
       "Pricing + compensation alignment workshop",
     ],
-    forWho: "Companies with multiple crews or locations ready to run on a weekly scorecard.",
+    forWho: "Companies with multiple crews or locations ready to run on one system.",
     fixes: ["attract", "book", "convert", "deliver"],
   },
   {
@@ -304,7 +362,7 @@ export const process = [
   {
     step: "03",
     title: "Run on the numbers",
-    body: "We install the weekly scorecard and run it alongside your team, so margin and cash compound quarter after quarter.",
+    body: "Your CFO or COO runs the weekly scorecard with your team, on software built for how you work, so margin and cash compound quarter after quarter.",
   },
 ] as const;
 
@@ -423,8 +481,8 @@ export const differentiators = [
     body: "Job costing, close rates and tech productivity your GMs and dispatchers check every week, not a slide deck nobody opens.",
   },
   {
-    title: "Fluent in your systems",
-    body: "ServiceTitan, Housecall Pro, QuickBooks and Power BI. We work from the data you already have instead of making you switch.",
+    title: "Software built around you",
+    body: "We start with the data you already have in ServiceTitan, Housecall Pro and QuickBooks, then build only what's missing.",
   },
   {
     title: "Ready for a buyer when you are",
