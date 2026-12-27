@@ -6,7 +6,7 @@ import { syncAllFeeds } from "@/lib/ops/feed";
 // only on Razzle's side. A pull that fails keeps the last good one on screen.
 //
 // Two drivers, per the repo's cron convention: the vercel.json entry, and the
-// pg_cron job 'ops-feed' (migration 0047) calling run_cron_endpoint with the
+// pg_cron job 'ops-feed' (migration 0048) calling run_cron_endpoint with the
 // DB-held secret. authorizeCron accepts either secret and fails closed.
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
