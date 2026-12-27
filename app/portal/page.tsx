@@ -15,7 +15,8 @@ import {
 import { SoftNote } from "@/components/portal/home/section";
 import { EngagementStrip } from "@/components/portal/home/engagement-strip";
 import { CadenceSection } from "@/components/portal/home/cadence";
-import { FixFirstCard, ComingCard, MarginHero, ScoreTiles, WaitingCard } from "@/components/portal/home/scoreboard";
+import { FixFirstCard, ComingCard, MarginHero, WaitingCard } from "@/components/portal/home/scoreboard";
+import { ScoreTiles } from "@/components/portal/score-tiles";
 import { DataSourceNote } from "@/components/portal/data-source-note";
 
 const CARD_COLS: Record<number, string> = {

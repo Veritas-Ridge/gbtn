@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BENCHMARKS, type Finding } from "@/lib/financials/analysis";
-import type { Scoreboard, Tile, Tone } from "@/lib/financials/scoreboard";
+import type { Scoreboard, Tone } from "@/lib/financials/scoreboard";
+import { Chip } from "@/components/portal/score-tiles";
 import type { Cadence } from "@/lib/engagements/portal-model";
 
 // The portal home scoreboard: one number against target, four supporting
@@ -13,12 +14,6 @@ const CARD = "rounded-2xl border border-line bg-white p-5 ring-soft sm:p-6";
 const LINK = "inline-flex min-h-8 items-center text-sm font-semibold text-steel hover:underline";
 const ROW = "flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line py-2.5";
 
-const PILL: Record<Tone, string> = {
-  good: "bg-profit-tint text-profit",
-  watch: "bg-watch-tint text-watch",
-  bad: "bg-loss-tint text-loss",
-  plain: "bg-paper-tint text-muted",
-};
 /** Text on navy: loss-bright is for shapes only, so a loss reads in rose. */
 const ON_NAVY: Record<Tone, string> = {
   good: "text-profit-bright",
@@ -38,14 +33,6 @@ const LEGEND: { tone: Tone; label: string }[] = [
   { tone: "watch", label: "Below target" },
   { tone: "bad", label: `Under ${BENCHMARKS.ebitdaMargin.critical}%` },
 ];
-
-function Chip({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return (
-    <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${PILL[tone]}`}>
-      {children}
-    </span>
-  );
-}
 
 function MarginChart({ chart }: { chart: NonNullable<Scoreboard["chart"]> }) {
   const last = chart.bars.length - 1;
@@ -150,23 +137,6 @@ export function MarginHero({ board, driversHref }: { board: Scoreboard; driversH
       </div>
       {chart ? <MarginChart chart={chart} /> : null}
     </section>
-  );
-}
-
-export function ScoreTiles({ tiles }: { tiles: Tile[] }) {
-  return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-      {tiles.map((t) => (
-        <li key={t.label} className="flex min-w-0 flex-col items-start gap-1.5 rounded-2xl border border-line bg-white p-4 ring-soft sm:p-5">
-          <p className="text-[15px] text-muted">{t.label}</p>
-          <p className={`font-bold tracking-tight text-ink ${t.value.length > 9 ? "text-lg" : "text-[26px] leading-tight sm:text-[32px]"}`}>
-            {t.value}
-          </p>
-          {t.note ? <Chip tone={t.tone}>{t.note}</Chip> : null}
-          {t.sub ? <p className="text-sm text-caption">{t.sub}</p> : null}
-        </li>
-      ))}
-    </ul>
   );
 }
 
