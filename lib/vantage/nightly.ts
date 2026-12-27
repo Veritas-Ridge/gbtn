@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import { QboAuthError } from "./qbo/oauth";
 import { pullHistory } from "./history";
 import { suggestUnsureWithAi, syncAccounts } from "./service";
+import { clientsWithForecast, refreshCash } from "@/lib/cash-forecast/service";
 
 /**
  * Nightly Vantage refresh, driven by /api/cron/vantage-sync. For every client
@@ -13,7 +14,9 @@ import { suggestUnsureWithAi, syncAccounts } from "./service";
  *   1. re-read the chart of accounts; new accounts get rule suggestions, and
  *      if any are unsure, one AI pass (skipped quietly without a key);
  *   2. if the client has pulled history before, pull it again, so the portal
- *      shows last month as soon as QuickBooks has it.
+ *      shows last month as soon as QuickBooks has it;
+ *   3. if the client has a cash forecast, re-read its bank balances and open
+ *      invoices and bills. What the client was shown doesn't change.
  *
  * Read only against QuickBooks. Using the refresh token nightly also keeps it
  * from expiring (Intuit drops refresh tokens unused for 100 days).
@@ -54,6 +57,10 @@ export async function runNightly(now = Date.now()): Promise<NightlyResult> {
     skippedForTime: 0,
   };
 
+  const forecasts = await clientsWithForecast().catch((e) => {
+    console.error("[vantage/nightly] cash forecasts:", e);
+    return new Set<string>();
+  });
   for (const c of conns ?? []) {
     const name = ((Array.isArray(c.clients) ? c.clients[0] : c.clients) as { name?: string } | null)?.name ?? c.client_id;
     if (Date.now() - now > BUDGET_MS) {
@@ -65,6 +72,7 @@ export async function runNightly(now = Date.now()): Promise<NightlyResult> {
       result.newAccounts += sync.suggested;
       if (sync.suggested > 0) await suggestUnsureWithAi(c.client_id);
       if (c.history_synced_at) await pullHistory(c.client_id);
+      if (forecasts.has(c.client_id)) await refreshCash(c.client_id);
       result.refreshed++;
     } catch (e) {
       if (e instanceof QboAuthError && e.reconnect) result.reconnect.push(name);
