@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { companyName } from "@/lib/crm/company-name";
+import { loaded } from "@/lib/supabase/read";
 import type {
   CampaignStats,
   CrmActivity,
@@ -27,12 +28,16 @@ import type {
 // caller decides the security context: pages/actions pass the RLS-bound server
 // client (the admin satisfies the is_admin() policies), while webhooks and cron
 // pass the service-role client (no cookie session, RLS bypassed).
+//
+// Reads throw when the query fails (see loaded()), so an outage never looks
+// like an empty CRM. The findContactBy* lookups don't: webhooks use them and
+// must keep going.
 
 type DB = SupabaseClient;
 
 // ── Stages ───────────────────────────────────────────────────────────────────
 export async function getStages(db: DB): Promise<CrmStage[]> {
-  const { data } = await db.from("crm_stages").select("*").order("position");
+  const { data } = loaded("stages", await db.from("crm_stages").select("*").order("position"));
   return (data as CrmStage[]) ?? [];
 }
 
@@ -67,7 +72,7 @@ export async function listContacts(
       `first_name.ilike.%${s}%,last_name.ilike.%${s}%,email.ilike.%${s}%,phone.ilike.%${s}%`
     );
   }
-  const { data, count } = await q;
+  const { data, count } = loaded("contacts", await q);
   return { rows: (data as CrmContactWithCompany[]) ?? [], count: count ?? 0 };
 }
 
@@ -75,11 +80,11 @@ export async function getContact(
   db: DB,
   id: string
 ): Promise<CrmContactWithCompany | null> {
-  const { data } = await db
+  const { data } = loaded("the contact", await db
     .from("crm_contacts")
     .select("*, company:crm_companies(id, name)")
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle());
   return (data as CrmContactWithCompany) ?? null;
 }
 
@@ -114,12 +119,12 @@ export async function getContactTimeline(
   contactId: string,
   limit = 200
 ): Promise<CrmActivity[]> {
-  const { data } = await db
+  const { data } = loaded("the timeline", await db
     .from("crm_activities")
     .select("*")
     .eq("contact_id", contactId)
     .order("occurred_at", { ascending: false })
-    .limit(limit);
+    .limit(limit));
   return (data as CrmActivity[]) ?? [];
 }
 
@@ -128,12 +133,12 @@ export async function getContactMessages(
   contactId: string,
   limit = 100
 ): Promise<CrmMessage[]> {
-  const { data } = await db
+  const { data } = loaded("messages", await db
     .from("crm_messages")
     .select("*")
     .eq("contact_id", contactId)
     .order("created_at", { ascending: false })
-    .limit(limit);
+    .limit(limit));
   return (data as CrmMessage[]) ?? [];
 }
 
@@ -142,21 +147,21 @@ export async function getContactMessages(
 export async function listCompanies(db: DB, search?: string, opts: { archived?: boolean } = {}): Promise<CrmCompany[]> {
   let q = db.from("crm_companies").select("*").order("name").limit(500);
   if (search) q = q.ilike("name", `%${search}%`);
-  const { data } = await q;
+  const { data } = loaded("companies", await q);
   return ((data as CrmCompany[]) ?? []).filter((c) => Boolean(c.archived_at) === Boolean(opts.archived));
 }
 
 export async function getCompany(db: DB, id: string): Promise<CrmCompany | null> {
-  const { data } = await db.from("crm_companies").select("*").eq("id", id).maybeSingle();
+  const { data } = loaded("the company", await db.from("crm_companies").select("*").eq("id", id).maybeSingle());
   return (data as CrmCompany) ?? null;
 }
 
 export async function getCompanyContacts(db: DB, companyId: string): Promise<CrmContact[]> {
-  const { data } = await db
+  const { data } = loaded("contacts", await db
     .from("crm_contacts")
     .select("*")
     .eq("company_id", companyId)
-    .order("updated_at", { ascending: false });
+    .order("updated_at", { ascending: false }));
   return (data as CrmContact[]) ?? [];
 }
 
@@ -169,26 +174,26 @@ export async function listDeals(db: DB, status = "open"): Promise<CrmDealJoined[
     )
     .order("updated_at", { ascending: false });
   if (status !== "all") q = q.eq("status", status);
-  const { data } = await q;
+  const { data } = loaded("deals", await q);
   return (data as CrmDealJoined[]) ?? [];
 }
 
 export async function getCompanyDeals(db: DB, companyId: string): Promise<(CrmDeal & { stage: { name: string } | null })[]> {
-  const { data } = await db
+  const { data } = loaded("deals", await db
     .from("crm_deals")
     .select("*, stage:crm_stages(name)")
     .eq("company_id", companyId)
-    .order("updated_at", { ascending: false });
+    .order("updated_at", { ascending: false }));
   return (data as (CrmDeal & { stage: { name: string } | null })[]) ?? [];
 }
 
 export async function getDealTasks(db: DB, dealId: string): Promise<CrmTask[]> {
-  const { data } = await db
+  const { data } = loaded("tasks", await db
     .from("crm_tasks")
     .select("*")
     .eq("deal_id", dealId)
     .eq("status", "open")
-    .order("due_at", { ascending: true, nullsFirst: false });
+    .order("due_at", { ascending: true, nullsFirst: false }));
   return (data as CrmTask[]) ?? [];
 }
 
@@ -199,18 +204,18 @@ export async function getActivities(
   limit = 60
 ): Promise<CrmActivity[]> {
   const q = db.from("crm_activities").select("*").order("occurred_at", { ascending: false }).limit(limit);
-  const { data } = await ("dealId" in by ? q.eq("deal_id", by.dealId) : q.eq("company_id", by.companyId));
+  const { data } = loaded("activity", await ("dealId" in by ? q.eq("deal_id", by.dealId) : q.eq("company_id", by.companyId)));
   return (data as CrmActivity[]) ?? [];
 }
 
 export async function getDeal(db: DB, id: string): Promise<CrmDealJoined | null> {
-  const { data } = await db
+  const { data } = loaded("the deal", await db
     .from("crm_deals")
     .select(
       "*, company:crm_companies(id, name), contact:crm_contacts(id, first_name, last_name)"
     )
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle());
   return (data as CrmDealJoined) ?? null;
 }
 
@@ -225,25 +230,25 @@ export async function listTasks(
     .order("due_at", { ascending: true, nullsFirst: false })
     .limit(opts.limit ?? 200);
   if (opts.status && opts.status !== "all") q = q.eq("status", opts.status);
-  const { data } = await q;
+  const { data } = loaded("tasks", await q);
   return (data as CrmTaskJoined[]) ?? [];
 }
 
 export async function getContactTasks(db: DB, contactId: string): Promise<CrmTask[]> {
-  const { data } = await db
+  const { data } = loaded("tasks", await db
     .from("crm_tasks")
     .select("*")
     .eq("contact_id", contactId)
-    .order("due_at", { ascending: true, nullsFirst: false });
+    .order("due_at", { ascending: true, nullsFirst: false }));
   return (data as CrmTask[]) ?? [];
 }
 
 export async function getContactDeals(db: DB, contactId: string): Promise<CrmDeal[]> {
-  const { data } = await db
+  const { data } = loaded("deals", await db
     .from("crm_deals")
     .select("*")
     .eq("contact_id", contactId)
-    .order("updated_at", { ascending: false });
+    .order("updated_at", { ascending: false }));
   return (data as CrmDeal[]) ?? [];
 }
 
@@ -259,25 +264,25 @@ export async function listCases(
     .limit(opts.limit ?? 200);
   if (opts.status && opts.status !== "all") q = q.eq("status", opts.status);
   if (opts.contactId) q = q.eq("contact_id", opts.contactId);
-  const { data } = await q;
+  const { data } = loaded("cases", await q);
   return (data as CrmCaseJoined[]) ?? [];
 }
 
 export async function getCase(db: DB, id: string): Promise<CrmCaseJoined | null> {
-  const { data } = await db
+  const { data } = loaded("the case", await db
     .from("crm_cases")
     .select("*, contact:crm_contacts(id, first_name, last_name)")
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle());
   return (data as CrmCaseJoined) ?? null;
 }
 
 export async function getContactCases(db: DB, contactId: string): Promise<CrmCase[]> {
-  const { data } = await db
+  const { data } = loaded("cases", await db
     .from("crm_cases")
     .select("*")
     .eq("contact_id", contactId)
-    .order("opened_at", { ascending: false });
+    .order("opened_at", { ascending: false }));
   return (data as CrmCase[]) ?? [];
 }
 
@@ -285,48 +290,48 @@ export async function getLastEnrollment(
   db: DB,
   contactId: string
 ): Promise<CrmEnrollmentWithCampaign | null> {
-  const { data } = await db
+  const { data } = loaded("the last campaign", await db
     .from("crm_enrollments")
     .select("*, campaign:crm_campaigns(id, name, status, channel)")
     .eq("contact_id", contactId)
     .order("enrolled_at", { ascending: false })
     .limit(1)
-    .maybeSingle();
+    .maybeSingle());
   return (data as CrmEnrollmentWithCampaign) ?? null;
 }
 
 // ── Campaigns ────────────────────────────────────────────────────────────────
 export async function listCampaigns(db: DB): Promise<CrmCampaign[]> {
-  const { data } = await db
+  const { data } = loaded("campaigns", await db
     .from("crm_campaigns")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false }));
   return (data as CrmCampaign[]) ?? [];
 }
 
 export async function getCampaign(db: DB, id: string): Promise<CrmCampaign | null> {
-  const { data } = await db.from("crm_campaigns").select("*").eq("id", id).maybeSingle();
+  const { data } = loaded("the campaign", await db.from("crm_campaigns").select("*").eq("id", id).maybeSingle());
   return (data as CrmCampaign) ?? null;
 }
 
 export async function getCampaignSteps(db: DB, campaignId: string): Promise<CrmCampaignStep[]> {
-  const { data } = await db
+  const { data } = loaded("campaign steps", await db
     .from("crm_campaign_steps")
     .select("*")
     .eq("campaign_id", campaignId)
-    .order("position");
+    .order("position"));
   return (data as CrmCampaignStep[]) ?? [];
 }
 
 export async function listSegments(db: DB): Promise<CrmSegment[]> {
-  const { data } = await db.from("crm_segments").select("*").order("name");
+  const { data } = loaded("segments", await db.from("crm_segments").select("*").order("name"));
   return (data as CrmSegment[]) ?? [];
 }
 
 export async function listTemplates(db: DB, channel?: "email" | "sms"): Promise<CrmTemplate[]> {
   let q = db.from("crm_templates").select("*").order("name");
   if (channel) q = q.eq("channel", channel);
-  const { data } = await q;
+  const { data } = loaded("templates", await q);
   return (data as CrmTemplate[]) ?? [];
 }
 
@@ -346,7 +351,8 @@ export async function getCampaignStats(db: DB, campaignId: string): Promise<Camp
     { count: opened },
     { count: clicked },
     { count: bounced },
-  ] = await Promise.all([
+  ] = (
+    await Promise.all([
     db.from("crm_enrollments").select("id", { count: "exact", head: true }).eq("campaign_id", campaignId),
     db.from("crm_enrollments").select("id", { count: "exact", head: true }).eq("campaign_id", campaignId).eq("status", "active"),
     db.from("crm_enrollments").select("id", { count: "exact", head: true }).eq("campaign_id", campaignId).eq("status", "completed"),
@@ -356,7 +362,8 @@ export async function getCampaignStats(db: DB, campaignId: string): Promise<Camp
     countOf("opened"),
     countOf("clicked"),
     countOf("bounced"),
-  ]);
+    ])
+  ).map((r) => loaded("campaign results", r));
   return {
     enrolled: enrolled ?? 0,
     active: active ?? 0,
@@ -510,6 +517,9 @@ export async function getDashboard(db: DB): Promise<CrmDashboard> {
       .order("next_follow_up_at", { ascending: true })
       .limit(10),
   ]);
+  for (const r of [contactsRes, openDealsRes, wonRes, tasksOpenRes, tasksOverdueRes, msgsRes, stageCounts, attention]) {
+    loaded("the CRM overview", r);
+  }
 
   const probByStage = new Map(stages.map((s) => [s.id, Number(s.probability)]));
   let pipelineValue = 0;

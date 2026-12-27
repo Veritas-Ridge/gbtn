@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSession, getActiveClient, requireCapability } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { loaded } from "@/lib/supabase/read";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PortalHeader, PortalShell, NoClientState } from "@/components/portal/ui";
 import { DocumentManager } from "@/components/portal/document-manager";
@@ -70,9 +71,9 @@ export default async function DocumentsPage({
     .select("*")
     .eq("client_id", activeClient.id);
   if (!allCategories) query = query.not("category", "in", `(${hidden.join(",")})`);
-  const { data: documents } = await query
+  const { data: documents } = loaded("documents", await query
     .order("created_at", { ascending: false })
-    .returns<ClientDocument[]>();
+    .returns<ClientDocument[]>());
 
   // One timestamp for every label and eligibility call, server and client, so
   // "In progress" vs "Expired" can't flip on hydration.
@@ -102,6 +103,11 @@ export default async function DocumentsPage({
         title="Documents"
         subtitle={`${activeClient.name} · share files securely with Tyler`}
       />
+      {session?.isStaff && !staff ? (
+        <p className="mt-6 rounded-xl bg-watch-tint px-4 py-3 text-sm text-watch">
+          The signing controls didn&apos;t load, so they&apos;re hidden for now. Refresh to try again.
+        </p>
+      ) : null}
       <div className="mt-8">
         <DocumentManager
           clientId={activeClient.id}
@@ -226,7 +232,8 @@ async function loadClientLegalName(
 
 /**
  * The staff-only e-sign view model. Any read error returns null, which hides
- * every e-sign control; it never throws (there is no error.tsx to catch it).
+ * every e-sign control and shows a note; it never throws, so the documents
+ * themselves stay usable.
  *
  * Every table read goes through the cookie client with an explicit client_id
  * filter — for a platform admin RLS passes every client, so the filter is the

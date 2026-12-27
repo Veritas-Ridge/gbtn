@@ -24,7 +24,15 @@ export function DataSourceNote({ src, isAdmin, clientId }: { src: FinancialSourc
           ) : null}
         </>
       ) : (
-        <span>From month-end uploads{src.through ? `, through ${src.through}` : ""}.</span>
+        <>
+          {src.quickBooksFailed ? (
+            <span className="rounded-full bg-watch-tint px-2 py-0.5 font-semibold text-watch">QuickBooks numbers didn&apos;t load</span>
+          ) : null}
+          <span>
+            {src.quickBooksFailed ? "Showing" : "From"} month-end uploads{src.through ? `, through ${src.through}` : ""}
+            {src.quickBooksFailed ? " for now. Refresh to try again." : "."}
+          </span>
+        </>
       )}
     </p>
   );
