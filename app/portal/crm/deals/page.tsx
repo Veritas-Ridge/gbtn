@@ -39,7 +39,7 @@ export default async function DealsPage() {
     <PortalShell wide>
       <PortalHeader
         title="Deals"
-        subtitle={`${open.length} open · ${formatCurrency(pipeline)} in pipeline. Drag cards to advance stages; convert a won deal to engage.`}
+        subtitle={`${open.length} open, ${formatCurrency(pipeline)} in pipeline. Drag a deal or use Move to.`}
       />
       <CrmNav />
       <DealBoard

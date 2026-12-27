@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type DragEvent, type ReactNode } from "react";
 import { Button, ErrorText, Field, Modal, Select, TextArea, TextInput } from "./ui";
 import { createDeal, moveDealStage } from "@/lib/crm/actions";
 import { createEngagementAction } from "@/lib/crm/engagement-actions";
@@ -13,6 +13,12 @@ import { contactName, OFFER_RUNGS, RUNG_LABEL } from "@/lib/crm/types";
 type Opt = { id: string; name: string };
 type DealEngagement = { rung: OfferRung | null; name: string };
 
+const PER: Record<string, string> = { monthly: "/mo", annual: "/yr" };
+const total = (list: CrmDealJoined[]) => formatCurrency(list.reduce((a, d) => a + (Number(d.value) || 0), 0));
+
+// Open stages wrap to fill the width, so the whole pipeline is on screen with no
+// sideways scrolling and phones get one stage under another. Won and Lost sit
+// below, because finished deals pile up and would crowd out the live ones.
 export function DealBoard({
   stages,
   deals,
@@ -34,8 +40,12 @@ export function DealBoard({
   const [overStage, setOverStage] = useState<string | null>(null);
   const [showNew, setShowNew] = useState(false);
   const [engageDeal, setEngageDeal] = useState<CrmDealJoined | null>(null);
+  const [moveDeal, setMoveDeal] = useState<CrmDealJoined | null>(null);
   const [localDeals, setLocalDeals] = useState(deals);
-  const [lostMove, setLostMove] = useState<{ dealId: string; stageId: string; stageName: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [lostMove, setLostMove] = useState<{ deal: CrmDealJoined; stage: CrmStage } | null>(null);
   const [lostReason, setLostReason] = useState("");
   const [lostError, setLostError] = useState("");
 
@@ -43,133 +53,143 @@ export function DealBoard({
   // move's router.refresh, or another edit) so optimistic state never drifts.
   useEffect(() => setLocalDeals(deals), [deals]);
 
+  const openStages = stages.filter((s) => !s.is_won && !s.is_lost);
+  const closedStages = stages.filter((s) => s.is_won || s.is_lost);
   const byStage = (stageId: string) => localDeals.filter((d) => d.stage_id === stageId);
+  // Deleting a stage clears stage_id on its deals. Show them, or they vanish.
+  const unplaced = localDeals.filter((d) => !stages.some((s) => s.id === d.stage_id));
 
-  function applyMove(id: string, stageId: string, lost_reason?: string) {
-    const snapshot = localDeals; // revert target if the move fails
-    setLocalDeals((prev) => prev.map((d) => (d.id === id ? { ...d, stage_id: stageId } : d)));
+  function applyMove(deal: CrmDealJoined, stage: CrmStage, reason?: string) {
+    const from = deal.stage_id;
+    const place = (stage_id: string | null) =>
+      setLocalDeals((prev) => prev.map((d) => (d.id === deal.id ? { ...d, stage_id } : d)));
+    const failed = (message: string) => {
+      place(from);
+      if (reason === undefined) setError(`${deal.title} didn't move. ${message}`);
+      else setLostError(message);
+    };
+    setError("");
+    setNotice("");
+    setBusy(true);
+    place(stage.id);
     start(async () => {
-      const res = await moveDealStage(id, stageId, lost_reason);
-      if (!res.ok) {
-        setLocalDeals(snapshot);
-        if (lost_reason !== undefined) setLostError(res.error);
-      } else {
-        setLostMove(null);
-        setLostReason("");
-        setLostError("");
+      try {
+        const res = await moveDealStage(deal.id, stage.id, reason);
+        if (!res.ok) failed(res.error);
+        else {
+          setNotice(`Moved ${deal.title} to ${stage.name}.`);
+          closeLost();
+        }
+      } catch {
+        failed("Check your connection and try again.");
+      } finally {
+        setBusy(false);
+        router.refresh();
       }
-      router.refresh();
     });
   }
 
-  function drop(stageId: string) {
-    setOverStage(null);
-    const id = dragId;
-    setDragId(null);
-    if (!id) return;
-    const deal = localDeals.find((d) => d.id === id);
-    if (!deal || deal.stage_id === stageId) return;
-    const stage = stages.find((s) => s.id === stageId);
-    if (stage?.is_lost) {
+  function requestMove(deal: CrmDealJoined | undefined, stage: CrmStage) {
+    if (!deal || busy || deal.stage_id === stage.id) return;
+    if (stage.is_lost) {
       setLostError("");
       setLostReason("");
-      setLostMove({ dealId: id, stageId, stageName: stage.name });
-      return;
-    }
-    applyMove(id, stageId);
+      setLostMove({ deal, stage });
+    } else applyMove(deal, stage);
   }
 
-  function confirmLost() {
-    if (!lostMove) return;
-    if (!lostReason.trim()) {
-      setLostError("Lost reason is required.");
-      return;
-    }
-    applyMove(lostMove.dealId, lostMove.stageId, lostReason.trim());
+  function closeLost() {
+    setLostMove(null);
+    setLostReason("");
+    setLostError("");
   }
 
-  const stageTotal = (stageId: string) =>
-    byStage(stageId).reduce((a, d) => a + (Number(d.value) || 0), 0);
+  const dropZone = (stage: CrmStage) => ({
+    onDragOver: (e: DragEvent) => {
+      if (!dragId) return;
+      e.preventDefault();
+      setOverStage(stage.id);
+    },
+    onDrop: (e: DragEvent) => {
+      e.preventDefault();
+      const deal = localDeals.find((d) => d.id === dragId);
+      setOverStage(null);
+      setDragId(null);
+      requestMove(deal, stage);
+    },
+  });
+
+  const card = (d: CrmDealJoined) => (
+    <DealCard
+      key={d.id}
+      deal={d}
+      engagement={engagementsByDeal[d.id]}
+      busy={busy}
+      onDragStart={() => setDragId(d.id)}
+      onDragEnd={() => {
+        setDragId(null);
+        setOverStage(null);
+      }}
+      onMove={() => setMoveDeal(d)}
+      onEngage={() => setEngageDeal(d)}
+    />
+  );
+
+  const panel = "min-w-0 rounded-2xl border bg-paper-soft/60 p-2.5";
+  const edge = (id: string) => (overStage === id ? "border-brand-700" : "border-line");
 
   return (
     <>
-      <div className="mt-6 flex justify-end">
-        <Button onClick={() => setShowNew(true)}>+ New deal</Button>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <p role="status" className="text-sm text-muted">
+          {notice}
+        </p>
+        <Button onClick={() => setShowNew(true)} className="ml-auto min-h-11 sm:min-h-0">
+          New deal
+        </Button>
       </div>
-      <div className="mt-4 flex gap-4 overflow-x-auto pb-4">
-        {stages.map((s) => (
-          <div
-            key={s.id}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setOverStage(s.id);
-            }}
-            onDrop={() => drop(s.id)}
-            className={`flex w-72 shrink-0 flex-col rounded-2xl border bg-paper-soft/60 p-3 ${
-              overStage === s.id ? "border-brand-700" : "border-line"
-            }`}
-          >
-            <div className="mb-2 flex items-center justify-between px-1">
-              <span className="text-sm font-bold text-ink">{s.name}</span>
-              <span className="text-xs text-caption">{formatCurrency(stageTotal(s.id))}</span>
-            </div>
-            <div className="flex flex-col gap-2">
-              {byStage(s.id).map((d) => (
-                <div
-                  key={d.id}
-                  draggable
-                  onDragStart={() => setDragId(d.id)}
-                  className="cursor-grab rounded-xl border border-line bg-white p-3 ring-soft active:cursor-grabbing"
-                >
-                  <Link href={`/portal/crm/deals/${d.id}`} draggable={false} className="text-sm font-semibold text-ink hover:underline">
-                    {d.title}
-                  </Link>
-                  <p className="mt-0.5 text-xs text-muted">
-                    {d.company?.name ?? (d.contact ? contactName(d.contact) : "—")}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <span className="text-sm font-bold text-ink">{formatCurrency(Number(d.value))}</span>
-                    {d.contact ? (
-                      <Link
-                        href={`/portal/crm/contacts/${d.contact.id}`}
-                        className="text-xs text-brand-700 hover:underline"
-                      >
-                        contact
-                      </Link>
-                    ) : null}
-                  </div>
-                  <div className="mt-2 border-t border-line/60 pt-2">
-                    {engagementsByDeal[d.id] ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
-                        Engagement
-                        {engagementsByDeal[d.id].rung
-                          ? ` · ${RUNG_LABEL[engagementsByDeal[d.id].rung as OfferRung]}`
-                          : ""}
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setEngageDeal(d)}
-                        className="text-[11px] font-semibold text-brand-700 hover:underline"
-                      >
-                        + Create engagement
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-              {byStage(s.id).length === 0 ? (
-                <p className="px-1 py-4 text-center text-xs text-caption">Drop deals here</p>
-              ) : null}
-            </div>
-          </div>
+      <div role="alert" className="mt-3 empty:hidden">
+        {error ? <ErrorText>{error}</ErrorText> : null}
+      </div>
+
+      {unplaced.length ? (
+        <section className={`${panel} mt-4 border-line`}>
+          <StageHeading name="No stage" deals={unplaced} />
+          <p className="mb-2 px-1 text-sm text-muted">These deals lost their stage. Move each one to put it back.</p>
+          <div className={CARD_GRID}>{unplaced.map(card)}</div>
+        </section>
+      ) : null}
+
+      <div className="mt-4 grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
+        {openStages.map((s) => {
+          const list = byStage(s.id);
+          return (
+            <section key={s.id} {...dropZone(s)} className={`${panel} ${edge(s.id)}`}>
+              <StageHeading name={s.name} deals={list} />
+              {list.length ? (
+                <div className="flex flex-col gap-2">{list.map(card)}</div>
+              ) : (
+                <p className="hidden px-1 py-4 text-center text-xs text-caption sm:block">Drop deals here</p>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <div className="mt-2.5 grid gap-2.5 lg:grid-cols-2">
+        {closedStages.map((s) => (
+          <section key={s.id} {...dropZone(s)} className={`${panel} ${edge(s.id)}`}>
+            <ClosedDeals stage={s} deals={byStage(s.id)} preview={s.is_won ? 3 : 0} card={card} />
+          </section>
         ))}
       </div>
 
       <NewDealModal
         open={showNew}
         onClose={() => setShowNew(false)}
-        stages={stages}
+        // A new deal starts open. Winning or losing one has to go through a move,
+        // which is what sets its status and close date.
+        stages={openStages}
         contacts={contacts}
         companies={companies}
       />
@@ -180,43 +200,171 @@ export function DealBoard({
         onClose={() => setEngageDeal(null)}
       />
 
-      <Modal
-        open={!!lostMove}
-        onClose={() => {
-          setLostMove(null);
-          setLostReason("");
-          setLostError("");
-        }}
-        title={lostMove ? `Mark as ${lostMove.stageName}` : "Lost reason"}
-      >
+      {/* A list of buttons, not a select: arrowing through a closed select fires a
+          change per key in some browsers, and every stage move creates a task. */}
+      <Modal open={!!moveDeal} onClose={() => setMoveDeal(null)} title={moveDeal ? `Move ${moveDeal.title}` : "Move deal"}>
+        <ul className="flex flex-col gap-1.5">
+          {stages.map((s) => {
+            const here = s.id === moveDeal?.stage_id;
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  disabled={here || busy}
+                  onClick={() => {
+                    const deal = moveDeal ?? undefined;
+                    setMoveDeal(null);
+                    requestMove(deal, s);
+                  }}
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-line bg-white px-3 py-2 text-left text-sm font-semibold text-ink hover:bg-paper-soft disabled:bg-paper-soft disabled:text-muted"
+                >
+                  {s.name}
+                  {here ? <span className="text-xs font-normal">Here now</span> : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Modal>
+
+      <Modal open={!!lostMove} onClose={closeLost} title={lostMove ? `Move ${lostMove.deal.title} to ${lostMove.stage.name}` : "Lost reason"}>
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted">Why was this deal lost? Required before it can move to Lost.</p>
-          <Field label="Lost reason">
+          <Field label="Why was this deal lost?">
             <TextArea
               value={lostReason}
               onChange={(e) => setLostReason(e.target.value)}
-              placeholder="e.g. Chose another vendor, budget cut, went dark…"
+              placeholder="e.g. Chose another firm, budget cut, went quiet"
             />
           </Field>
           <ErrorText>{lostError}</ErrorText>
           <div className="flex justify-end gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setLostMove(null);
-                setLostReason("");
-                setLostError("");
-              }}
-            >
+            <Button variant="secondary" onClick={closeLost}>
               Cancel
             </Button>
-            <Button onClick={confirmLost} disabled={!lostReason.trim()}>
-              Move to Lost
+            <Button
+              onClick={() => lostMove && applyMove(lostMove.deal, lostMove.stage, lostReason.trim())}
+              disabled={busy || !lostReason.trim()}
+            >
+              {busy ? "Moving…" : "Mark as lost"}
             </Button>
           </div>
         </div>
       </Modal>
     </>
+  );
+}
+
+const CARD_GRID = "grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]";
+
+function StageHeading({ name, deals }: { name: string; deals: CrmDealJoined[] }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-2 px-1 pb-2">
+      <h2 className="text-sm font-bold text-ink">
+        {name} <span className="font-normal text-muted">{deals.length}</span>
+      </h2>
+      {deals.length ? <span className="text-xs text-muted">{total(deals)}</span> : null}
+    </div>
+  );
+}
+
+function ClosedDeals({
+  stage,
+  deals,
+  preview,
+  card,
+}: {
+  stage: CrmStage;
+  deals: CrmDealJoined[];
+  preview: number;
+  card: (d: CrmDealJoined) => ReactNode;
+}) {
+  const [all, setAll] = useState(false);
+  const shown = all ? deals : deals.slice(0, preview);
+  return (
+    <>
+      <StageHeading name={stage.name} deals={deals} />
+      {shown.length ? <div className={CARD_GRID}>{shown.map(card)}</div> : null}
+      {deals.length > preview ? (
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+          className="mt-1 min-h-11 px-1 text-sm font-semibold text-brand-700 hover:underline sm:min-h-8"
+        >
+          {all ? "Show fewer" : `${preview ? "Show all" : "Show"} ${deals.length}`}
+          <span className="sr-only"> in {stage.name}</span>
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+function DealCard({
+  deal: d,
+  engagement,
+  busy,
+  onDragStart,
+  onDragEnd,
+  onMove,
+  onEngage,
+}: {
+  deal: CrmDealJoined;
+  engagement?: DealEngagement;
+  busy: boolean;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+  onMove: () => void;
+  onEngage: () => void;
+}) {
+  const action = "min-h-11 text-xs font-semibold text-brand-700 hover:underline disabled:opacity-50 sm:min-h-7";
+  return (
+    <article
+      draggable={!busy}
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", d.title); // Firefox won't start a drag without data
+        e.dataTransfer.effectAllowed = "move";
+        onDragStart();
+      }}
+      onDragEnd={onDragEnd}
+      className="min-w-0 cursor-grab rounded-xl border border-line bg-white p-3 ring-soft active:cursor-grabbing"
+    >
+      <Link
+        href={`/portal/crm/deals/${d.id}`}
+        draggable={false}
+        className="text-sm font-semibold text-ink [overflow-wrap:anywhere] hover:underline"
+      >
+        {d.title}
+      </Link>
+      <p className="mt-0.5 text-xs text-muted [overflow-wrap:anywhere]">
+        {d.company?.name}
+        {d.company && d.contact ? <br /> : null}
+        {d.contact ? (
+          <Link href={`/portal/crm/contacts/${d.contact.id}`} draggable={false} className="text-brand-700 hover:underline">
+            {contactName(d.contact)}
+          </Link>
+        ) : null}
+        {!d.company && !d.contact ? "No company yet" : null}
+      </p>
+      <p className="mt-2 text-sm font-bold text-ink">
+        {formatCurrency(Number(d.value))}
+        <span className="font-normal text-muted">{PER[d.value_type] ?? ""}</span>
+      </p>
+      {engagement ? (
+        <span className="mt-2 inline-flex rounded-xl bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
+          Engagement{engagement.rung ? `: ${RUNG_LABEL[engagement.rung]}` : ""}
+        </span>
+      ) : null}
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 border-t border-line/60 pt-1">
+        <button type="button" disabled={busy} onClick={onMove} aria-label={`Move to another stage: ${d.title}`} className={action}>
+          Move to
+        </button>
+        {engagement ? null : (
+          <button type="button" onClick={onEngage} aria-label={`Add engagement: ${d.title}`} className={action}>
+            Add engagement
+          </button>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -271,7 +419,7 @@ function NewDealModal({
     <Modal open={open} onClose={onClose} title="New deal">
       <div className="flex flex-col gap-3">
         <Field label="Title">
-          <TextInput value={form.title} onChange={set("title")} placeholder="e.g. Semper Fi — Scale engagement" />
+          <TextInput value={form.title} onChange={set("title")} placeholder="e.g. Acme Studio, fractional CFO" />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Value ($)">
@@ -279,7 +427,7 @@ function NewDealModal({
           </Field>
           <Field label="Type">
             <Select value={form.value_type} onChange={set("value_type")}>
-              <option value="one_time">One-time</option>
+              <option value="one_time">One time</option>
               <option value="monthly">Monthly</option>
               <option value="annual">Annual</option>
             </Select>
@@ -297,7 +445,7 @@ function NewDealModal({
         <div className="grid grid-cols-2 gap-3">
           <Field label="Contact">
             <Select value={form.contact_id} onChange={set("contact_id")}>
-              <option value="">—</option>
+              <option value="">None</option>
               {contacts.map((c) => (
                 <option key={c.id} value={c.id}>
                   {contactName(c)}
@@ -307,7 +455,7 @@ function NewDealModal({
           </Field>
           <Field label="Company">
             <Select value={form.company_id} onChange={set("company_id")}>
-              <option value="">—</option>
+              <option value="">None</option>
               {companies.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
