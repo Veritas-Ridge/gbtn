@@ -5,8 +5,10 @@ The math and limits behind each test in `scripts/decide.mjs`. If you change one,
 **Where the numbers come from**
 - GBTN standard: margin and liquidity targets, and the ±10% or 2 margin point variance rule. These
   live in `fpa-review/reference/fpa-framework.md`.
-- Starting points, not yet proven on clients: the 12, 8 and 4 week cash levels, the 12 month payback
-  limit, the downside sizes and the 20% "recheck the plan" line. Adjust per client and say when you do.
+- GBTN standard, set by Tyler on 2026-12-27: the 12, 8 and 4 week cash levels. A client's close
+  profile can override them.
+- Starting points, not yet proven on clients: the 12 month payback limit, the downside sizes and the
+  20% "recheck the plan" line. Adjust per client and say when you do.
 
 ## Shared terms
 - **Contribution margin %** = (revenue − direct job costs) ÷ revenue. This matches gross margin in the
