@@ -34,10 +34,11 @@ export function ClientSwitcher({
 
   return (
     <div>
-      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-caption">
+      <label htmlFor="client-switcher" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-caption">
         Viewing client
       </label>
       <select
+        id="client-switcher"
         value={activeClientId ?? ""}
         onChange={(e) =>
           router.push(`${pathname}?client=${e.target.value}`)

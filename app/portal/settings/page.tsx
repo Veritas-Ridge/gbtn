@@ -18,7 +18,7 @@ export default async function SettingsPage({
   if (!activeClient) {
     return (
       <PortalShell>
-        <PortalHeader title="Settings" />
+        <PortalHeader title="Marketing channels" />
         <div className="mt-8">
           <NoClientState isAdmin={Boolean(session?.isAdmin)} />
         </div>
@@ -31,8 +31,8 @@ export default async function SettingsPage({
   return (
     <PortalShell>
       <PortalHeader
-        title="Settings"
-        subtitle={`${activeClient.name} · connect your marketing channels`}
+        title="Marketing channels"
+        subtitle={`${activeClient.name} · connect the accounts your marketing numbers come from`}
       />
       <div className="mt-8">
         <ChannelSettings clientId={activeClient.id} connections={connections} />

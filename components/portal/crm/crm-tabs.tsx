@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const TABS = [
   { label: "Today", href: "/portal/crm", adminOnly: false },
@@ -25,13 +26,27 @@ export function CrmTabs({ isAdmin }: { isAdmin: boolean }) {
   const isActive = (href: string) =>
     href === "/portal/crm" ? pathname === "/portal/crm" : pathname.startsWith(href);
 
+  // On phones the tabs are one row that swipes. Bring the current one into view.
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const tab = row.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row.current && tab) {
+      row.current.scrollLeft = tab.offsetLeft - (row.current.clientWidth - tab.offsetWidth) / 2;
+    }
+  }, [pathname]);
+
   return (
-    <nav className="mt-6 flex flex-wrap gap-1 border-b border-line">
+    <nav
+      ref={row}
+      aria-label="CRM"
+      className="relative mt-6 flex gap-1 overflow-x-auto border-b border-line md:flex-wrap md:overflow-visible"
+    >
       {TABS.filter((t) => isAdmin || !t.adminOnly).map((t) => (
         <Link
           key={t.href}
           href={t.href}
-          className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors ${
+          aria-current={isActive(t.href) ? "page" : undefined}
+          className={`whitespace-nowrap border-b-2 md:-mb-px px-3.5 py-2.5 text-sm font-medium transition-colors ${
             isActive(t.href)
               ? "border-brand-700 text-ink"
               : "border-transparent text-muted hover:text-ink"
