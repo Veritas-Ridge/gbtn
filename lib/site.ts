@@ -11,7 +11,7 @@ export const site = {
   /** Legal entity behind the brand — used in legal notices and copyright. */
   legalName: "Tyler M Briggs Inc",
   tagline:
-    "Fractional CFO for home service companies. Know your margin by job, crew and branch.",
+    "Fractional CFO, COO and software for founder-led service businesses. Know your margin by service, job and team.",
   domain: "growthbythenumbers.com",
   url: "https://growthbythenumbers.com",
   /** The host that actually serves the site (the bare domain 308s here). Search
@@ -32,20 +32,75 @@ export const site = {
 } as const;
 
 // ── Firm positioning ────────────────────────────────────────────────────────
-// One buyer: owner-led home service companies doing $5M to $50M (HVAC,
-// plumbing, electrical, roofing and the trades around them). PE-backed home
-// services platforms are the second audience, reached through the top rung of
-// the ladder. The four pillars (lib/gut-check.ts) are the method; the free Gut
+// One buyer: founder-led service businesses doing $5M to $50M, in any industry
+// where the thing being sold is a service. PE-backed service platforms are the second audience, reached through the top rung of
+// the ladder. What they buy is three things together (see `seats`): a CFO or
+// COO in the seat, and the software and AI the company runs on. The four pillars (lib/gut-check.ts) are the method; the free Gut
 // Check is the secondary, lower-commitment path, not the headline offer.
 export const positioning = {
-  badge: "Fractional CFO for home services · $5M to $50M",
+  badge: "For founder-led service businesses",
   hero: {
-    headline: "You're booking more jobs than ever.",
+    headline: "You're selling more than ever.",
     accent: "So where's the profit?",
     subhead:
-      "We're a fractional CFO firm for HVAC, plumbing, electrical and roofing companies. We show you margin by job, crew and branch, forecast your cash 13 weeks out, and run the weekly numbers alongside your team, so growth finally turns into profit.",
+      "We take the CFO or COO seat in founder-led service businesses doing $5M to $50M, then build and run the software they operate on. You see margin by service and team, cash 13 weeks out, and one system from lead to payment.",
   },
 } as const;
+
+// What a client gets: people in the seat plus the system they run. Every line
+// here is something we do or have built. Client results and usage figures stay
+// out until that client agrees to them being published.
+export const seats = [
+  {
+    id: "cfo",
+    label: "The CFO seat",
+    title: "Know where the money goes",
+    body: "A senior finance lead who turns your books into decisions, without the cost of a full-time CFO.",
+    points: [
+      "Margin by service, job and team",
+      "Cash forecast 13 weeks out",
+      "Pricing, budgets and lender reporting",
+    ],
+  },
+  {
+    id: "coo",
+    label: "The COO seat",
+    title: "Get the work running without you",
+    body: "An operations lead who fixes the handoffs between sales, scheduling and delivery, and holds the team to the plan.",
+    points: [
+      "A weekly meeting run on the scorecard",
+      "Clear owners, dates and written processes",
+      "Less that only the owner can do",
+    ],
+  },
+  {
+    id: "software",
+    label: "Software and AI",
+    title: "Run on one system",
+    body: "We build and run the tools your team works in, connected to the systems you already have.",
+    points: [
+      "Leads, quotes, jobs and payments in one place",
+      "Your financials and job numbers behind one login",
+      "AI for the repetitive work, people for the decisions",
+    ],
+  },
+] as const;
+
+/** Where AI earns its keep. Shown on Services. */
+export const aiUses = [
+  {
+    title: "It listens to the calls",
+    body: "AI writes a summary of each recorded call, so managers can see what customers asked for and coach from what was said.",
+  },
+  {
+    title: "It drafts the monthly briefing",
+    body: "A short, plain-English read on your month, written only from figures in your own books. It's told never to make up a number.",
+  },
+  {
+    title: "It helps with follow-up",
+    body: "It drafts the next message to a lead from the history on file. Your team decides what goes out.",
+  },
+] as const;
 
 /** The primary call to action, used by the nav, hero and closing band. */
 export const primaryCta = {
@@ -67,7 +122,7 @@ export const nav = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-/** Trade landing page. Linked from the footer, homepage and services page. */
+/** HVAC landing page, kept for search. Linked from the footer. */
 export const hvacPage = {
   label: "Fractional CFO for HVAC",
   href: "/fractional-cfo-for-hvac",
@@ -204,7 +259,7 @@ export const services = [
     title: "Profit by the Numbers",
     timeline: "2 to 4 weeks",
     summary:
-      "A fast, forensic read on where margin and cash are leaking: by job type, crew, technician and branch. You get the ranked plan to stop it, and most owners see measurable improvement inside 30 days.",
+      "A fast, forensic read on where margin and cash are leaking: by service, job, team and location. You get the ranked plan to stop it, and most owners see measurable improvement inside 30 days.",
     deliverables: [
       "Margin bridge + root-cause driver tree (price / mix / labor / material / overhead)",
       "13-week cash forecast baseline + working-capital opportunities",
@@ -224,15 +279,17 @@ export const services = [
     title: "Scale by the Numbers",
     timeline: "6 to 12 weeks, then a retainer",
     summary:
-      "The weekly scorecard your GMs, dispatch and sales managers actually run, not just month-end financials. We install the operating system and the rhythm that makes it stick.",
+      "We put a CFO or COO in the seat, build the software your team runs on, and start the weekly rhythm that makes it stick. Software is scoped and quoted on its own, so you only build what pays.",
     deliverables: [
-      "Budget + rolling forecast (best / base / downside)",
-      "Unit economics by branch / crew / channel",
-      "Monthly close cadence + leadership pack",
+      "A CFO, a COO, or both, working alongside your managers",
       "Weekly KPI dashboard + decision rhythm",
+      "One system from lead to payment, built in stages",
+      "Budget + rolling forecast (best / base / downside)",
+      "Unit economics by service / team / channel",
+      "Monthly close cadence + leadership pack",
       "Pricing + compensation alignment workshop",
     ],
-    forWho: "Companies with multiple crews or locations ready to run on a weekly scorecard.",
+    forWho: "Companies with multiple teams or locations ready to run on one system.",
     fixes: ["attract", "book", "convert", "deliver"],
   },
   {
@@ -252,7 +309,7 @@ export const services = [
       "M&A diligence + 30/60/90 integration playbook",
       "Lender package + covenant-ready reporting",
     ],
-    forWho: "Home services platforms preparing for PE, add-ons, a recap or an exit.",
+    forWho: "Service platforms preparing for PE, add-ons, a recap or an exit.",
     fixes: ["company"],
   },
 ] as const;
@@ -262,7 +319,7 @@ export const addOns = [
   { name: "13-week cash forecast + cash war room" },
   { name: "Pricing & gross-margin reset sprint" },
   { name: "AP/AR cleanup + collections playbook" },
-  { name: "Job / branch profitability build" },
+  { name: "Job / location profitability build" },
   { name: "Vendor negotiation sprint" },
   { name: "Post-acquisition integration sprint (30/60/90)" },
 ] as const;
@@ -270,16 +327,16 @@ export const addOns = [
 // Who GBTN serves: one primary buyer, one adjacent audience.
 export const audiences = [
   {
-    title: "Home service companies, $5M to $50M",
-    body: "Owner-led HVAC, plumbing, electrical, roofing and other trade companies where revenue is growing faster than profit, and the owner is still the finance department.",
+    title: "Founder-led service businesses, $5M to $50M",
+    body: "If you sell a service, the same principles apply. Our best fit is a business where revenue is growing faster than profit, and the founder is still the finance department.",
     points: [
-      "Margin by job, crew, technician and branch",
-      "Cash that keeps up with growth and the seasons",
-      "Pricing, memberships and close rates that pay off",
+      "Margin by service, job, team and location",
+      "Cash that keeps up with growth and slow months",
+      "Pricing, recurring revenue and close rates that pay off",
     ],
   },
   {
-    title: "Home services platforms and their sponsors",
+    title: "Service platforms and their sponsors",
     body: "Owners getting ready to sell, and PE-backed roll-ups that need investor-grade reporting, add-ons that actually integrate, and covenant-ready cash.",
     points: [
       "Exit and quality of earnings readiness",
@@ -299,12 +356,12 @@ export const process = [
   {
     step: "02",
     title: "Find the leaks",
-    body: "In 2 to 4 weeks you see margin by job, crew and branch, a 13 week cash forecast, and the top 10 fixes ranked by dollars, each with an owner and a date.",
+    body: "In 2 to 4 weeks you see margin by service, job and team, a 13 week cash forecast, and the top 10 fixes ranked by dollars, each with an owner and a date.",
   },
   {
     step: "03",
     title: "Run on the numbers",
-    body: "We install the weekly scorecard and run it alongside your team, so margin and cash compound quarter after quarter.",
+    body: "Your CFO or COO runs the weekly scorecard with your team, on software built for how you work, so margin and cash compound quarter after quarter.",
   },
 ] as const;
 
@@ -415,16 +472,16 @@ export const results = [
 // What makes GBTN different.
 export const differentiators = [
   {
-    title: "We've run a home services P&L",
-    body: "Our founder was President and CFO of an HVAC company, owning the numbers behind techs, dispatch, sales and install crews. We know where the margin hides.",
+    title: "We've run a service P&L",
+    body: "Our founder was President and CFO of an HVAC company, owning the numbers behind sales, scheduling and the teams doing the work. We know where a service business hides its margin.",
   },
   {
     title: "Numbers your team actually uses",
-    body: "Job costing, close rates and tech productivity your GMs and dispatchers check every week, not a slide deck nobody opens.",
+    body: "Job costing, close rates and team productivity your managers check every week, not a slide deck nobody opens.",
   },
   {
-    title: "Fluent in your systems",
-    body: "ServiceTitan, Housecall Pro, QuickBooks and Power BI. We work from the data you already have instead of making you switch.",
+    title: "Software built around you",
+    body: "We start with the data you already have in QuickBooks, your CRM and your job or project tools, then build only what's missing.",
   },
   {
     title: "Ready for a buyer when you are",

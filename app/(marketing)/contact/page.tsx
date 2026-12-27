@@ -4,9 +4,9 @@ import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Book a Fractional CFO Call · Growth by the Numbers",
+  title: "Book a Fractional CFO or COO Call · GBTN",
   description:
-    "Book a 30 minute call with a fractional CFO firm built for HVAC, plumbing, electrical and roofing companies. Talk through your margin and your cash.",
+    "Book a 30 minute call about a fractional CFO, COO or software for your founder-led service business. Bring the number that worries you.",
   path: "/contact",
 });
 
@@ -38,7 +38,7 @@ export default function ContactPage() {
               Tell us the decision in front of you and what you want out of the
               call. If there&apos;s a fit, we&apos;ll set a time. If there
               isn&apos;t, we&apos;ll point you in a better direction. Best fit:
-              home service companies doing $5M to $50M.
+              founder-led service businesses doing $5M to $50M.
             </p>
           </div>
         </Container>

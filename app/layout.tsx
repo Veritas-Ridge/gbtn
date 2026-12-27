@@ -37,37 +37,36 @@ const spectral = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(site.canonicalUrl),
   title: {
-    default: `${site.name} · Fractional CFO for Home Services`,
+    default: `${site.name} · Fractional CFO, COO and Software`,
     template: `%s · ${site.name}`,
   },
   description:
-    "Fractional CFO for HVAC, plumbing, electrical and roofing companies doing $5M to $50M. Margin by job, crew and branch, 13 week cash forecasts and a weekly scorecard, led by Tyler Briggs, former President and CFO of a PE-backed HVAC company he scaled from $30M to $100M+.",
+    "Fractional CFO, COO and software for founder-led service businesses doing $5M to $50M. Margin by service, job and team, 13 week cash forecasts and a weekly scorecard, led by Tyler Briggs, former President and CFO of a PE-backed HVAC company he scaled from $30M to $100M+.",
   keywords: [
     "fractional CFO",
-    "home services CFO",
-    "fractional CFO for HVAC",
-    "plumbing company CFO",
-    "electrical contractor CFO",
-    "roofing company CFO",
+    "fractional COO",
+    "service business CFO",
+    "fractional CFO for service businesses",
+    "founder-led business CFO",
     "ServiceTitan financial reporting",
     "job costing",
-    "home services private equity",
+    "service business private equity",
     "EBITDA growth",
     "Tyler Briggs",
   ],
   openGraph: {
-    title: `${site.name} · Fractional CFO for Home Services`,
+    title: `${site.name} · Fractional CFO, COO and Software`,
     description:
-      "Fractional CFO for home service companies doing $5M to $50M. Led by the former President and CFO of a PE-backed HVAC company he scaled past $100M.",
+      "Fractional CFO, COO and software for founder-led service businesses doing $5M to $50M. Led by the former President and CFO of a PE-backed HVAC company he scaled past $100M.",
     siteName: site.name,
     type: "website",
     images: ["/brand/social/og-card-1200x630.png"],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} · Fractional CFO for Home Services`,
+    title: `${site.name} · Fractional CFO, COO and Software`,
     description:
-      "Fractional CFO for HVAC, plumbing, electrical and roofing companies. Know your margin by job, crew and branch.",
+      "Fractional CFO, COO and software for founder-led service businesses. Know your margin by service, job and team.",
     images: ["/brand/social/og-card-1200x630.png"],
   },
 };

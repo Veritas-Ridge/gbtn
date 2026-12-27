@@ -1,7 +1,7 @@
 import "server-only";
 import { complete } from "@/lib/crm/ai";
 
-const RULE = `You sort messages sent through the contact form of Growth by the Numbers, a fractional CFO firm for home service contractors.
+const RULE = `You sort messages sent through the contact form of Growth by the Numbers, a fractional CFO and COO firm for founder-led service businesses.
 
 Answer PITCH if the sender is trying to sell or promote their own product, service, list, content or appearance to the firm.
 Answer LEAD for anything else: a business owner or anyone who may want the firm's help, a referral, a partner, a client, a job seeker, a reporter, a personal message. Mentioning a website, SEO, ads or a link does not make it a PITCH. If you are unsure, answer LEAD.

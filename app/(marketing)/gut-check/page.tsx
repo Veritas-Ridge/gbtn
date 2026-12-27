@@ -5,9 +5,9 @@ import { GUT_CHECK, PILLARS } from "@/lib/gut-check";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Free Gut Check for Home Service Companies · GBTN",
+  title: "Free Gut Check for Service Businesses · GBTN",
   description:
-    "Get a free financial score for your home service company. We review your leads, booking, close rate and margin, then rank the fixes by dollars.",
+    "Get a free financial score for your service business. We review your leads, booking, close rate and margin, then rank the fixes by dollars.",
   path: "/gut-check",
 });
 
@@ -70,7 +70,7 @@ export default function GutCheckPage() {
 
               <h2 className="mt-12 text-xl font-bold tracking-tight text-ink">The four pillars</h2>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Every home service company runs the same four stages. We score each one.
+                Every service business runs the same four stages. We score each one.
               </p>
               <dl className="mt-6 space-y-4">
                 {PILLARS.map((p) => (

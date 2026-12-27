@@ -47,11 +47,11 @@ const byPillar: Record<PillarKey, readonly Metric[]> = {
   deliver: [
     {
       name: "Gross margin %",
-      why: "This is where job costing lives: labor, materials and the trucks. If it drifts, crews are slow, tickets are underpriced, or the mix shifted to low margin work.",
+      why: "This is where job costing lives: labor, materials and tools. If it drifts, teams are slow, work is underpriced, or the mix shifted to low margin work.",
     },
     {
       name: "Billable utilization %",
-      why: "Tech hours on the job against paid hours. Every point of idle time is a truck you already paid for. Utilization is the first place scale breaks.",
+      why: "Hours worked for clients against hours paid. Every point of idle time is payroll you already spent. Utilization is the first place scale breaks.",
     },
     {
       name: "Revenue per employee",
@@ -78,11 +78,11 @@ export const metricGroups: readonly MetricGroup[] = [
       },
       {
         name: "EBITDA margin %",
-        why: "The score after overhead. Service businesses die on dispatch bloat, warranty and hiring their way out of chaos. EBITDA is what lenders and buyers underwrite.",
+        why: "The score after overhead. Service businesses die on overhead, rework and hiring their way out of chaos. EBITDA is what lenders and buyers underwrite.",
       },
       {
         name: "Cash conversion cycle",
-        why: "DSO plus inventory and WIP, minus DPO. Trades get crushed when AR and inventory grow faster than collections. Growth that eats cash is not growth a lender will fund.",
+        why: "DSO plus inventory and WIP, minus DPO. Service businesses get crushed when AR and inventory grow faster than collections. Growth that eats cash is not growth a lender will fund.",
       },
     ],
   },
