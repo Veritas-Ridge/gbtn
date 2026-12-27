@@ -1,58 +1,27 @@
 "use client";
 
-import {
-  ResponsiveContainer,
-  ComposedChart,
-  BarChart,
-  Bar,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  Legend,
-} from "recharts";
+import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from "recharts";
 import { useActionState } from "react";
-import type { BridgeReport } from "@/lib/briefing/bridge";
-import { money, percent } from "@/lib/financials/metrics";
+import type { BooksRead } from "@/lib/briefing/books";
+import type { OperatingRead } from "@/lib/briefing/operating";
+import type { Tone } from "@/lib/financials/scoreboard";
+import { money } from "@/lib/financials/metrics";
 import { generateBriefingAction, type GenerateState } from "@/app/portal/briefing/actions";
+import { OrdersPanels } from "./orders-panels";
+import { MUTED, NAVY, STEEL, TAUPE, Panel, short, thousands, tipStyle } from "./chart-bits";
 
-const BOOKED = "#11294a"; // navy — sold
-const INSTALLED = "var(--color-steel-bright)"; // delivered
-const RECOG = "#9a958c"; // taupe, third in the category order: recognized
-const MUTED = "var(--color-caption)";
+const TONE: Record<Tone, string> = { good: "text-profit", watch: "text-watch", bad: "text-loss", plain: "text-ink" };
 
-const short = (label: string) => label.split(" ")[0];
-const mo = (n: number) => `$${(n / 1000).toFixed(0)}K`;
-
-function Signal({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "warn" | "good" }) {
-  const color = tone === "warn" ? "text-loss" : tone === "good" ? "text-profit" : "text-gradient";
+function Signal({ label, value, note, sub, tone }: { label: string; value: string; note?: string | null; sub?: string | null; tone: Tone }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
       <p className="text-xs font-semibold uppercase tracking-wide text-caption">{label}</p>
-      <p className="mt-2 text-2xl font-bold tracking-tight">
-        <span className={color}>{value}</span>
-      </p>
+      <p className={`mt-2 text-2xl font-bold tracking-tight ${note ? "text-ink" : TONE[tone]}`}>{value}</p>
+      {note ? <p className={`mt-0.5 text-xs font-semibold ${TONE[tone]}`}>{note}</p> : null}
       {sub ? <p className="mt-0.5 text-xs text-muted">{sub}</p> : null}
     </div>
   );
 }
-
-function Panel({ title, caption, children }: { title: string; caption?: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-bold text-ink">{title}</h3>
-        {caption ? <p className="text-xs text-caption">{caption}</p> : null}
-      </div>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
-
-const tipStyle = { borderRadius: 12, border: "1px solid #e7e2d9", fontSize: 12 } as const;
-// recharts' Formatter passes a broad ValueType; coerce to a number for money().
-const moneyFmt = (v: unknown) => money(Number(v) || 0);
 
 type AiSummary = { content: string; model: string | null; generatedAt: string };
 
@@ -107,7 +76,7 @@ function TheRead({
       {state.error ? <p className="mt-2 text-xs text-loss">{state.error}</p> : null}
       {isAdmin && !ai ? (
         <p className="mt-2 text-xs text-caption">
-          The deterministic read above always shows. Generate an AI-written briefing (needs an Anthropic key under
+          The read above comes straight from the numbers. Generate an AI written one (needs an Anthropic key under
           Admin → Integrations).
         </p>
       ) : null}
@@ -116,192 +85,89 @@ function TheRead({
 }
 
 export function Briefing({
-  report,
-  opsAsOf,
-  finThrough,
+  books,
+  operating,
   clientId,
   isAdmin,
   aiSummary,
 }: {
-  report: BridgeReport;
-  opsAsOf: string | null;
-  finThrough: string | null;
+  books: BooksRead;
+  operating: OperatingRead[];
   clientId: string;
   isAdmin: boolean;
   aiSummary: AiSummary | null;
 }) {
-  const { months, forward, latest } = report;
-
-  // ── Deterministic headline read (the AI narrative layer will expand this) ──
-  const read: string[] = [];
-  if (report.bookToBill != null) {
-    read.push(
-      report.bookToBill >= 1.05
-        ? `You're selling faster than you're installing — book-to-bill of ${report.bookToBill.toFixed(2)} means backlog is building.`
-        : report.bookToBill <= 0.95
-          ? `You're installing faster than you're selling — book-to-bill of ${report.bookToBill.toFixed(2)} means backlog is drawing down; watch intake.`
-          : `Booked and installed are roughly in balance (book-to-bill ${report.bookToBill.toFixed(2)}).`
-    );
-  }
-  if (report.backlog > 0 && report.coverageMonths != null) {
-    read.push(
-      `Scheduled installs after ${opsAsOf ?? "the snapshot"} total ${money(report.backlog)} — about ${report.coverageMonths.toFixed(1)} month${report.coverageMonths >= 1.5 ? "s" : ""} of revenue already sold.`
-    );
-  }
-  if (report.depositCoverage != null) {
-    read.push(
-      report.depositCoverage >= 1
-        ? `Customer deposits cover ${percent(report.depositCoverage * 100, 0)} of that backlog — the pipeline is fully cash-funded.`
-        : `Customer deposits cover ${percent(report.depositCoverage * 100, 0)} of that backlog — the rest is financed until it installs.`
-    );
-  }
-
-  const flowData = months.map((m) => ({
-    name: short(m.label),
-    booked: m.booked,
-    installed: m.installed,
-    recognized: m.recognized ?? 0,
-  }));
-
-  const marginData = months.map((m) => ({
-    name: short(m.label),
-    installed: m.installed,
-    gm: m.grossMargin,
-  }));
-
-  const cashData = latest
-    ? [
-        { name: "Backlog", value: report.backlog, fill: INSTALLED },
-        { name: "Cust. deposits", value: latest.deposits ?? 0, fill: BOOKED },
-        { name: "CWIP", value: latest.cwip ?? 0, fill: RECOG },
-      ]
-    : [];
+  const { scoreboard: sb, cash } = books;
+  const read = [...books.reads, ...operating.flatMap((o) => o.reads)].join(" ");
+  const chart = books.months;
 
   return (
     <div className="space-y-8">
-      {/* Two clocks */}
       <p className="text-xs text-caption">
-        Operations as of <span className="font-semibold text-muted">{opsAsOf ?? "—"}</span> · financials
-        through <span className="font-semibold text-muted">{finThrough ?? "—"}</span>. Ops runs ahead of the
-        closed books — the gap is the pipeline not yet recognized.
+        Books through <span className="font-semibold text-muted">{sb.period}</span>.{" "}
+        {operating.map((o) => (
+          <span key={o.source}>
+            {o.source} as of <span className="font-semibold text-muted">{o.asOf ?? "an unknown date"}</span>, which runs ahead of the closed books.{" "}
+          </span>
+        ))}
+        {operating.length === 0 && isAdmin ? "No operating system is connected for this client yet, so this reads the books alone." : null}
       </p>
 
-      {/* Headline signals */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Signal
-          label="Book-to-bill"
-          value={report.bookToBill != null ? report.bookToBill.toFixed(2) : "—"}
-          sub={latest ? `${short(latest.label)}: sold ${mo(latest.booked)} · installed ${mo(latest.installed)}` : undefined}
-          tone={report.bookToBill != null && report.bookToBill >= 1.05 ? "good" : undefined}
-        />
-        <Signal
-          label="Backlog (sold, not installed)"
-          value={money(report.backlog)}
-          sub={report.coverageMonths != null ? `${report.coverageMonths.toFixed(1)} months of revenue` : undefined}
-        />
-        <Signal
-          label="Deposit coverage of backlog"
-          value={report.depositCoverage != null ? percent(report.depositCoverage * 100, 0) : "—"}
-          sub={latest?.deposits != null ? `${money(latest.deposits)} on deposit` : undefined}
-          tone={report.depositCoverage != null && report.depositCoverage >= 1 ? "good" : "warn"}
-        />
-        <Signal
-          label="Recognized revenue"
-          value={latest?.recognized != null ? money(latest.recognized) : "—"}
-          sub={latest ? `${short(latest.label)} · ${latest.grossMargin != null ? percent(latest.grossMargin) + " GM" : ""}` : undefined}
-        />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Signal label="EBITDA margin" value={sb.margin.value} note={sb.margin.headline} tone={sb.margin.tone} />
+        {sb.tiles.map((t) => (
+          <Signal key={t.label} {...t} />
+        ))}
       </div>
 
-      {read.length > 0 || aiSummary ? (
-        <TheRead ai={aiSummary} fallback={read.join(" ")} clientId={clientId} isAdmin={isAdmin} />
-      ) : null}
+      <TheRead ai={aiSummary} fallback={read} clientId={clientId} isAdmin={isAdmin} />
 
-      {/* 1 — Booked vs installed vs recognized */}
-      <Panel title="Booked → installed → recognized" caption="what was sold, delivered, and put on the books, by month">
-        <div className="h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={flowData} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={mo} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
-              <Tooltip contentStyle={tipStyle} formatter={moneyFmt} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="booked" name="Booked (sold)" fill={BOOKED} radius={[3, 3, 0, 0]} maxBarSize={22} />
-              <Bar dataKey="installed" name="Installed" fill={INSTALLED} radius={[3, 3, 0, 0]} maxBarSize={22} />
-              <Line dataKey="recognized" name="Recognized (P&L)" stroke={RECOG} strokeWidth={2.2} dot={{ r: 3 }} />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
-          Booked is RFMS order value by order date; installed is order value by install date; recognized is P&L
-          revenue. Installed tracking recognized within ~10% is what makes the install schedule a usable revenue signal.
-        </p>
-      </Panel>
+      {operating.map((o) => (
+        <section key={o.source} aria-label={o.source} className="space-y-8">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {o.signals.map((s) => (
+              <Signal key={s.label} {...s} />
+            ))}
+          </div>
+          {o.orders ? <OrdersPanels report={o.orders} opsAsOf={o.asOf} /> : null}
+        </section>
+      ))}
 
-      {/* 2 — Backlog / forward coverage */}
-      {forward.length > 0 ? (
-        <Panel title="Backlog → forward coverage" caption={`installs scheduled after ${opsAsOf ?? "today"}`}>
-          <div className="h-56 w-full">
+      {chart.length > 1 ? (
+        <Panel title="Revenue and margin" caption="is growth turning into profit?">
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={forward.map((f) => ({ name: short(f.label), installed: f.installed }))} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
+              <ComposedChart data={chart} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={mo} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
-                <Tooltip contentStyle={tipStyle} formatter={moneyFmt} />
-                <Bar dataKey="installed" name="Scheduled installs" fill={INSTALLED} radius={[3, 3, 0, 0]} maxBarSize={40} />
-              </BarChart>
+                <XAxis dataKey="label" tickFormatter={short} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="d" tickFormatter={thousands} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={48} />
+                <YAxis yAxisId="p" orientation="right" tickFormatter={(v) => `${Math.round(v)}%`} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
+                <Tooltip contentStyle={tipStyle} formatter={(v: unknown, n: unknown) => (n === "Revenue" ? money(Number(v) || 0) : `${Number(v).toFixed(1)}%`)} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar yAxisId="d" dataKey="revenue" name="Revenue" fill={STEEL} radius={[3, 3, 0, 0]} maxBarSize={34} />
+                <Line yAxisId="p" dataKey="grossMargin" name="Gross margin" stroke={NAVY} strokeWidth={2.2} dot={{ r: 3 }} />
+                <Line yAxisId="p" dataKey="ebitdaMargin" name="EBITDA margin" stroke={TAUPE} strokeWidth={2.2} dot={{ r: 3 }} />
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
-            {money(report.backlog)} of work is sold and scheduled but not yet installed —
-            {report.coverageMonths != null ? ` about ${report.coverageMonths.toFixed(1)} months at your ${money(report.avgRecognized ?? 0)} average.` : ""}
-            {" "}This is the leading edge of next month&apos;s revenue.
-          </p>
         </Panel>
       ) : null}
 
-      {/* 3 — Install throughput vs margin */}
-      <Panel title="Install throughput vs margin" caption="does more volume convert to profit?">
-        <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={marginData} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
-              <YAxis yAxisId="d" tickFormatter={mo} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
-              <YAxis yAxisId="p" orientation="right" tickFormatter={(v) => `${v}%`} domain={[0, "auto"]} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={40} />
-              <Tooltip contentStyle={tipStyle} formatter={(v: unknown, n: unknown) => (n === "Gross margin" ? `${Number(v).toFixed(1)}%` : money(Number(v) || 0))} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar yAxisId="d" dataKey="installed" name="Installed $" fill={INSTALLED} radius={[3, 3, 0, 0]} maxBarSize={34} />
-              <Line yAxisId="p" dataKey="gm" name="Gross margin" stroke={BOOKED} strokeWidth={2.2} dot={{ r: 3 }} connectNulls />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
-          If install volume rises while the margin line holds or climbs, growth is profitable. If margin dips as
-          volume climbs, you&apos;re buying revenue — the thing to catch before scaling.
-        </p>
-      </Panel>
-
-      {/* 4 — Cash mechanics */}
-      {cashData.length > 0 ? (
-        <Panel title="Cash mechanics" caption={`backlog vs the cash already collected · ${finThrough ?? ""}`}>
-          <div className="h-52 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={cashData} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" horizontal={false} />
-                <XAxis type="number" tickFormatter={mo} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: "#33302b" }} axisLine={false} tickLine={false} width={110} />
-                <Tooltip contentStyle={tipStyle} formatter={moneyFmt} />
-                <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={30} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
-            {report.depositCoverage != null && report.depositCoverage >= 1
-              ? "Deposits exceed the backlog — customers have pre-funded the scheduled work, so growth isn't leaning on the balance sheet."
-              : "Deposits are below the backlog — the uncovered portion is carried on credit and receivables until it installs and bills."}
-            {" "}CWIP is work started but not yet closed to revenue.
-          </p>
+      {cash ? (
+        <Panel title="Cash and what's owed" caption={`end of ${sb.period}`}>
+          <dl className="grid gap-4 sm:grid-cols-3">
+            {[
+              { label: "In the bank", value: money(cash.cash), sub: null },
+              { label: "Customers owe you", value: money(cash.owedToYou), sub: cash.owedToYou < 0 ? "Negative: more credits than open invoices" : cash.collectDays == null ? null : `About ${Math.round(cash.collectDays)} days of revenue` },
+              { label: "You owe suppliers", value: money(cash.youOwe), sub: null },
+            ].map((r) => (
+              <div key={r.label}>
+                <dt className="text-xs text-caption">{r.label}</dt>
+                <dd className="mt-1 text-xl font-bold text-ink">{r.value}</dd>
+                {r.sub ? <dd className="text-xs text-muted">{r.sub}</dd> : null}
+              </div>
+            ))}
+          </dl>
         </Panel>
       ) : null}
     </div>

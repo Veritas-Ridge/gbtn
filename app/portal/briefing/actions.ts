@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { listOrderLines } from "@/lib/ops/service";
-import { buildFpaReport, type FpaRawItem } from "@/lib/financials/fpa";
-import { buildBridge } from "@/lib/briefing/bridge";
+import { loadFinancialItems, periodsFrom } from "@/lib/financials/source";
+import { buildBooksRead } from "@/lib/briefing/books";
+import { loadOperating } from "@/lib/briefing/sources";
 import { BRIEFING_SYSTEM, buildBriefingPrompt } from "@/lib/ai/briefing-prompt";
 import { generateBriefing } from "@/lib/ai/anthropic";
 
@@ -29,30 +29,13 @@ export async function generateBriefingAction(
   if (!z.string().uuid().safeParse(clientId).success) return { error: "Bad client." };
 
   const admin = createAdminClient();
-  const [{ data: uploads }, { data: items }, ops] = await Promise.all([
-    admin.from("financial_uploads").select("id, period_label, period_end").eq("client_id", clientId).eq("status", "confirmed"),
-    admin.from("financial_line_items").select("statement_type, category, raw_label, amount, upload_id").eq("client_id", clientId),
-    listOrderLines(clientId),
-  ]);
+  // The same loader as the page, so the AI writes from the numbers on screen.
+  const src = await loadFinancialItems(admin, clientId);
+  const books = buildBooksRead(src.items, periodsFrom(src));
+  if (!books) return { error: "No financials loaded for this client yet." };
+  const operating = await loadOperating(clientId, src.items);
 
-  const meta = new Map((uploads ?? []).map((u) => [u.id, { label: u.period_label, end: u.period_end as string | null }]));
-  const fin: FpaRawItem[] = (items ?? []).map((i) => {
-    const m = meta.get(i.upload_id);
-    return {
-      periodLabel: m?.label ?? "Unknown",
-      periodEnd: m?.end ?? null,
-      statementType: i.statement_type,
-      category: i.category,
-      rawLabel: i.raw_label,
-      amount: Number(i.amount),
-    };
-  });
-
-  const fpa = buildFpaReport(fin);
-  if (fpa.months.length === 0) return { error: "No financials loaded for this client yet." };
-  const bridge = buildBridge(ops, fin);
-
-  const result = await generateBriefing(BRIEFING_SYSTEM, buildBriefingPrompt(fpa, bridge));
+  const result = await generateBriefing(BRIEFING_SYSTEM, buildBriefingPrompt(books, operating));
   if (!result.ok) {
     if (result.reason === "no_key") {
       return { error: "No Anthropic key is configured. Add it under Admin → Integrations." };
