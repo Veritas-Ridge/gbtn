@@ -28,6 +28,9 @@ const GRAINS: Grain[] = ["day", "week", "month"];
 // can't be summed client-side from per-class sets. The scope vocabulary itself
 // lives in lib/ops/drill so the drill-down API applies the identical filter.
 
+// Refresh now runs as this page's action, and a full Razzle pull takes a while.
+export const maxDuration = 300;
+
 export default async function OrdersPipelinePage({
   searchParams,
 }: {

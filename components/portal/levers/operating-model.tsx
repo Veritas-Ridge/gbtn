@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { WORK_DAYS, type LeverKey, type LeverStart } from "@/lib/ops/levers";
+import { fmtMonth } from "@/lib/ops/format";
 
 type Levers = {
   leads: number;
@@ -23,6 +25,29 @@ const DEFAULTS: Levers = {
   cap: 7,
   gm: 50,
 };
+
+const NAMES: Record<LeverKey, string> = {
+  leads: "leads",
+  mspend: "marketing spend",
+  book: "booking rate",
+  close: "close rate",
+  ticket: "average ticket",
+  gm: "gross margin",
+};
+
+/** Slider steps. A real month is rounded to these, so the dial sits on its own number. */
+const STEP: Levers = { leads: 1, mspend: 100, book: 0.1, close: 0.1, ticket: 50, dep: 5, cap: 1, gm: 0.1 };
+
+function startFrom(start: LeverStart | null): Levers {
+  const v = { ...DEFAULTS };
+  for (const k of Object.keys(start?.values ?? {}) as LeverKey[]) {
+    v[k] = Number((Math.round(start!.values[k]! / STEP[k]) * STEP[k]).toFixed(1));
+  }
+  return v;
+}
+
+/** "a, b and c" */
+const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 const money = (n: number) => {
   const neg = n < 0;
@@ -74,8 +99,23 @@ function Slider({
   );
 }
 
-export function OperatingModel() {
-  const [v, setV] = useState<Levers>(DEFAULTS);
+export function OperatingModel({ start = null }: { start?: LeverStart | null }) {
+  const base = startFrom(start);
+  const [v, setV] = useState<Levers>(base);
+  const month = start ? fmtMonth(start.month) : null;
+  const real = Object.keys(start?.values ?? {}) as LeverKey[];
+  const preset = [
+    ...(Object.keys(NAMES) as LeverKey[]).filter((k) => !real.includes(k)).map((k) => NAMES[k]),
+    "deposit share",
+    "install capacity",
+  ];
+  const moved = (Object.keys(base) as (keyof Levers)[]).some((k) => v[k] !== base[k]);
+  // Razzle counts an appointment when it is booked; the preset rates count ones that ran.
+  const booked = real.includes("book") && real.includes("close");
+  // A real month can sit outside the preset range, and a dial that can't reach
+  // its own number would show the wrong one.
+  const lo = (k: keyof Levers, min: number) => Math.min(min, base[k]);
+  const hi = (k: keyof Levers, max: number) => Math.max(max, base[k]);
   const [period, setPeriod] = useState(1);
   const set = (k: keyof Levers) => (val: number) => setV((s) => ({ ...s, [k]: val }));
 
@@ -152,25 +192,48 @@ export function OperatingModel() {
       </div>
 
       <h2>Set the Levers</h2>
+      {month ? (
+        <div className="source">
+          <p>
+            <b className="navy">Starting from {month}, from Razzle.</b> Real numbers: {list(real.map((k) => NAMES[k]))}.
+            Still a preset: {list(preset)}. A month is counted as {WORK_DAYS} working days.
+          </p>
+          {start!.sold !== null || start!.completed !== null ? (
+            <p>
+              That month really had{" "}
+              {list([
+                ...(start!.sold !== null ? [`${whole(start!.sold)} jobs sold`] : []),
+                ...(start!.completed !== null ? [`${whole(start!.completed)} completed`] : []),
+              ])}
+              . The model multiplies rates, so its counts can differ.
+            </p>
+          ) : null}
+          {moved ? (
+            <button type="button" className="pdf-hide" onClick={() => setV(base)}>
+              Back to {month}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <div className="panel">
         <div className="grp">
           <h3>Pillar 1 · Marketing gets the leads</h3>
           <div className="controls">
-            <Slider label="Leads per day" id="leads" min={40} max={140} step={5} value={v.leads} display={`${whole(v.leads)} / day`} onChange={set("leads")} />
-            <Slider label="Marketing spend per day" id="mspend" min={4000} max={20000} step={100} value={v.mspend} display={money(v.mspend)} onChange={set("mspend")} />
+            <Slider label="Leads per day" id="leads" min={lo("leads", 40)} max={hi("leads", 140)} step={STEP.leads} value={v.leads} display={`${whole(v.leads)} / day`} onChange={set("leads")} />
+            <Slider label="Marketing spend per day" id="mspend" min={lo("mspend", 4000)} max={hi("mspend", 20000)} step={STEP.mspend} value={v.mspend} display={money(v.mspend)} onChange={set("mspend")} />
           </div>
         </div>
         <div className="grp">
           <h3>Pillar 2 · Front office books the lead</h3>
           <div className="controls">
-            <Slider label="Booking rate (lead to run appointment)" id="book" min={12} max={40} step={0.5} value={v.book} display={`${v.book}%`} onChange={set("book")} />
+            <Slider label={`Booking rate (lead to ${booked ? "booked" : "run"} appointment)`} id="book" min={lo("book", 12)} max={hi("book", 40)} step={STEP.book} value={v.book} display={`${v.book}%`} onChange={set("book")} />
           </div>
         </div>
         <div className="grp">
           <h3>Pillar 3 · Sales closes the lead</h3>
           <div className="controls">
-            <Slider label="Close rate (appointment to sold)" id="close" min={25} max={55} step={0.5} value={v.close} display={`${v.close}%`} onChange={set("close")} />
-            <Slider label="Average ticket" id="ticket" min={6000} max={16000} step={250} value={v.ticket} display={money(v.ticket)} onChange={set("ticket")} />
+            <Slider label={`Close rate (${booked ? "booked " : ""}appointment to sold)`} id="close" min={lo("close", 25)} max={hi("close", 55)} step={STEP.close} value={v.close} display={`${v.close}%`} onChange={set("close")} />
+            <Slider label="Average ticket" id="ticket" min={lo("ticket", 6000)} max={hi("ticket", 16000)} step={STEP.ticket} value={v.ticket} display={money(v.ticket)} onChange={set("ticket")} />
             <Slider label="Deposit collected at sale" id="dep" min={25} max={60} step={5} value={v.dep} display={`${v.dep}%`} onChange={set("dep")} />
           </div>
         </div>
@@ -178,7 +241,7 @@ export function OperatingModel() {
           <h3>Pillar 4 · Installs completes the sale</h3>
           <div className="controls">
             <Slider label="Install capacity (jobs per day)" id="cap" min={3} max={14} step={1} value={v.cap} display={`${whole(v.cap)} / day`} onChange={set("cap")} />
-            <Slider label="Gross margin on completed work" id="gm" min={38} max={58} step={1} value={v.gm} display={`${v.gm}%`} onChange={set("gm")} />
+            <Slider label="Gross margin on completed work" id="gm" min={lo("gm", 38)} max={hi("gm", 58)} step={STEP.gm} value={v.gm} display={`${v.gm}%`} onChange={set("gm")} />
           </div>
         </div>
       </div>
@@ -195,7 +258,7 @@ export function OperatingModel() {
         </div>
         <div className="pillar">
           <div className="tag">Pillar 2</div><div className="who">Front Office</div>
-          <div className="val">{n1(appts)}</div><div className="unit">appointments run</div>
+          <div className="val">{n1(appts)}</div><div className="unit">appointments {booked ? "booked" : "run"}</div>
           <ul>
             <li><span>Booking rate</span><span>{v.book}%</span></li>
             <li><span>Of leads</span><span>{whole(leads)}</span></li>
@@ -225,7 +288,7 @@ export function OperatingModel() {
       <div className="flow">
         <div className="node"><div className="n">{whole(leads)}</div><div className="t">Leads</div></div>
         <div className="conv">{v.book}%</div>
-        <div className="node"><div className="n">{n1(appts)}</div><div className="t">Run Appts</div></div>
+        <div className="node"><div className="n">{n1(appts)}</div><div className="t">{booked ? "Booked Appts" : "Run Appts"}</div></div>
         <div className="conv">{v.close}%</div>
         <div className="node sold"><div className="n">{n1(sold)}</div><div className="t">Sold</div></div>
         <div className="conv">{conv3}%</div>
@@ -266,9 +329,10 @@ export function OperatingModel() {
       </div>
 
       <p className="foot">
-        Planning model for operations. Booking and close rates start at Floor Daddy&apos;s
-        stated 22.5% and 38.9%. Tune every lever to your real numbers and the whole day
-        reflows.
+        Planning model for operations.{" "}
+        {month
+          ? `The levers start at ${month} and refresh from Razzle every morning. Move any of them and the whole day reflows.`
+          : "Booking and close rates start at Floor Daddy's stated 22.5% and 38.9%. Tune every lever to your real numbers and the whole day reflows."}
       </p>
     </div>
   );
@@ -316,6 +380,9 @@ const CSS = `
 .levers-tool .flow .node .t{font-family:var(--lv-display);text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;margin-top:3px;color:#cdd6e6}
 .levers-tool .flow .conv{display:flex;align-items:center;justify-content:center;font-family:var(--lv-display);font-weight:700;color:var(--lv-steel);font-size:13px;padding:0 8px;min-width:54px}
 @media(max-width:640px){.levers-tool .flow .conv{width:100%;padding:4px 0}}
+.levers-tool .source{font-size:13.5px;color:#3a4456;margin:0 0 12px}
+.levers-tool .source p{margin:0 0 4px}
+.levers-tool .source button{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;font-weight:600;border:1px solid var(--lv-navy);border-radius:999px;background:#fff;color:var(--lv-navy);padding:5px 14px;cursor:pointer;margin-top:4px}
 .levers-tool .foot{font-size:12.5px;color:#5b6678;margin-top:10px}
 .levers-tool b.navy{color:var(--lv-navy)}
 @media print {

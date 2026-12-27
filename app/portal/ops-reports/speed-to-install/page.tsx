@@ -8,6 +8,9 @@ import { buildCycleReport } from "@/lib/ops/cycle";
 import { asOfFrom } from "@/lib/ops/pipeline";
 import { fmtDate, fmtImported } from "@/lib/ops/format";
 
+// Refresh now runs as this page's action, and a full Razzle pull takes a while.
+export const maxDuration = 300;
+
 export default async function SpeedToInstallPage({
   searchParams,
 }: {

@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ParsedOrders } from "./csv-import";
 import type { OrderLine } from "./pipeline";
+import { liveRun } from "./feed";
 
 // Service-role reads/writes for ops_order_lines. Every caller must already have
 // verified the caller's membership of the client (see actions.ts) — the service
@@ -70,73 +71,11 @@ export async function hasOrders(clientId: string): Promise<boolean> {
   return (count ?? 0) > 0;
 }
 
-/**
- * Every line for a client. Both reports need the full set — the Install Pipeline
- * rolls lines up per CG and the Orders Pipeline buckets them by date — and the
- * table is ~2k rows per client, so one read beats a query per view.
- * Supabase caps a select at 1000 rows by default, hence the explicit paging.
- */
-export async function listOrderLines(clientId: string): Promise<OrderLine[]> {
-  const admin = createAdminClient();
-  const out: OrderLine[] = [];
-  const PAGE = 1000;
+const LINE_COLUMNS =
+  "invoice_num, line_num, line_status, line_class, cust_name, ship_city, salesperson, job_type, order_date, install_date, est_del_date, measure_date, style_item, qty, line_total";
 
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await admin
-      .from("ops_order_lines")
-      .select(
-        "invoice_num, line_num, line_status, line_class, cust_name, ship_city, salesperson, job_type, order_date, install_date, est_del_date, measure_date, style_item, qty, line_total"
-      )
-      .eq("client_id", clientId)
-      .order("invoice_num", { ascending: true })
-      .order("line_num", { ascending: true })
-      .range(from, from + PAGE - 1);
-
-    if (error) throw new Error(error.message);
-    if (!data || data.length === 0) break;
-
-    for (const r of data) {
-      out.push({
-        invoiceNum: r.invoice_num as string,
-        lineNum: r.line_num as number,
-        lineStatus: r.line_status as OrderLine["lineStatus"],
-        lineClass: r.line_class as OrderLine["lineClass"],
-        custName: (r.cust_name as string) ?? "",
-        shipCity: (r.ship_city as string) ?? "",
-        salesperson: (r.salesperson as string) ?? "",
-        jobType: (r.job_type as string) ?? "",
-        orderDate: (r.order_date as string) ?? null,
-        installDate: (r.install_date as string) ?? null,
-        estDelDate: (r.est_del_date as string) ?? null,
-        measureDate: (r.measure_date as string) ?? null,
-        styleItem: (r.style_item as string) ?? "",
-        qty: Number(r.qty ?? 0),
-        lineTotal: Number(r.line_total ?? 0),
-      });
-    }
-    if (data.length < PAGE) break;
-  }
-  return out;
-}
-
-/**
- * One CG's lines, for the board's row expansion. The full export runs ~20 lines
- * per CG across 800+ CGs, so shipping every line to the browser up front costs
- * ~6MB; this fetches the ~20 that a user actually opened.
- */
-export async function listLinesForCG(clientId: string, invoiceNum: string): Promise<OrderLine[]> {
-  const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("ops_order_lines")
-    .select(
-      "invoice_num, line_num, line_status, line_class, cust_name, ship_city, salesperson, job_type, order_date, install_date, est_del_date, measure_date, style_item, qty, line_total"
-    )
-    .eq("client_id", clientId)
-    .eq("invoice_num", invoiceNum)
-    .order("line_num", { ascending: true });
-
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((r) => ({
+function toOrderLine(r: Record<string, unknown>): OrderLine {
+  return {
     invoiceNum: r.invoice_num as string,
     lineNum: r.line_num as number,
     lineStatus: r.line_status as OrderLine["lineStatus"],
@@ -152,11 +91,69 @@ export async function listLinesForCG(clientId: string, invoiceNum: string): Prom
     styleItem: (r.style_item as string) ?? "",
     qty: Number(r.qty ?? 0),
     lineTotal: Number(r.line_total ?? 0),
-  }));
+  };
 }
 
-/** The export's freshness — shown so nobody reads a stale board as live. */
+/**
+ * Where a client's lines are read from: Razzle's latest pull once an admin has
+ * switched the feed live, the uploaded export until then. Every reader below
+ * goes through here, so no two reports can disagree about the source.
+ */
+async function linesFrom(clientId: string) {
+  const admin = createAdminClient();
+  const live = await liveRun(clientId);
+  return () => {
+    const q = admin.from(live ? "ops_feed_lines" : "ops_order_lines").select(LINE_COLUMNS).eq("client_id", clientId);
+    return live ? q.eq("run_id", live.run) : q;
+  };
+}
+
+/**
+ * Every line for a client. Both reports need the full set: the Install Pipeline
+ * rolls lines up per CG and the Orders Pipeline buckets them by date.
+ * Supabase caps a select at 1000 rows by default, hence the explicit paging. A
+ * year is over 30 pages, so they are read a few at a time rather than in single
+ * file.
+ */
+export async function listOrderLines(clientId: string): Promise<OrderLine[]> {
+  const lines = await linesFrom(clientId);
+  const out: OrderLine[] = [];
+  const PAGE = 1000;
+  const AT_ONCE = 6;
+
+  for (let from = 0; ; from += PAGE * AT_ONCE) {
+    const pages = await Promise.all(
+      Array.from({ length: AT_ONCE }, (_, i) =>
+        lines()
+          .order("invoice_num", { ascending: true })
+          .order("line_num", { ascending: true })
+          .range(from + i * PAGE, from + (i + 1) * PAGE - 1)
+      )
+    );
+    for (const { data, error } of pages) {
+      if (error) throw new Error(error.message);
+      for (const r of data ?? []) out.push(toOrderLine(r));
+    }
+    if ((pages[AT_ONCE - 1].data?.length ?? 0) < PAGE) return out;
+  }
+}
+
+/**
+ * One CG's lines, for the board's row expansion. The full export runs ~20 lines
+ * per CG across 800+ CGs, so shipping every line to the browser up front costs
+ * ~6MB; this fetches the ~20 that a user actually opened.
+ */
+export async function listLinesForCG(clientId: string, invoiceNum: string): Promise<OrderLine[]> {
+  const lines = await linesFrom(clientId);
+  const { data, error } = await lines().eq("invoice_num", invoiceNum).order("line_num", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(toOrderLine);
+}
+
+/** The data's freshness, shown so nobody reads a stale board as live. */
 export async function lastImportedAt(clientId: string): Promise<string | null> {
+  const live = await liveRun(clientId);
+  if (live) return live.at;
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("ops_order_lines")

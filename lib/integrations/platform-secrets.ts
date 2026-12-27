@@ -8,8 +8,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 // Providers whose secret is stored in Vault under this one key. "twilio",
 // "callrail", "microsoft" and "calendly" store a JSON blob (see readPlatformJson) since they need several
-// values; "anthropic" stores a single API key string.
-export type PlatformProvider = "anthropic" | "twilio" | "callrail" | "microsoft" | "calendly";
+// values; "anthropic" and "razzle" each store a single key string.
+export type PlatformProvider = "anthropic" | "twilio" | "callrail" | "microsoft" | "calendly" | "razzle";
 
 export async function storePlatformSecret(
   provider: PlatformProvider,

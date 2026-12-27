@@ -5,6 +5,7 @@ import { z } from "zod";
 import { assertCapability } from "@/lib/auth";
 import { parseOrdersExport } from "@/lib/ops/csv-import";
 import { loadOrders } from "@/lib/ops/service";
+import { liveRun } from "@/lib/ops/feed";
 
 /**
  * Import an RFMS Orders export.
@@ -67,6 +68,9 @@ export async function POST(req: Request) {
   try {
     const parsed = parseOrdersExport(buf);
     const written = await loadOrders(clientId, parsed);
+    // Once Razzle is live the upload is only the backup, and says so rather than
+    // letting someone wonder why the board didn't move.
+    const live = await liveRun(clientId).catch(() => null);
 
     revalidatePath("/portal/ops-reports/install-pipeline");
     revalidatePath("/portal/ops-reports/orders-pipeline");
@@ -76,7 +80,9 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       message: `Imported ${written.toLocaleString()} lines across ${parsed.cgCount.toLocaleString()} CGs (ordered ${parsed.minOrderDate} → ${parsed.maxOrderDate}).`,
-      warnings: parsed.warnings,
+      warnings: live
+        ? ["The reports are reading Razzle, so this export is kept as the backup and won't show.", ...parsed.warnings]
+        : parsed.warnings,
     });
   } catch (e) {
     // Parse errors name the offending column and are worth showing; anything
