@@ -141,7 +141,7 @@ export default async function OrdersPipelinePage({
         ahead={ahead}
       />
 
-      <div className="mt-6 max-w-[74ch] space-y-2 text-[11.5px] leading-relaxed text-caption">
+      <div className="mt-6 max-w-[74ch] space-y-2 text-2xs leading-relaxed text-caption">
         <p>
           <span className="font-semibold text-muted">Two clocks, one chart.</span> A line is counted in{" "}
           <em>Ordered</em> on its order date and in <em>Installing</em> on its install date — so the same

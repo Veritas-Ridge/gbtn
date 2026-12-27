@@ -8,11 +8,11 @@ import {
 } from "@/app/portal/vantage/actions";
 
 const primary =
-  "font-label inline-flex items-center justify-center rounded-md bg-gradient-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110 disabled:opacity-60";
+  "btn btn-primary";
 const secondary =
-  "font-label inline-flex items-center justify-center rounded-md bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-cream transition-all hover:bg-ink-soft disabled:opacity-60";
+  "btn btn-secondary";
 const danger =
-  "rounded-md border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-loss/30 hover:text-loss disabled:opacity-60";
+  "btn btn-danger";
 
 export type ConnectionView = {
   companyName: string | null;
@@ -50,12 +50,12 @@ export function ConnectionPanel({
           {connection?.connected ? (
             <>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-                <span className="inline-flex items-center gap-1 rounded-full bg-profit-tint px-2 py-0.5 text-[11px] font-semibold text-profit">
+                <span className="inline-flex items-center gap-1 rounded-full bg-profit-tint px-2 py-0.5 text-2xs font-semibold text-profit">
                   <span className="h-1.5 w-1.5 rounded-full bg-profit" /> Connected, read only
                 </span>
                 <span>{connection.companyName ?? `Company ${connection.realmId}`}</span>
                 {connection.environment === "sandbox" ? (
-                  <span className="rounded-full bg-watch-tint px-2 py-0.5 text-[11px] font-semibold text-watch">Sandbox</span>
+                  <span className="rounded-full bg-watch-tint px-2 py-0.5 text-2xs font-semibold text-watch">Sandbox</span>
                 ) : null}
               </p>
               <p className="mt-1 text-xs text-caption">Chart of accounts last synced {when(connection.lastSyncedAt)}.</p>

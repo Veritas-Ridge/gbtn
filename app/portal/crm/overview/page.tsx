@@ -78,7 +78,7 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
         actions={
           <Link
             href="/portal/crm/contacts"
-            className="rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90"
+            className="btn btn-primary"
           >
             View contacts
           </Link>

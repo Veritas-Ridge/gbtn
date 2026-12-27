@@ -76,15 +76,15 @@ function ChannelCard({
           <div className="flex items-center gap-2">
             <h3 className="text-base font-bold text-ink">{channel.name}</h3>
             {connected ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-profit-tint px-2 py-0.5 text-[11px] font-semibold text-profit">
+              <span className="inline-flex items-center gap-1 rounded-full bg-profit-tint px-2 py-0.5 text-2xs font-semibold text-profit">
                 <span className="h-1.5 w-1.5 rounded-full bg-profit" /> Connected
               </span>
             ) : channel.available ? (
-              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[11px] font-semibold text-caption">
+              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-2xs font-semibold text-caption">
                 Not connected
               </span>
             ) : (
-              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[11px] font-semibold text-caption">
+              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-2xs font-semibold text-caption">
                 Coming soon
               </span>
             )}
@@ -114,7 +114,7 @@ function ChannelCard({
         ) : (
           <button
             disabled
-            className="font-label cursor-not-allowed rounded-md border border-line px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-caption"
+            className="btn btn-secondary"
           >
             Connect (soon)
           </button>
@@ -141,13 +141,13 @@ function CallRailConnectForm({ clientId }: { clientId: string }) {
             required
             autoComplete="off"
             placeholder="Paste your API key"
-            className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="field w-full"
           />
         </div>
         <button
           type="submit"
           disabled={pending}
-          className="font-label inline-flex items-center justify-center rounded-md bg-gradient-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+          className="btn btn-primary"
         >
           {pending ? "Connecting…" : "Connect"}
         </button>
@@ -171,7 +171,7 @@ function SyncNowForm({ clientId }: { clientId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="font-label inline-flex items-center justify-center rounded-md bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-cream transition-all hover:bg-ink-soft disabled:opacity-60"
+        className="btn btn-primary"
       >
         {pending ? "Syncing…" : "Sync now"}
       </button>
@@ -198,7 +198,7 @@ function DisconnectForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-loss/30 hover:text-loss disabled:opacity-60"
+        className="btn btn-danger"
       >
         {pending ? "Disconnecting…" : "Disconnect"}
       </button>

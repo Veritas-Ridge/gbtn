@@ -11,8 +11,8 @@ import {
 const initial: AccountState = {};
 
 const field =
-  "w-full rounded-md border border-line bg-white px-4 py-2.5 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
-const labelCls = "mb-1.5 block text-sm font-medium text-ink";
+  "field w-full";
+const labelCls = "field-label";
 
 function Feedback({ state }: { state: AccountState }) {
   if (state.error) return <p className="text-sm text-loss">{state.error}</p>;
@@ -26,7 +26,7 @@ function Submit({ label, pending }: { label: string; pending: boolean }) {
     <button
       type="submit"
       disabled={pending}
-      className="font-label inline-flex items-center justify-center rounded-md bg-gradient-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+      className="btn btn-primary"
     >
       {pending ? "Saving…" : label}
     </button>

@@ -60,7 +60,7 @@ export function FeedPanel(p: FeedPanelProps) {
             type="button"
             disabled={busy}
             onClick={() => run(() => refreshFeedAction(p.clientId))}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-cream transition-colors hover:bg-ink-soft disabled:opacity-60"
+            className="btn btn-primary"
           >
             {busy ? "Working…" : "Refresh now"}
           </button>
@@ -69,7 +69,7 @@ export function FeedPanel(p: FeedPanelProps) {
               type="button"
               disabled={busy}
               onClick={() => setAsking(true)}
-              className="rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-paper-soft disabled:opacity-60"
+              className="btn btn-secondary"
             >
               {live ? "Go back to the upload" : "Switch reports to Razzle"}
             </button>
@@ -88,11 +88,11 @@ export function FeedPanel(p: FeedPanelProps) {
             type="button"
             disabled={busy}
             onClick={() => run(() => setFeedModeAction(p.clientId, live ? "preview" : "live"))}
-            className="rounded-md bg-ink px-3 py-1.5 text-sm font-semibold text-cream hover:bg-ink-soft disabled:opacity-60"
+            className="btn btn-sm btn-primary"
           >
             {live ? "Use the upload" : "Use Razzle"}
           </button>
-          <button type="button" disabled={busy} onClick={() => setAsking(false)} className="text-sm text-muted hover:text-ink">
+          <button type="button" disabled={busy} onClick={() => setAsking(false)} className="btn btn-quiet">
             Cancel
           </button>
         </div>

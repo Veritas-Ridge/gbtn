@@ -34,13 +34,13 @@ export function ContactsToolbar({ companies }: { companies: Company[] }) {
         }}
         className="flex-1 min-w-[200px]"
       >
-        <TextInput
+        <TextInput aria-label="Search contacts"
           placeholder="Search name, email, phone…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
       </form>
-      <Select
+      <Select aria-label="Stage"
         value={params.get("stage") ?? ""}
         onChange={(e) => applyFilters({ stage: e.target.value })}
         className="w-auto"
@@ -189,8 +189,8 @@ function ImportModal({ open, onClose }: { open: boolean; onClose: () => void }) 
           Header row required. Recognized columns: first name, last name, email, phone, company,
           title, source, notes. Existing emails are skipped.
         </p>
-        <input type="file" accept=".csv,text/csv" onChange={onFile} className="text-sm text-muted" />
-        <TextArea
+        <input aria-label="CSV file" type="file" accept=".csv,text/csv" onChange={onFile} className="text-sm text-muted" />
+        <TextArea aria-label="CSV text"
           placeholder="…or paste CSV here"
           value={csv}
           onChange={(e) => setCsv(e.target.value)}

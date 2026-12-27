@@ -487,7 +487,7 @@ export function CampaignEditor({
                   </div>
                   {st.kind === "send" && st.channel === "email" ? (
                     <div className="mt-2">
-                      <TextInput
+                      <TextInput aria-label={`Email ${i + 1} subject`}
                         placeholder="Subject"
                         value={st.subject}
                         onChange={(e) => setSteps((s) => s.map((x, j) => (j === i ? { ...x, subject: e.target.value } : x)))}
@@ -496,7 +496,7 @@ export function CampaignEditor({
                   ) : null}
                   {st.kind === "send" ? (
                     <div className="mt-2">
-                      <TextArea
+                      <TextArea aria-label={`Message ${i + 1}`}
                         placeholder="Message body… {{first_name}}"
                         value={st.body}
                         onChange={(e) => setSteps((s) => s.map((x, j) => (j === i ? { ...x, body: e.target.value } : x)))}
@@ -579,7 +579,7 @@ export function CampaignEditor({
                   {busy === "send" ? "Sending…" : "Send now"}
                 </Button>
                 <div className="flex gap-2">
-                  <TextInput type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} className="flex-1" />
+                  <TextInput aria-label="Send at" type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} className="flex-1" />
                   <Button variant="secondary" onClick={schedule} disabled={!!busy || !scheduleAt}>
                     Schedule
                   </Button>

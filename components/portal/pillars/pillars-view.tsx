@@ -41,11 +41,11 @@ export function PillarsView({ report }: { report: PillarsReport }) {
           const volume = VOLUME_METRIC[s];
           return (
             <div key={p.key} className="flex flex-col rounded-2xl border border-line bg-white p-5 ring-soft">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-steel">Pillar {i + 1}</p>
+              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-steel">Pillar {i + 1}</p>
               <p className="mt-1 text-lg font-bold tracking-tight text-ink">{p.name}</p>
               <p className="mt-1 text-sm text-muted">{p.body}</p>
               <div className="mt-4 border-t border-line pt-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-caption">What it costs</p>
+                <p className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">What it costs</p>
                 <p className="mt-1 text-2xl font-bold tracking-tight text-ink tabular-nums">{money(report.cost[s])}</p>
                 <p className="text-sm text-muted tabular-nums">{percent(report.share[s])} of revenue</p>
                 <div className="mt-1">
@@ -80,7 +80,7 @@ export function PillarsView({ report }: { report: PillarsReport }) {
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[44rem] text-right text-sm tabular-nums">
             <thead>
-              <tr className="text-[11px] font-semibold uppercase tracking-[0.12em] text-caption">
+              <tr className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">
                 <th className="pb-2 text-left">Month</th>
                 <th className="pb-2">Revenue</th>
                 {PILLARS.map((p) => (
@@ -116,7 +116,7 @@ export function PillarsView({ report }: { report: PillarsReport }) {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[30rem] text-right text-sm tabular-nums">
               <thead>
-                <tr className="text-[11px] font-semibold uppercase tracking-[0.12em] text-caption">
+                <tr className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">
                   <th className="pb-2 text-left">Service line</th>
                   <th className="pb-2">Revenue</th>
                   <th className="pb-2">Direct costs</th>

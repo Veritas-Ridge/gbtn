@@ -51,7 +51,7 @@ export function FieldOutline({
     <>
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-full left-0 mb-0.5 max-w-[14rem] truncate rounded px-1.5 font-label text-[10px] font-semibold uppercase leading-4 tracking-[0.12em] ${CHIP[tone]}`}
+        className={`pointer-events-none absolute bottom-full left-0 mb-0.5 max-w-[14rem] truncate rounded px-1.5 font-label text-2xs font-semibold uppercase leading-4 tracking-[0.12em] ${CHIP[tone]}`}
       >
         {label}
       </span>

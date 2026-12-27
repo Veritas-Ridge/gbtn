@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { pullHistoryAction, type VantageActionState } from "@/app/portal/vantage/actions";
 
 const btn =
-  "font-label inline-flex items-center justify-center rounded-md bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-cream transition-all hover:bg-ink-soft disabled:opacity-60";
+  "btn btn-primary";
 
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : null;

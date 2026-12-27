@@ -48,7 +48,7 @@ export function TasksList({ tasks }: { tasks: CrmTaskJoined[] }) {
             const overdue = t.status === "open" && t.due_at && new Date(t.due_at) < new Date();
             return (
               <li key={t.id} className="flex items-center gap-3 px-5 py-3.5">
-                <input
+                <input aria-label={`Mark done: ${t.title}`}
                   type="checkbox"
                   checked={t.status === "done"}
                   onChange={(e) => toggle(t.id, e.target.checked)}

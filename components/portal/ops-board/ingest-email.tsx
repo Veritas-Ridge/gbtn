@@ -175,7 +175,7 @@ export function IngestEmailModal({
                 }`
               : "Suggested owner: none"}
           </p>
-          <p className="mt-1 break-all text-[11px] text-caption">Key {resolvedKey || "…"}</p>
+          <p className="mt-1 break-all text-2xs text-caption">Key {resolvedKey || "…"}</p>
         </div>
 
         <Field label="Title">

@@ -248,7 +248,7 @@ export function FpaDashboard({ report }: { report: FpaReport }) {
               return (
                 <li key={`${m.group}:${m.label}`} className="flex items-center gap-4 px-5 py-2.5">
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                    className={`rounded px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide ${
                       m.group === "SG&A" ? "bg-brand-50 text-brand-700" : "bg-stone-100 text-stone-600"
                     }`}
                   >
@@ -274,7 +274,7 @@ export function FpaDashboard({ report }: { report: FpaReport }) {
         </section>
       ) : null}
 
-      <p className="max-w-[70ch] text-[11.5px] leading-relaxed text-caption">
+      <p className="max-w-[70ch] text-2xs leading-relaxed text-caption">
         Percentages are each line divided by that month&apos;s net revenue. A negative value is a credit
         (a refund or reversal), shown in red. Totals tie to the P&L: SG&A to Total Operating Expenses,
         COGS to Total COGS. Basis points measure the change in a line&apos;s share of revenue — 100 bps

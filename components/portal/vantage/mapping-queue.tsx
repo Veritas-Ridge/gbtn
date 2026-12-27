@@ -18,11 +18,11 @@ import {
 } from "@/app/portal/vantage/actions";
 
 const field =
-  "w-full rounded-md border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "field field-sm w-full";
 const smallBtn =
-  "font-label inline-flex items-center justify-center rounded-md bg-ink px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream transition-all hover:bg-ink-soft disabled:opacity-60";
+  "btn btn-sm btn-primary";
 const barBtn =
-  "font-label inline-flex items-center justify-center rounded-md border border-line bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-navy-2 disabled:opacity-60";
+  "btn btn-secondary";
 
 type Filter = "review" | "waiting" | "approved" | "all";
 
@@ -49,7 +49,7 @@ function Confidence({ row }: { row: MappingRow }) {
   const tone = row.status === "approved" ? "bg-profit-tint text-profit" : sure ? "bg-paper-soft text-muted" : "bg-watch-tint text-watch";
   const by = row.method === "ai" ? "AI" : row.method === "analyst" ? "Analyst" : "Rule";
   return (
-    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone}`}>
+    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-2xs font-semibold ${tone}`}>
       {by} · {Math.round(row.confidence * 100)}%
     </span>
   );
@@ -70,7 +70,7 @@ function Row({ clientId, row }: { clientId: string; row: MappingRow }) {
         <p className="text-sm font-medium text-ink">
           {row.acctNum ? <span className="text-caption">{row.acctNum} · </span> : null}
           {row.fullyQualifiedName ?? row.name}
-          {!row.active ? <span className="ml-2 text-[11px] font-semibold text-caption">inactive</span> : null}
+          {!row.active ? <span className="ml-2 text-2xs font-semibold text-caption">inactive</span> : null}
         </p>
         <p className="mt-0.5 text-xs text-caption">
           {row.accountType ?? "Unknown type"}
@@ -206,7 +206,7 @@ export function MappingQueue({ clientId, rows }: { clientId: string; rows: Mappi
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[52rem] text-left">
             <thead>
-              <tr className="text-[11px] font-semibold uppercase tracking-[0.12em] text-caption">
+              <tr className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">
                 <th className="pb-2 pr-3">QuickBooks account</th>
                 <th className="pb-2 pr-3">GBTN standard account</th>
                 <th className="pb-2 pr-3">Why</th>

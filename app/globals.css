@@ -72,6 +72,10 @@
   --font-spectral: var(--font-spectral), Georgia, serif;
   --font-label: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
 
+  /* The smallest text anywhere in the portal */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+
   --radius-xl: 0.5rem;
   --radius-2xl: 0.625rem;
   --radius-3xl: 0.875rem;
@@ -135,6 +139,158 @@ body {
 /* Oswald label helper — uppercase, letter-spaced (the brand's label voice). */
 @utility font-label {
   font-family: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── Portal controls ────────────────────────────────────────────────────────
+   One set of buttons and form fields for the portal and CRM. Compose them:
+   "btn btn-primary", "btn btn-sm btn-secondary", "field w-full". One primary
+   per group of actions. Layout classes (w-full, mt-3) go after and win. On a
+   touch screen everything is at least 44px tall, and fields use 16px text so
+   an iPhone doesn't zoom in on them. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-steel);
+    outline-offset: 2px;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+@utility btn-sm {
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+@utility btn-primary {
+  background-color: var(--color-ink);
+  color: #fff;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--color-ink-line);
+    }
+  }
+}
+@utility btn-secondary {
+  border-color: var(--color-stone);
+  background-color: #fff;
+  color: var(--color-ink);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--color-paper-tint);
+    }
+  }
+}
+@utility btn-quiet {
+  color: var(--color-brand-700);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--color-brand-50);
+    }
+  }
+}
+/* Removes or disconnects something. */
+@utility btn-danger {
+  border-color: var(--color-stone);
+  background-color: #fff;
+  color: var(--color-loss);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--color-loss-tint);
+    }
+  }
+}
+/* The last step of a delete, after the person has been asked. */
+@utility btn-delete {
+  background-color: var(--color-loss);
+  color: #fff;
+}
+
+@utility field {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--color-stone);
+  border-radius: var(--radius-xl);
+  background-color: #fff;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  &::placeholder {
+    color: var(--color-caption);
+  }
+  &:focus {
+    border-color: var(--color-steel);
+    outline: 2px solid var(--color-brand-200);
+    outline-offset: 0;
+  }
+  &:disabled {
+    background-color: var(--color-paper-soft);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+}
+@utility field-sm {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+}
+@utility file-field {
+  display: block;
+  width: 100%;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  &::file-selector-button {
+    margin-right: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.375rem 1rem;
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-xl);
+    background-color: #fff;
+    color: var(--color-ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+/* The label above a field. */
+@utility field-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+/* On the portal's outer wrapper: small text reads a size up. Spectral runs
+   small, so 12px in it looks like 11px in most fonts. */
+@utility portal-text {
+  --text-xs: 0.8125rem;
 }
 
 /* Engraved grid texture for dark navy sections. */

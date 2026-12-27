@@ -173,7 +173,7 @@ export function PortalNav({
             </span>
             <span className="flex flex-col leading-none">
               <span className="text-[14px] font-bold tracking-tight text-ink">GBTN Portal</span>
-              <span className="text-[11px] text-caption">Growth by the Numbers</span>
+              <span className="text-2xs text-caption">Growth by the Numbers</span>
             </span>
           </Link>
 

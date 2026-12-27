@@ -142,7 +142,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
             ) : (
               <>
                 <p className="mb-3 mt-1 text-sm text-muted">Sign in and pick GBTN&apos;s own company, not a client&apos;s. Read only: Acquire never changes anything there.</p>
-                <a href="/api/vantage/qbo/connect?client=firm" className="inline-flex rounded-xl bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink/90">Connect QuickBooks</a>
+                <a href="/api/vantage/qbo/connect?client=firm" className="btn btn-sm btn-primary">Connect QuickBooks</a>
               </>
             )}
           </section>

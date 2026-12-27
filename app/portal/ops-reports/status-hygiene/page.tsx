@@ -64,7 +64,7 @@ export default async function StatusHygienePage({
     >
       <StatusHygiene report={report} asOf={asOf} />
 
-      <div className="mt-6 max-w-[74ch] space-y-2 text-[11.5px] leading-relaxed text-caption">
+      <div className="mt-6 max-w-[74ch] space-y-2 text-2xs leading-relaxed text-caption">
         <p>
           <span className="font-semibold text-muted">Material only.</span> Labor lines are never purchased,
           so a labor line sitting at <em>None</em> forever is correct, not stale — including them would turn

@@ -262,7 +262,7 @@ export default async function AdminPage() {
                       {q.email}
                     </a>
                     {!q.notified ? (
-                      <span className="rounded-full bg-watch-tint px-2 py-0.5 text-[10px] font-semibold text-watch">
+                      <span className="rounded-full bg-watch-tint px-2 py-0.5 text-2xs font-semibold text-watch">
                         email not sent
                       </span>
                     ) : null}

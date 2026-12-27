@@ -20,8 +20,8 @@ function generatePassword(): string {
 const initial: ActionState = {};
 
 const fieldClass =
-  "w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink placeholder:text-caption focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
-const labelClass = "mb-1.5 block text-sm font-medium text-ink";
+  "field w-full";
+const labelClass = "field-label";
 
 function Feedback({ state }: { state: ActionState }) {
   if (state.error)
@@ -36,7 +36,7 @@ function SubmitButton({ label, pending }: { label: string; pending: boolean }) {
     <button
       type="submit"
       disabled={pending}
-      className="bg-gradient-brand inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+      className="btn btn-primary"
     >
       {pending ? "Working…" : label}
     </button>
@@ -124,7 +124,7 @@ export function InviteStaffForm() {
           <button
             type="button"
             onClick={() => setPassword(generatePassword())}
-            className="shrink-0 rounded-xl border border-line px-3 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-ink"
+            className="btn btn-secondary shrink-0"
           >
             Generate
           </button>
@@ -224,7 +224,7 @@ export function InviteUserForm({ clients }: { clients: Client[] }) {
           <button
             type="button"
             onClick={() => setPassword(generatePassword())}
-            className="shrink-0 rounded-xl border border-line px-3 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-ink"
+            className="btn btn-secondary shrink-0"
           >
             Generate
           </button>

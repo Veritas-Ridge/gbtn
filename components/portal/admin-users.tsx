@@ -25,7 +25,7 @@ export type AdminUser = {
 };
 
 const field =
-  "w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "field w-full";
 
 export function AdminUsers({
   users,
@@ -87,12 +87,12 @@ function UserRow({
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold text-ink">{user.name || user.email}</p>
             {isAdmin ? (
-              <span className="rounded-full bg-navy-2/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-navy-2">
+              <span className="rounded-full bg-navy-2/10 px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-navy-2">
                 Admin
               </span>
             ) : null}
             {isSelf ? (
-              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-caption">
+              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-caption">
                 You
               </span>
             ) : null}
@@ -106,7 +106,7 @@ function UserRow({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setEditing((v) => !v)}
-            className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-ink"
+            className="btn btn-sm btn-secondary"
           >
             {editing ? "Close" : "Edit"}
           </button>
@@ -115,7 +115,7 @@ function UserRow({
             <button
               type="submit"
               disabled={rPending}
-              className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-brand-200 hover:text-brand-700 disabled:opacity-60"
+              className="btn btn-sm btn-secondary"
             >
               {rPending ? "Sending…" : "Send reset link"}
             </button>
@@ -127,14 +127,14 @@ function UserRow({
                 <button
                   type="submit"
                   disabled={dPending}
-                  className="rounded-md bg-loss px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-loss/90 disabled:opacity-60"
+                  className="btn btn-sm btn-delete"
                 >
                   {dPending ? "Removing…" : "Confirm remove"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirming(false)}
-                  className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-muted hover:text-ink"
+                  className="btn btn-sm btn-secondary"
                 >
                   Cancel
                 </button>
@@ -142,7 +142,7 @@ function UserRow({
             ) : (
               <button
                 onClick={() => setConfirming(true)}
-                className="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:border-loss/30 hover:text-loss"
+                className="btn btn-sm btn-danger"
               >
                 Remove
               </button>
@@ -164,15 +164,15 @@ function UserRow({
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-medium text-ink">Full name</label>
-              <input name="fullName" defaultValue={user.name} className={field} placeholder="Jane Owner" />
+              <input aria-label="Full name" name="fullName" defaultValue={user.name} className={field} placeholder="Jane Owner" />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-ink">Email</label>
-              <input name="email" type="email" defaultValue={user.email} className={field} />
+              <input aria-label="Email" name="email" type="email" defaultValue={user.email} className={field} />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-ink">Role</label>
-              <select
+              <select aria-label="Role"
                 name="role"
                 defaultValue={user.role}
                 disabled={isSelf}
@@ -188,7 +188,7 @@ function UserRow({
             <label className="mb-1 block text-xs font-medium text-ink">
               Set new password <span className="text-caption">(optional)</span>
             </label>
-            <input
+            <input aria-label="New password"
               name="password"
               type="text"
               minLength={8}
@@ -196,7 +196,7 @@ function UserRow({
               className={`${field} sm:max-w-xs`}
               placeholder="Leave blank to keep current"
             />
-            <p className="mt-1 text-[11px] text-caption">
+            <p className="mt-1 text-2xs text-caption">
               Sets a new password and prompts them to change it on next login.
             </p>
           </div>
@@ -204,7 +204,7 @@ function UserRow({
             <button
               type="submit"
               disabled={uPending}
-              className="rounded-md bg-gradient-brand px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-cream ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+              className="btn btn-primary"
             >
               {uPending ? "Saving…" : "Save changes"}
             </button>
@@ -215,7 +215,7 @@ function UserRow({
             ) : null}
           </div>
           {isSelf ? (
-            <p className="mt-2 text-[11px] text-caption">
+            <p className="mt-2 text-2xs text-caption">
               You can&apos;t change your own role (prevents an admin lockout).
             </p>
           ) : null}
@@ -251,7 +251,7 @@ function UserRow({
                     name={`role:${c.id}`}
                     defaultValue={user.clientRoles?.[c.id] ?? "finance"}
                     aria-label={`${c.name} role`}
-                    className="rounded-md border border-line bg-white px-2 py-1 text-xs text-ink focus:border-navy-2 focus:outline-none"
+                    className="field field-sm"
                   >
                     {CLIENT_ROLES.map((r) => (
                       <option key={r} value={r}>
@@ -267,7 +267,7 @@ function UserRow({
             <button
               type="submit"
               disabled={mPending}
-              className="rounded-md bg-ink px-4 py-2 text-xs font-semibold text-cream transition-colors hover:bg-ink-soft disabled:opacity-60"
+              className="btn btn-primary"
             >
               {mPending ? "Saving…" : "Save access"}
             </button>

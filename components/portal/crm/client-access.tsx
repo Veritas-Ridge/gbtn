@@ -70,7 +70,7 @@ export function ClientAccess({ companyId, logins, invites, people }: { companyId
       {result?.kind === "invited" ? (
         <div className="rounded-xl bg-paper-soft p-3 text-xs text-muted" role="status">
           <p>{result.emailed ? "Invite emailed. You can also share this private link yourself:" : "The email didn't go out. Share this private link with them yourself:"}</p>
-          <input readOnly value={result.url} onFocus={(e) => e.target.select()} aria-label="Invite link" className="mt-1.5 w-full rounded-lg border border-line bg-white px-2 py-1.5 text-ink" />
+          <input readOnly value={result.url} onFocus={(e) => e.target.select()} aria-label="Invite link" className="field field-sm mt-1.5 w-full" />
         </div>
       ) : null}
 

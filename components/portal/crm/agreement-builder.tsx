@@ -220,7 +220,7 @@ function Builder(p: Props & { onSent: (r: SendAgreementResult) => void }) {
             >
               {t.label}
               {editable && count(t.key) > 0 ? (
-                <span className="ml-1.5 rounded-full bg-watch-tint px-1.5 text-[11px] text-ink" aria-label={`${count(t.key)} to fix`}>{count(t.key)}</span>
+                <span className="ml-1.5 rounded-full bg-watch-tint px-1.5 text-2xs text-ink" aria-label={`${count(t.key)} to fix`}>{count(t.key)}</span>
               ) : null}
             </button>
           ))}
@@ -829,7 +829,7 @@ function SigningTab(p: Props) {
       <ErrorText>{error}</ErrorText>
       <div className="mt-3 flex flex-wrap gap-2">
         {e ? (
-          <Link href={`/portal/documents?client=${e.clientId}`} className="inline-flex items-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-paper-soft">
+          <Link href={`/portal/documents?client=${e.clientId}`} className="btn btn-secondary">
             Open in Documents
           </Link>
         ) : null}

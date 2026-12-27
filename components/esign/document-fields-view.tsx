@@ -80,7 +80,7 @@ export function postSeal(token: string): Promise<EsignSealResponse> {
 
 export const ESIGN_CARD = "rounded-2xl border border-line bg-white p-5 sm:p-6";
 export const ESIGN_EYEBROW =
-  "font-label text-[11px] font-semibold uppercase tracking-[0.16em] text-muted";
+  "font-label text-2xs font-semibold uppercase tracking-[0.16em] text-muted";
 export const ESIGN_PRIMARY_BTN =
   "font-label inline-flex items-center justify-center rounded-md bg-gradient-brand px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100";
 export const ESIGN_SECONDARY_BTN =

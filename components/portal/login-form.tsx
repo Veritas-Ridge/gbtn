@@ -101,9 +101,8 @@ export function LoginForm({
     else setSent("reset");
   }
 
-  const field =
-    "w-full rounded-md border border-line bg-white px-4 py-3 text-sm text-ink placeholder:text-caption focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
-  const labelCls = "mb-1.5 block text-sm font-medium text-ink";
+  const field = "field min-h-12 w-full px-4 text-base";
+  const labelCls = "field-label";
 
   if (sent) {
     return (
@@ -159,7 +158,7 @@ export function LoginForm({
                 setMode("reset");
                 setError(null);
               }}
-              className="text-xs font-medium text-brand-700 hover:underline"
+              className="text-sm font-medium text-brand-700 hover:underline"
             >
               Forgot password?
             </button>
@@ -181,14 +180,14 @@ export function LoginForm({
         <p className="text-sm text-loss">
           That&apos;s a GBTN staff account.{" "}
           <a href="/team" className="font-semibold underline">
-            Use the team login →
+            Use the team login
           </a>
         </p>
       ) : error === "WRONG_DOOR_CLIENT" ? (
         <p className="text-sm text-loss">
           That account isn&apos;t GBTN staff.{" "}
           <a href="/login" className="font-semibold underline">
-            Use the client login →
+            Use the client login
           </a>
         </p>
       ) : error ? (
@@ -198,7 +197,7 @@ export function LoginForm({
       <button
         type="submit"
         disabled={busy}
-        className="font-label inline-flex w-full items-center justify-center rounded-md bg-gradient-brand px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+        className="btn btn-primary min-h-12 w-full text-base"
       >
         {busy
           ? "Working…"
@@ -217,7 +216,7 @@ export function LoginForm({
               setMode("password");
               setError(null);
             }}
-            className="text-xs font-medium text-brand-700 underline-offset-4 hover:underline"
+            className="text-sm font-medium text-brand-700 underline-offset-4 hover:underline"
           >
             Back to sign in
           </button>
@@ -228,7 +227,7 @@ export function LoginForm({
               setMode((m) => (m === "password" ? "magic" : "password"));
               setError(null);
             }}
-            className="text-xs font-medium text-brand-700 underline-offset-4 hover:underline"
+            className="text-sm font-medium text-brand-700 underline-offset-4 hover:underline"
           >
             {mode === "password"
               ? "Email me a sign-in link instead"

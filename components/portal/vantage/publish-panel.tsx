@@ -4,9 +4,9 @@ import { useState, useTransition } from "react";
 import { publishReadoutAction, unpublishReadoutAction, type VantageActionState } from "@/app/portal/vantage/actions";
 
 const primary =
-  "font-label inline-flex items-center justify-center rounded-md bg-gradient-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110 disabled:opacity-60";
+  "btn btn-primary";
 const danger =
-  "rounded-md border border-line px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-loss/30 hover:text-loss disabled:opacity-60";
+  "btn btn-danger";
 
 export type PublishableFinding = { key: string; title: string; severity: "high" | "medium" | "info" };
 
@@ -71,7 +71,7 @@ export function PublishPanel({
         rows={3}
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        className="mt-1.5 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100"
+        className="field mt-1.5 w-full"
         placeholder="A line on what to look at before our next meeting."
       />
 

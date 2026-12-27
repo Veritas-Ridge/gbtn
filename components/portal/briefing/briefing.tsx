@@ -86,7 +86,7 @@ function TheRead({
             <button
               type="submit"
               disabled={pending}
-              className="rounded-md border border-line px-3 py-1 text-xs font-semibold text-ink transition-colors hover:bg-white disabled:opacity-60"
+              className="btn btn-sm btn-secondary"
             >
               {pending ? "Generating…" : ai ? "Regenerate" : "Generate AI summary"}
             </button>
@@ -222,8 +222,8 @@ export function Briefing({
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={flowData} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={mo} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={mo} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
               <Tooltip contentStyle={tipStyle} formatter={moneyFmt} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Bar dataKey="booked" name="Booked (sold)" fill={BOOKED} radius={[3, 3, 0, 0]} maxBarSize={22} />
@@ -232,7 +232,7 @@ export function Briefing({
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
+        <p className="mt-2 text-2xs leading-relaxed text-caption">
           Booked is RFMS order value by order date; installed is order value by install date; recognized is P&L
           revenue. Installed tracking recognized within ~10% is what makes the install schedule a usable revenue signal.
         </p>
@@ -245,14 +245,14 @@ export function Briefing({
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={forward.map((f) => ({ name: short(f.label), installed: f.installed }))} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={mo} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={mo} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
                 <Tooltip contentStyle={tipStyle} formatter={moneyFmt} />
                 <Bar dataKey="installed" name="Scheduled installs" fill={INSTALLED} radius={[3, 3, 0, 0]} maxBarSize={40} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
+          <p className="mt-2 text-2xs leading-relaxed text-caption">
             {money(report.backlog)} of work is sold and scheduled but not yet installed —
             {report.coverageMonths != null ? ` about ${report.coverageMonths.toFixed(1)} months at your ${money(report.avgRecognized ?? 0)} average.` : ""}
             {" "}This is the leading edge of next month&apos;s revenue.
@@ -266,9 +266,9 @@ export function Briefing({
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={marginData} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
-              <YAxis yAxisId="d" tickFormatter={mo} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
-              <YAxis yAxisId="p" orientation="right" tickFormatter={(v) => `${v}%`} domain={[0, "auto"]} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={40} />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} />
+              <YAxis yAxisId="d" tickFormatter={mo} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
+              <YAxis yAxisId="p" orientation="right" tickFormatter={(v) => `${v}%`} domain={[0, "auto"]} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} width={40} />
               <Tooltip contentStyle={tipStyle} formatter={(v: unknown, n: unknown) => (n === "Gross margin" ? `${Number(v).toFixed(1)}%` : money(Number(v) || 0))} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Bar yAxisId="d" dataKey="installed" name="Installed $" fill={INSTALLED} radius={[3, 3, 0, 0]} maxBarSize={34} />
@@ -276,7 +276,7 @@ export function Briefing({
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
+        <p className="mt-2 text-2xs leading-relaxed text-caption">
           If install volume rises while the margin line holds or climbs, growth is profitable. If margin dips as
           volume climbs, you&apos;re buying revenue — the thing to catch before scaling.
         </p>
@@ -289,14 +289,14 @@ export function Briefing({
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={cashData} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" horizontal={false} />
-                <XAxis type="number" tickFormatter={mo} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
+                <XAxis type="number" tickFormatter={mo} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} />
                 <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: "#33302b" }} axisLine={false} tickLine={false} width={110} />
                 <Tooltip contentStyle={tipStyle} formatter={moneyFmt} />
                 <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={30} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-caption">
+          <p className="mt-2 text-2xs leading-relaxed text-caption">
             {report.depositCoverage != null && report.depositCoverage >= 1
               ? "Deposits exceed the backlog — customers have pre-funded the scheduled work, so growth isn't leaning on the balance sheet."
               : "Deposits are below the backlog — the uncovered portion is carried on credit and receivables until it installs and bills."}

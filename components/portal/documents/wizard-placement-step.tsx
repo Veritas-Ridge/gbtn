@@ -548,7 +548,7 @@ export function PlacementStep({
                         />
                       ))}
                     </span>
-                    <span className="mt-0.5 block text-center text-[10px] text-muted">{size.index + 1}</span>
+                    <span className="mt-0.5 block text-center text-2xs text-muted">{size.index + 1}</span>
                   </button>
                 </li>
               );
@@ -580,7 +580,7 @@ export function PlacementStep({
                     style={{ borderColor: isActive ? color : `${color}55` }}
                   >
                     <span
-                      className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] text-white"
+                      className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-2xs text-white"
                       style={{ backgroundColor: color }}
                     >
                       {i + 1}
@@ -622,7 +622,7 @@ export function PlacementStep({
                 <select
                   value={zoom}
                   onChange={(e) => setZoom(Number(e.target.value))}
-                  className="rounded-lg border border-line bg-white px-2 py-1 text-xs text-ink focus:border-brand-400 focus:outline-none"
+                  className="field field-sm"
                 >
                   {ZOOMS.map((z) => (
                     <option key={z.label} value={z.value}>
@@ -641,7 +641,7 @@ export function PlacementStep({
                     if (hasDetected && !confirm("Replace the detected boxes? Boxes you added stay.")) return;
                     void runDetection(sandbox, numPages);
                   }}
-                  className="rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                  className="btn btn-sm btn-secondary"
                 >
                   {detecting ? "Detecting…" : "Re-run detection"}
                 </button>
@@ -695,7 +695,7 @@ export function PlacementStep({
                   type="button"
                   onClick={retry}
                   disabled={disabled}
-                  className="mt-3 rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                  className="btn btn-sm btn-secondary mt-3"
                 >
                   Retry
                 </button>
@@ -747,7 +747,7 @@ function FieldDetails({
     ? { left, top: `${(field.y_ppm + field.h_ppm) / 10_000}%`, marginTop: 6 }
     : { left, bottom: `${(PPM - field.y_ppm) / 10_000}%`, marginBottom: 6 };
   const selectClass =
-    "mt-0.5 w-full rounded-md border border-line bg-white px-2 py-1 text-xs text-ink focus:border-brand-400 focus:outline-none";
+    "field field-sm mt-0.5 w-full";
 
   return (
     <div
@@ -806,13 +806,13 @@ function FieldDetails({
         <p className="mt-2 break-words text-muted-soft">Found near: {field.detectedLabel}</p>
       ) : null}
       <div className="mt-3 flex items-center justify-between">
-        <button type="button" onClick={onDelete} className="rounded-md px-2 py-1 font-semibold text-red-600 hover:bg-red-50">
+        <button type="button" onClick={onDelete} className="btn btn-sm btn-quiet hover:bg-loss-tint text-loss">
           Delete
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md border border-line px-2.5 py-1 font-semibold text-ink hover:bg-paper-soft"
+          className="btn btn-sm btn-secondary"
         >
           Done
         </button>
