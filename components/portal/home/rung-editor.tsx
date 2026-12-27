@@ -115,7 +115,7 @@ export function RungEditor({
   return (
     <div className="mt-3">
       <form onSubmit={submit} className="flex flex-wrap items-center gap-2" aria-describedby={statusId}>
-        <label htmlFor={selectId} className="text-[11px] font-semibold text-caption">
+        <label htmlFor={selectId} className="text-2xs font-semibold text-caption">
           Set rung
         </label>
         <select
@@ -126,7 +126,7 @@ export function RungEditor({
             setMsg(null);
           }}
           disabled={pending}
-          className="rounded-md border border-line bg-white px-2 py-1 text-xs text-ink focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:opacity-60"
+          className="field field-sm"
         >
           <option value="">Unset</option>
           {OFFER_RUNGS.map((r) => (
@@ -138,7 +138,7 @@ export function RungEditor({
         <button
           type="submit"
           disabled={!canSubmit}
-          className="min-w-24 rounded-md bg-ink px-2.5 py-1 text-xs font-semibold text-white hover:bg-ink/90 disabled:opacity-40"
+          className="btn btn-sm btn-primary min-w-24"
         >
           {pending ? "Saving…" : needsSeed ? "Add checklist" : "Save"}
         </button>

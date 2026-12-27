@@ -8,7 +8,7 @@ import { HomeSection, Pill, SoftNote, StaffNote } from "./section";
 // muted staff-only lines on top. Nothing from crm_deals or the firm pipeline is
 // ever rendered to a client.
 
-const RUNG_CHIP = "rounded-full px-2.5 py-1 text-[11px] font-semibold";
+const RUNG_CHIP = "rounded-full px-2.5 py-1 text-2xs font-semibold";
 const RUNG_PASSED = "bg-brand-50 text-brand-700";
 const RUNG_CURRENT = "bg-ink text-white";
 const RUNG_FUTURE = "bg-paper-soft text-caption";
@@ -161,7 +161,7 @@ function EngagementBody({
           {e.rung ? (
             <RungLadder rung={e.rung} />
           ) : (
-            <span className="mt-1.5 inline-flex rounded-full border border-dashed border-line px-2.5 py-1 text-[11px] font-semibold text-caption">
+            <span className="mt-1.5 inline-flex rounded-full border border-dashed border-line px-2.5 py-1 text-2xs font-semibold text-caption">
               Rung unset
             </span>
           )}

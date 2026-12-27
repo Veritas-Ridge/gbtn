@@ -325,7 +325,7 @@ export function OrdersPipeline({
           onChange={(v) => setMeasure(v as Measure)}
         />
         <span className="ml-1 flex items-center gap-1.5" style={{ opacity: pending ? 0.5 : 1 }}>
-          <span className="font-label text-[10px] uppercase tracking-[0.1em] text-caption">Counting</span>
+          <span className="font-label text-2xs uppercase tracking-[0.1em] text-caption">Counting</span>
           <Seg
             options={[
               ["all", `All ${mix.total.toLocaleString()}`],
@@ -337,7 +337,7 @@ export function OrdersPipeline({
             onChange={setScope}
           />
         </span>
-        <div className="ml-auto flex items-center gap-4 text-[11px] text-muted">
+        <div className="ml-auto flex items-center gap-4 text-2xs text-muted">
           <Key color={ORDERED} label="Ordered (demand in)" />
           <Key color={INSTALL} label="Installing (load out)" />
         </div>
@@ -348,7 +348,7 @@ export function OrdersPipeline({
         className="flex flex-wrap items-center gap-2 border-b border-line pb-3"
         style={{ opacity: pending ? 0.5 : 1 }}
       >
-        <span className="font-label text-[10px] font-semibold uppercase tracking-[0.1em] text-caption">
+        <span className="font-label text-2xs font-semibold uppercase tracking-[0.1em] text-caption">
           Period
         </span>
         <input
@@ -358,7 +358,7 @@ export function OrdersPipeline({
           max={bounds.max}
           onChange={(e) => setParams({ from: e.target.value || null })}
           aria-label="From date"
-          className="rounded-md border border-line bg-white px-2 py-1 text-xs tabular-nums text-ink"
+          className="field field-sm tabular-nums"
         />
         <span className="text-xs text-caption">→</span>
         <input
@@ -368,11 +368,11 @@ export function OrdersPipeline({
           max={bounds.max}
           onChange={(e) => setParams({ to: e.target.value || null })}
           aria-label="To date"
-          className="rounded-md border border-line bg-white px-2 py-1 text-xs tabular-nums text-ink"
+          className="field field-sm tabular-nums"
         />
 
         <span className="ml-1 flex items-center gap-1.5">
-          <span className="font-label text-[10px] uppercase tracking-[0.1em] text-caption">on</span>
+          <span className="font-label text-2xs uppercase tracking-[0.1em] text-caption">on</span>
           <Seg
             options={[
               ["either", "Either date"],
@@ -389,34 +389,34 @@ export function OrdersPipeline({
             <button
               key={label}
               onClick={() => preset(days)}
-              className="rounded-md border border-line bg-white px-2 py-1 text-[11px] text-muted transition-colors hover:border-stone hover:text-ink"
+              className="btn btn-sm btn-secondary"
             >
               {label}
             </button>
           ))}
           <button
             onClick={() => presetMonth(0)}
-            className="rounded-md border border-line bg-white px-2 py-1 text-[11px] text-muted transition-colors hover:border-stone hover:text-ink"
+            className="btn btn-sm btn-secondary"
           >
             This month
           </button>
           <button
             onClick={() => presetMonth(-1)}
-            className="rounded-md border border-line bg-white px-2 py-1 text-[11px] text-muted transition-colors hover:border-stone hover:text-ink"
+            className="btn btn-sm btn-secondary"
           >
             Last month
           </button>
           {windowed ? (
             <button
               onClick={() => setParams({ from: null, to: null, basis: null })}
-              className="font-label rounded-md bg-ink px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-cream transition-colors hover:bg-ink-soft"
+              className="btn btn-sm btn-primary"
             >
               Clear ✕
             </button>
           ) : null}
         </span>
 
-        <span className="ml-auto text-[11px] tabular-nums text-muted">
+        <span className="ml-auto text-2xs tabular-nums text-muted">
           {windowed
             ? `${fmtDate(window.from ?? bounds.min)} – ${fmtDate(window.to ?? bounds.max)}`
             : "All time"}
@@ -424,7 +424,7 @@ export function OrdersPipeline({
       </div>
 
       {windowed && window.basis !== "either" ? (
-        <p className="-mt-2 text-[11px] text-caption">
+        <p className="-mt-2 text-2xs text-caption">
           Filtering on the{" "}
           <span className="font-medium text-ink">
             {window.basis === "order" ? "order" : "install"}
@@ -439,7 +439,7 @@ export function OrdersPipeline({
       ) : null}
 
       {scope === "all" && mix.boilerplate > 0 ? (
-        <p className="-mt-2 text-[11px] text-caption">
+        <p className="-mt-2 text-2xs text-caption">
           Counting every line in the export, including{" "}
           <span className="font-medium text-watch">{mix.boilerplate.toLocaleString()}</span> that carry no
           quantity and no value (RFMS prints them on the customer&apos;s paperwork — &ldquo;5 YR WORRY FREE
@@ -476,13 +476,13 @@ export function OrdersPipeline({
               <CartesianGrid stroke="#e7e0d3" strokeDasharray="2 4" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 10, fill: "#5a606b" }}
+                tick={{ fontSize: 12, fill: "#5a606b" }}
                 stroke="#e7e0d3"
                 interval="preserveStartEnd"
                 minTickGap={grain === "day" ? 28 : 8}
               />
               <YAxis
-                tick={{ fontSize: 10, fill: "#5a606b" }}
+                tick={{ fontSize: 12, fill: "#5a606b" }}
                 stroke="#e7e0d3"
                 width={measure === "revenue" ? 60 : 34}
                 tickFormatter={(v: number) => (measure === "revenue" ? `$${Math.round(v / 1000)}k` : String(v))}
@@ -496,7 +496,7 @@ export function OrdersPipeline({
                 label={{
                   value: `avg ${unit(avgInstalling)}`,
                   position: "insideTopRight",
-                  fontSize: 9,
+                  fontSize: 12,
                   fill: INSTALL,
                 }}
               />
@@ -523,7 +523,7 @@ export function OrdersPipeline({
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-caption">
+        <p className="mt-2 text-2xs leading-relaxed text-caption">
           Bars are lines <span className="font-medium text-ink">ordered</span> in each {grainWord} (when
           the sale happened). The line is what&apos;s <span className="font-medium text-ink">installing</span>{" "}
           in that {grainWord} — the capacity actually consumed. Everything to the right of{" "}
@@ -614,7 +614,7 @@ function PeriodTable({
             <th className="border-b border-line px-3 py-1.5" />
             <th
               colSpan={3}
-              className="font-label border-b border-l border-line px-3 py-1.5 text-left text-[10px] font-bold uppercase tracking-[0.1em]"
+              className="font-label border-b border-l border-line px-3 py-1.5 text-left text-2xs font-bold uppercase tracking-[0.1em]"
               style={{ color: ORDERED }}
             >
               <span className="mr-1.5 inline-block h-2 w-2 rounded-sm align-middle" style={{ background: ORDERED }} />
@@ -622,7 +622,7 @@ function PeriodTable({
             </th>
             <th
               colSpan={4}
-              className="font-label border-b border-l border-line px-3 py-1.5 text-left text-[10px] font-bold uppercase tracking-[0.1em]"
+              className="font-label border-b border-l border-line px-3 py-1.5 text-left text-2xs font-bold uppercase tracking-[0.1em]"
               style={{ color: INSTALL }}
             >
               <span className="mr-1.5 inline-block h-2 w-2 rounded-sm align-middle" style={{ background: INSTALL }} />
@@ -632,7 +632,7 @@ function PeriodTable({
           <tr className="bg-paper-soft">
             <th
               onClick={() => setDesc((v) => !v)}
-              className="font-label cursor-pointer px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-muted hover:text-ink"
+              className="font-label cursor-pointer px-3 py-2 text-left text-2xs font-semibold uppercase tracking-[0.08em] text-muted hover:text-ink"
             >
               {grain === "week" ? "Week of" : grain === "month" ? "Month" : "Day"}{" "}
               <span className="text-steel">{desc ? "▼" : "▲"}</span>
@@ -650,7 +650,7 @@ function PeriodTable({
             ).map(([h, startsGroup], i) => (
               <th
                 key={i}
-                className={`font-label px-3 py-2 text-right text-[10px] font-semibold uppercase tracking-[0.08em] ${
+                className={`font-label px-3 py-2 text-right text-2xs font-semibold uppercase tracking-[0.08em] ${
                   i === 6 ? "text-loss" : "text-muted"
                 } ${startsGroup ? "border-l border-line" : ""}`}
               >
@@ -670,14 +670,14 @@ function PeriodTable({
               <td className="whitespace-nowrap px-3 py-1.5 text-xs font-medium tabular-nums text-ink">
                 {d.label}
                 {d.isFuture ? (
-                  <span className="font-label ml-1.5 rounded-sm border border-ink px-1 text-[9px] font-bold uppercase text-ink">
+                  <span className="font-label ml-1.5 rounded-sm border border-ink px-1 text-2xs font-bold uppercase text-ink">
                     Sched
                   </span>
                 ) : null}
                 {d.isPartial ? (
                   <span
                     title="Still in progress at the snapshot date — excluded from the averages."
-                    className="font-label ml-1.5 rounded-sm border border-watch px-1 text-[9px] font-bold uppercase text-watch"
+                    className="font-label ml-1.5 rounded-sm border border-watch px-1 text-2xs font-bold uppercase text-watch"
                   >
                     Partial
                   </span>

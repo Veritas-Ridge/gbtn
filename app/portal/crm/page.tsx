@@ -23,21 +23,26 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const everyone = sp.who === "all";
   const db = createAdminClient();
-  const [today, mailbox, mailSetUp, firm] = await Promise.all([
+  const [today, [mailbox, mailSetUp], firm] = await Promise.all([
     loadToday(db, session, { everyone }),
-    getMailConnection(db, session.user.id).catch(() => null),
-    microsoftConfig().then(Boolean).catch(() => false),
+    // Undefined means the read failed, which isn't the same as not connected.
+    Promise.all([getMailConnection(db, session.user.id), microsoftConfig().then(Boolean)]).catch((e) => {
+      console.error("[crm-today] mailbox", e instanceof Error ? e.message : "failed");
+      return [undefined, false] as const;
+    }),
     session.isAdmin ? getFirmConnection(db).catch(() => null) : null,
   ]);
   const date = new Date().toLocaleDateString("en-US", { timeZone: "America/Phoenix", weekday: "long", month: "long", day: "numeric" });
   const shown = today.sections.filter((s) => s.items.length || s.failed);
+  const partial = today.sections.some((s) => s.failed);
+  const waiting = today.openCount === 0 ? (partial ? "" : "Nothing is waiting on you.") : `${today.openCount} thing${today.openCount === 1 ? "" : "s"} to look at.`;
   const note = sp.mail ? MAIL_NOTE[sp.mail] : null;
 
   return (
     <PortalShell wide>
       <PortalHeader
         title="Today"
-        subtitle={`${date}. ${today.openCount === 0 ? "Nothing is waiting on you." : `${today.openCount} thing${today.openCount === 1 ? "" : "s"} to look at.`}`}
+        subtitle={[`${date}.`, waiting, partial ? "Some of this didn't load." : ""].filter(Boolean).join(" ")}
       />
       <CrmNav />
       {note ? <p className="mt-5 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink" role="status">{note}</p> : null}
@@ -78,7 +83,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <div className="flex flex-col gap-5">
           <section className="rounded-2xl border border-line bg-white p-5 ring-soft">
             <h2 className="text-sm font-bold text-ink">Client meetings today</h2>
-            {today.meetings.length === 0 ? (
+            {today.meetings === null || mailbox === undefined ? (
+              <p className="mt-1 text-sm text-muted">This couldn&apos;t load. Refresh to try again.</p>
+            ) : today.meetings.length === 0 ? (
               <p className="mt-1 text-sm text-muted">{mailbox ? "None with your contacts." : "Connect Outlook to see them here."}</p>
             ) : (
               <ul className="mt-3 flex flex-col gap-3">
@@ -93,10 +100,12 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               </ul>
             )}
           </section>
-          <MailboxCard
-            configured={mailSetUp} isAdmin={session.isAdmin} connection={mailbox}
-            lastRead={mailbox?.lastSyncedAt ? relativeTime(mailbox.lastSyncedAt) : null}
-          />
+          {mailbox === undefined ? null : (
+            <MailboxCard
+              configured={mailSetUp} isAdmin={session.isAdmin} connection={mailbox}
+              lastRead={mailbox?.lastSyncedAt ? relativeTime(mailbox.lastSyncedAt) : null}
+            />
+          )}
         </div>
       </div>
     </PortalShell>

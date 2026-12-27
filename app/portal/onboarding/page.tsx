@@ -20,7 +20,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         title="Getting started"
         subtitle={items.length === 0 ? client.name : mine === 0 ? "Nothing left on your side. Thank you." : `${mine} item${mine === 1 ? "" : "s"} left on your side. Check each one off when it's done.`}
         actions={
-          <Link href={`/portal/documents?client=${client.id}`} className="rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90">Share files</Link>
+          <Link href={`/portal/documents?client=${client.id}`} className="btn btn-primary">Share files</Link>
         }
       />
       {items.length ? <ClientOnboarding items={items} canMark={!session.isAdmin} /> : (

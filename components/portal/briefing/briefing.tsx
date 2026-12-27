@@ -55,7 +55,7 @@ function TheRead({
             <button
               type="submit"
               disabled={pending}
-              className="rounded-md border border-line px-3 py-1 text-xs font-semibold text-ink transition-colors hover:bg-white disabled:opacity-60"
+              className="btn btn-sm btn-secondary"
             >
               {pending ? "Generating…" : ai ? "Regenerate" : "Generate AI summary"}
             </button>
@@ -139,9 +139,9 @@ export function Briefing({
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chart} margin={{ top: 8, right: 8, bottom: 4, left: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" vertical={false} />
-                <XAxis dataKey="label" tickFormatter={short} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} />
-                <YAxis yAxisId="d" tickFormatter={thousands} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={48} />
-                <YAxis yAxisId="p" orientation="right" tickFormatter={(v) => `${Math.round(v)}%`} tick={{ fontSize: 11, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
+                <XAxis dataKey="label" tickFormatter={short} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="d" tickFormatter={thousands} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} width={48} />
+                <YAxis yAxisId="p" orientation="right" tickFormatter={(v) => `${Math.round(v)}%`} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} width={44} />
                 <Tooltip contentStyle={tipStyle} formatter={(v: unknown, n: unknown) => (n === "Revenue" ? money(Number(v) || 0) : `${Number(v).toFixed(1)}%`)} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar yAxisId="d" dataKey="revenue" name="Revenue" fill={STEEL} radius={[3, 3, 0, 0]} maxBarSize={34} />

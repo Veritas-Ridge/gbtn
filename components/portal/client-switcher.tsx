@@ -27,7 +27,7 @@ export function ClientSwitcher({
       clients.find((c) => c.id === activeClientId) ?? clients[0];
     return (
       <div className="rounded-xl border border-line bg-paper-soft px-3 py-2.5">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-caption">
+        <p className="text-2xs font-medium uppercase tracking-wide text-caption">
           Client
         </p>
         <p className="truncate text-sm font-semibold text-ink">
@@ -39,7 +39,7 @@ export function ClientSwitcher({
 
   return (
     <div>
-      <label htmlFor="client-switcher" className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-caption">
+      <label htmlFor="client-switcher" className="mb-1.5 block text-2xs font-medium uppercase tracking-wide text-caption">
         Viewing client
       </label>
       <select
@@ -50,7 +50,7 @@ export function ClientSwitcher({
           setPickedId(id);
           startTransition(() => router.push(`${pathname}?client=${id}`));
         }}
-        className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-medium text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+        className="field w-full"
       >
         {clients.map((c) => (
           <option key={c.id} value={c.id}>

@@ -25,7 +25,7 @@ export default async function AgreementsPage() {
         title="Agreements"
         subtitle="Every MSA and SOW, from first draft to signed. Start one from its deal."
         actions={session.isAdmin && !error ? (
-          <Link href="/portal/crm/agreements/wording" className="rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-paper-soft">Standard wording</Link>
+          <Link href="/portal/crm/agreements/wording" className="btn btn-secondary">Standard wording</Link>
         ) : null}
       />
       <CrmNav />

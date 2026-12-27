@@ -86,7 +86,7 @@ export function ReviewStep({
                 </span>
               </>
             )}
-            <span className="block break-all font-mono text-[11px] text-caption">SHA-256 {source.sha256}</span>
+            <span className="block break-all font-mono text-2xs text-caption">SHA-256 {source.sha256}</span>
           </dd>
         </div>
         <div className={row}>

@@ -266,7 +266,7 @@ export function SignaturePad({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center"
           >
-            <span className="font-label text-[11px] uppercase tracking-[0.2em] text-caption">
+            <span className="font-label text-2xs uppercase tracking-[0.2em] text-caption">
               Sign here
             </span>
           </div>

@@ -34,11 +34,11 @@ export function Integrations({
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-ink">Anthropic (AI CFO briefing)</span>
           {anthropic.configured ? (
-            <span className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+            <span className="rounded bg-brand-50 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-brand-700">
               Connected · ····{anthropic.hint}
             </span>
           ) : (
-            <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600">
+            <span className="rounded bg-stone-100 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-stone-600">
               Not connected
             </span>
           )}
@@ -49,17 +49,17 @@ export function Integrations({
         </p>
 
         <form action={action} className="mt-3 flex flex-wrap items-center gap-2">
-          <input
+          <input aria-label="Anthropic API key"
             type="password"
             name="key"
             autoComplete="off"
             placeholder="sk-ant-…"
-            className="w-72 rounded-md border border-line px-3 py-2 text-sm text-ink placeholder:text-caption focus:border-ink focus:outline-none"
+            className="field w-72"
           />
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-cream transition-colors hover:bg-ink-soft disabled:opacity-60"
+            className="btn btn-primary"
           >
             {pending ? "Saving…" : anthropic.configured ? "Replace key" : "Save key"}
           </button>
@@ -67,7 +67,7 @@ export function Integrations({
             type="button"
             disabled={testing || !anthropic.configured}
             onClick={() => startTest(async () => setTest(await testAnthropicKeyAction()))}
-            className="rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-paper-soft disabled:opacity-50"
+            className="btn btn-secondary"
           >
             {testing ? "Testing…" : "Test"}
           </button>
@@ -107,11 +107,11 @@ function RazzleCard({ info }: { info: KeyInfo }) {
       <div className="flex items-center gap-2">
         <span className="text-sm font-semibold text-ink">Razzle (Floor Daddy orders and levers)</span>
         {info.configured ? (
-          <span className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+          <span className="rounded bg-brand-50 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-brand-700">
             Key saved · ····{info.hint}
           </span>
         ) : (
-          <span className="rounded bg-paper-tint px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
+          <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-muted">
             No key yet
           </span>
         )}
@@ -129,11 +129,11 @@ function RazzleCard({ info }: { info: KeyInfo }) {
               type="button"
               disabled={busy}
               onClick={make}
-              className="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-cream hover:bg-ink-soft disabled:opacity-60"
+              className="btn btn-primary"
             >
               {busy ? "Working…" : "Make a new key"}
             </button>
-            <button type="button" onClick={() => setAsking(false)} className="text-sm text-muted hover:text-ink">
+            <button type="button" onClick={() => setAsking(false)} className="btn btn-quiet">
               Cancel
             </button>
           </>
@@ -142,7 +142,7 @@ function RazzleCard({ info }: { info: KeyInfo }) {
             type="button"
             disabled={busy}
             onClick={() => (info.configured ? setAsking(true) : make())}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-cream transition-colors hover:bg-ink-soft disabled:opacity-60"
+            className="btn btn-primary"
           >
             {busy ? "Working…" : info.configured ? "Replace key" : "Make key"}
           </button>
@@ -151,7 +151,7 @@ function RazzleCard({ info }: { info: KeyInfo }) {
           type="button"
           disabled={busy || !info.configured}
           onClick={() => start(async () => setTest(await testRazzleKeyAction()))}
-          className="rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-paper-soft disabled:opacity-50"
+          className="btn btn-secondary"
         >
           Test
         </button>

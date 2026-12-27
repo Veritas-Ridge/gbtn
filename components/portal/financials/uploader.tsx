@@ -105,7 +105,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="bg-gradient-brand inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-soft transition-all hover:brightness-110"
+        className="btn btn-secondary"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
           <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -128,7 +128,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
             setOpen(false);
             reset();
           }}
-          className="text-sm text-muted hover:text-ink"
+          className="btn btn-quiet"
         >
           Cancel
         </button>
@@ -142,10 +142,10 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1.5 block text-sm font-medium text-ink">Statement</label>
-              <select
+              <select aria-label="Statement type"
                 value={statementType}
                 onChange={(e) => setStatementType(e.target.value as StatementType)}
-                className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                className="field w-full"
               >
                 <option value="pl">Profit &amp; Loss</option>
                 <option value="bs">Balance Sheet</option>
@@ -153,22 +153,22 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-ink">Period label</label>
-              <input
+              <input aria-label="Period name"
                 value={periodLabel}
                 onChange={(e) => setPeriodLabel(e.target.value)}
                 placeholder="Q1 2026"
-                className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                className="field w-full"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-ink">
                 Period end <span className="text-caption">(optional)</span>
               </label>
-              <input
+              <input aria-label="Period end"
                 type="date"
                 value={periodEnd}
                 onChange={(e) => setPeriodEnd(e.target.value)}
-                className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                className="field w-full"
               />
             </div>
           </div>
@@ -176,17 +176,17 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
             <label className="mb-1.5 block text-sm font-medium text-ink">
               File <span className="text-caption">(.xlsx, .xls, or .csv export)</span>
             </label>
-            <input
+            <input aria-label="Statement file"
               ref={inputRef}
               type="file"
               accept=".xlsx,.xls,.csv"
-              className="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-ink-soft"
+              className="file-field"
             />
           </div>
           <button
             type="submit"
             disabled={step === "parsing"}
-            className="bg-gradient-brand inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+            className="btn btn-primary"
           >
             {step === "parsing" ? "Reading file…" : "Parse & review"}
           </button>
@@ -208,7 +208,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
                 <select
                   value={amountCol}
                   onChange={(e) => setAmountCol(Number(e.target.value))}
-                  className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm focus:border-brand-400 focus:outline-none"
+                  className="field field-sm"
                 >
                   {columns.map((c, i) => (
                     <option key={c.index} value={i}>
@@ -242,7 +242,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
                         {amt == null ? "—" : money(amt)}
                       </td>
                       <td className="px-4 py-2">
-                        <select
+                        <select aria-label={`Category for ${r.rawLabel}`}
                           value={r.category}
                           onChange={(e) => {
                             const v = e.target.value;
@@ -252,7 +252,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
                               )
                             );
                           }}
-                          className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-sm focus:border-brand-400 focus:outline-none"
+                          className="field field-sm w-full"
                         >
                           {cats.map((c) => (
                             <option key={c.key} value={c.key}>
@@ -272,13 +272,13 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
             <button
               onClick={handleConfirm}
               disabled={step === "saving"}
-              className="bg-gradient-brand inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+              className="btn btn-primary"
             >
               {step === "saving" ? "Saving…" : "Confirm & save"}
             </button>
             <button
               onClick={() => setStep("form")}
-              className="text-sm font-medium text-muted hover:text-ink"
+              className="btn btn-quiet"
             >
               Back
             </button>

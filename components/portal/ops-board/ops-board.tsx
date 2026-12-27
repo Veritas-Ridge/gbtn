@@ -495,10 +495,10 @@ function Card({
       </div>
       {item.notes ? <p className="mt-2 line-clamp-2 text-xs text-caption">{item.notes}</p> : null}
       {item.status === "done" && item.completed_at ? (
-        <p className="mt-2 text-[11px] text-caption">{completedLabel(item.completed_at)}</p>
+        <p className="mt-2 text-2xs text-caption">{completedLabel(item.completed_at)}</p>
       ) : null}
       <div className="mt-3 flex items-center gap-2 border-t border-line/60 pt-2">
-        <label className="flex min-w-0 flex-1 items-center gap-1.5 text-[11px] font-medium text-muted">
+        <label className="flex min-w-0 flex-1 items-center gap-1.5 text-2xs font-medium text-muted">
           <span className="shrink-0">Move to</span>
           <select
             aria-label={`Move ${item.title}`}
@@ -506,7 +506,7 @@ function Card({
             onChange={(e) => {
               if (isOpsBoardStatus(e.target.value)) onMove(e.target.value);
             }}
-            className="min-w-0 flex-1 rounded-lg border border-line bg-white px-2 py-1 text-xs text-ink outline-none focus:border-brand-700"
+            className="field field-sm min-w-0 flex-1"
           >
             {OPS_BOARD_COLUMNS.map((column) => (
               <option key={column.status} value={column.status}>

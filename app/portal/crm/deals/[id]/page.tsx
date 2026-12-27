@@ -118,7 +118,7 @@ function AgreementSummary({ dealId, row, envelope, toFix }: { dealId: string; ro
       </div>
       {waiting ? <p className="mt-1.5 text-sm text-muted">Waiting on {waiting.name}.</p> : null}
       {toFix ? <p className="mt-1.5 text-sm text-muted">{toFix} {toFix === 1 ? "thing" : "things"} left before it can be sent.</p> : null}
-      <Link href={`/portal/crm/deals/${dealId}/agreement`} className="mt-3 inline-flex rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink/90">
+      <Link href={`/portal/crm/deals/${dealId}/agreement`} className="btn btn-primary mt-3">
         {row.status === "draft" ? "Keep writing" : row.status === "review" ? "Review" : "Open"}
       </Link>
     </>

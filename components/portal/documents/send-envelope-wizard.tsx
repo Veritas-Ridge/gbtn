@@ -48,7 +48,7 @@ import { SignLinkPanel } from "@/components/portal/documents/sign-link-panel";
 type Step = 1 | 2 | 3;
 
 const INPUT =
-  "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "field w-full";
 const LABEL = "block text-sm font-medium text-ink";
 const PREVIEW_ERROR = "We couldn't load a preview. Try again.";
 // The footer's reason must match the placement panel. Only a page-box failure
@@ -382,7 +382,7 @@ export function SendEnvelopeWizard({
                     step === s.n ? "bg-brand-50 text-brand-700" : step > s.n ? "text-ink" : "text-caption"
                   }`}
                 >
-                  <span className="grid h-5 w-5 place-items-center rounded-full border border-current text-[10px]">
+                  <span className="grid h-5 w-5 place-items-center rounded-full border border-current text-2xs">
                     {s.n}
                   </span>
                   {s.label}
@@ -420,7 +420,7 @@ export function SendEnvelopeWizard({
                       <p className="break-all text-xs text-muted">{l.email}</p>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      className={`rounded-full px-2 py-0.5 text-2xs font-semibold ${
                         l.url === null
                           ? "bg-paper-soft text-muted"
                           : l.emailed
@@ -557,7 +557,7 @@ export function SendEnvelopeWizard({
                       <button
                         type="button"
                         onClick={() => void prepare()}
-                        className="mt-3 rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                        className="btn btn-sm btn-secondary mt-3"
                       >
                         Retry
                       </button>
@@ -572,7 +572,7 @@ export function SendEnvelopeWizard({
                         {source.fileName} · {source.extension.replace(/^\./, "").toUpperCase()} ·{" "}
                         {source.contentTypeSniffed}
                       </p>
-                      <p className="break-all font-mono text-[11px] text-caption">SHA-256 {source.sha256}</p>
+                      <p className="break-all font-mono text-2xs text-caption">SHA-256 {source.sha256}</p>
                       {modeProblem ? (
                         <p className="rounded-lg bg-loss-tint px-3 py-2 text-xs font-medium text-loss">{modeProblem}</p>
                       ) : null}
@@ -627,7 +627,7 @@ export function SendEnvelopeWizard({
               <button
                 type="button"
                 onClick={close}
-                className="bg-gradient-brand inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-soft transition-all hover:brightness-110"
+                className="btn btn-primary"
               >
                 Done
               </button>
@@ -638,7 +638,7 @@ export function SendEnvelopeWizard({
                     type="button"
                     onClick={close}
                     disabled={sending}
-                    className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-paper-soft hover:text-ink disabled:opacity-50"
+                    className="btn btn-quiet"
                   >
                     Cancel
                   </button>
@@ -647,7 +647,7 @@ export function SendEnvelopeWizard({
                     type="button"
                     onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
                     disabled={sending}
-                    className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-paper-soft hover:text-ink disabled:opacity-50"
+                    className="btn btn-quiet"
                   >
                     Back
                   </button>
@@ -657,7 +657,7 @@ export function SendEnvelopeWizard({
                     type="button"
                     onClick={goToPlacement}
                     disabled={!recipientsOk || !eligibility.ok}
-                    className="bg-gradient-brand inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+                    className="btn btn-primary"
                   >
                     Next
                   </button>
@@ -666,7 +666,7 @@ export function SendEnvelopeWizard({
                     type="button"
                     onClick={() => canReview && setStep(3)}
                     disabled={!canReview}
-                    className="bg-gradient-brand inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+                    className="btn btn-primary"
                   >
                     Review
                   </button>
@@ -675,7 +675,7 @@ export function SendEnvelopeWizard({
                     type="button"
                     onClick={send}
                     disabled={!canReview || sending}
-                    className="bg-gradient-brand inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-soft transition-all hover:brightness-110 disabled:opacity-60"
+                    className="btn btn-primary"
                   >
                     {sending ? "Sending…" : "Send"}
                   </button>

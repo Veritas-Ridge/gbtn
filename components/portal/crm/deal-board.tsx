@@ -144,7 +144,7 @@ export function DealBoard({
         <p role="status" className="text-sm text-muted">
           {notice}
         </p>
-        <Button onClick={() => setShowNew(true)} className="ml-auto min-h-11 sm:min-h-0">
+        <Button onClick={() => setShowNew(true)} className="ml-auto">
           New deal
         </Button>
       </div>

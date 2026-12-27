@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loaded } from "@/lib/supabase/read";
 import { buildPeriods } from "./build";
 import type { FpaRawItem } from "./fpa";
 import type { Period } from "./metrics";
@@ -37,18 +38,20 @@ export type FinancialSource = {
   through: string | null;
   /** QuickBooks: accounts with activity that have no approved mapping (left out). */
   unmappedAccounts: number;
+  /** The client's QuickBooks numbers failed to load, so these are the uploads instead. */
+  quickBooksFailed: boolean;
 };
 
 async function fromQuickBooks(clientId: string): Promise<FinancialSource | null> {
   const db = createAdminClient();
-  const { data: conn } = await db
+  const { data: conn } = loaded("the QuickBooks connection", await db
     .from("vantage_qbo_connections")
     .select("realm_id, history_synced_at")
     .eq("client_id", clientId)
-    .maybeSingle();
+    .maybeSingle());
   if (!conn?.history_synced_at) return null;
 
-  const [{ data: maps }, { data: accounts }] = await Promise.all([
+  const [mapsRes, accountsRes] = await Promise.all([
     db
       .from("vantage_account_mappings")
       .select("qbo_account_id, standard_account, service_line")
@@ -61,6 +64,8 @@ async function fromQuickBooks(clientId: string): Promise<FinancialSource | null>
       .eq("client_id", clientId)
       .eq("realm_id", conn.realm_id),
   ]);
+  const { data: maps } = loaded("account mappings", mapsRes);
+  const { data: accounts } = loaded("QuickBooks accounts", accountsRes);
   if (!maps || maps.length === 0) return null;
 
   const history = await loadHistory(clientId, conn.realm_id);
@@ -86,14 +91,17 @@ async function fromQuickBooks(clientId: string): Promise<FinancialSource | null>
     asOf: conn.history_synced_at as string,
     through: monthLabel(last),
     unmappedAccounts: unmapped,
+    quickBooksFailed: false,
   };
 }
 
 async function fromUploads(supabase: SupabaseClient, clientId: string): Promise<FinancialSource> {
-  const [{ data: uploads }, { data: rows }] = await Promise.all([
+  const [uploadsRes, rowsRes] = await Promise.all([
     supabase.from("financial_uploads").select("id, period_label, period_end").eq("client_id", clientId).eq("status", "confirmed"),
     supabase.from("financial_line_items").select("statement_type, category, raw_label, amount, upload_id").eq("client_id", clientId),
   ]);
+  const { data: uploads } = loaded("statement uploads", uploadsRes);
+  const { data: rows } = loaded("statement lines", rowsRes);
   const meta = new Map((uploads ?? []).map((u) => [u.id, { label: u.period_label as string, end: (u.period_end as string | null) ?? null }]));
   const periodEndByLabel: Record<string, string | null> = {};
   for (const u of uploads ?? []) {
@@ -115,7 +123,7 @@ async function fromUploads(supabase: SupabaseClient, clientId: string): Promise<
       .filter(([, end]) => end)
       .sort(([, a], [, b]) => (a! < b! ? -1 : 1))
       .at(-1)?.[0] ?? null;
-  return { source: "uploads", items, periodEndByLabel, asOf: null, through, unmappedAccounts: 0 };
+  return { source: "uploads", items, periodEndByLabel, asOf: null, through, unmappedAccounts: 0, quickBooksFailed: false };
 }
 
 /** QuickBooks when the client has pulled history and approved mappings; uploads otherwise. */
@@ -124,8 +132,12 @@ export async function loadFinancialItems(supabase: SupabaseClient, clientId: str
     const qb = await fromQuickBooks(clientId);
     if (qb) return qb;
   } catch (e) {
-    // A QuickBooks-side failure must not blank the page: fall back to uploads.
+    // Fall back to uploads so a QuickBooks failure doesn't blank the page, but
+    // say so (DataSourceNote). With no uploads there is nothing honest to show.
     console.error("[financials/source] QuickBooks history unavailable, using uploads:", e);
+    const uploads = await fromUploads(supabase, clientId);
+    if (uploads.items.length === 0) throw e;
+    return { ...uploads, quickBooksFailed: true };
   }
   return fromUploads(supabase, clientId);
 }

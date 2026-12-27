@@ -152,11 +152,11 @@ export function PricingEstimator({
         {/* Catalog search */}
         <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
           <h3 className="text-sm font-bold text-ink">Catalog</h3>
-          <input
+          <input aria-label="Search products"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search 1,140 products…"
-            className="mt-3 w-full rounded-md border border-line bg-white px-3 py-2 text-sm focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="field mt-3 w-full"
           />
           <div className="mt-2 inline-flex rounded-lg border border-line p-0.5">
             {CATS.map((c) => (
@@ -187,11 +187,11 @@ export function PricingEstimator({
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-ink">{p.name}</p>
-                      <p className="truncate text-[11px] text-caption">{p.supplier} · {p.cat}</p>
+                      <p className="truncate text-2xs text-caption">{p.supplier} · {p.cat}</p>
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold text-ink">{money(r.book)}</p>
-                      <p className="text-[11px] text-caption">cost {money(r.base)}</p>
+                      <p className="text-2xs text-caption">cost {money(r.base)}</p>
                     </div>
                   </button>
                 );
@@ -223,7 +223,7 @@ export function PricingEstimator({
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-caption">
+                  <tr className="text-left text-2xs uppercase tracking-wide text-caption">
                     <th className="pb-2 font-semibold">Item</th>
                     <th className="pb-2 text-right font-semibold">Qty</th>
                     <th className="pb-2 text-right font-semibold">Book price</th>
@@ -238,15 +238,15 @@ export function PricingEstimator({
                       <tr key={l.product.id} className="border-t border-line">
                         <td className="py-2 pr-2">
                           <p className="font-medium text-ink">{l.product.name}</p>
-                          <p className="text-[11px] text-caption">{l.product.supplier} · {l.product.cat}</p>
+                          <p className="text-2xs text-caption">{l.product.supplier} · {l.product.cat}</p>
                         </td>
                         <td className="py-2 text-right">
-                          <input
+                          <input aria-label={`Quantity of ${l.product.name}`}
                             type="number"
                             min={0}
                             value={l.qty}
                             onChange={(e) => setQty(l.product.id, Math.max(0, Number(e.target.value)))}
-                            className="w-16 rounded-md border border-line px-2 py-1 text-right text-sm focus:border-navy-2 focus:outline-none"
+                            className="field field-sm w-16 text-right"
                           />
                         </td>
                         <td className="py-2 text-right tabular-nums text-muted">{money(r.book)}</td>
@@ -294,7 +294,7 @@ export function PricingEstimator({
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[680px] text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-caption">
+                  <tr className="text-left text-2xs uppercase tracking-wide text-caption">
                     <th className="pb-2 font-semibold">Item / cost breakdown</th>
                     <th className="pb-2 text-right font-semibold">Qty</th>
                     <th className="pb-2 text-right font-semibold">Cost (COGS)</th>
@@ -311,10 +311,10 @@ export function PricingEstimator({
                       <tr key={l.product.id} className="border-t border-line align-top">
                         <td className="py-2 pr-2">
                           <p className="font-medium text-ink">{l.product.name}</p>
-                          <p className="mt-0.5 text-[11px] text-caption">
+                          <p className="mt-0.5 text-2xs text-caption">
                             {comps.map(([k, v]) => `${COMP_LABELS[k] ?? k} ${money(v)}`).join(" · ") || "—"} · comm {money(c.p.commission)}
                           </p>
-                          <p className="text-[11px] text-caption">
+                          <p className="text-2xs text-caption">
                             pass-through: warr {money(c.p.warranty)}
                             {c.p.financeFee > 0 ? ` · fin ${money(cashDiscount ? 0 : c.p.financeFee)}` : ""}
                           </p>
@@ -389,19 +389,19 @@ function DiscountCard({
           />
           <span>
             Cash discount (= finance fee, {(financeFee * 100).toFixed(0)}%)
-            <span className="block text-[11px] text-caption">Customer pays cash price; finance cost drops to $0.</span>
+            <span className="block text-2xs text-caption">Customer pays cash price; finance cost drops to $0.</span>
           </span>
         </label>
         <div className="flex items-center gap-2">
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-caption">Additional discount</label>
-          <input
+          <label className="text-2xs font-semibold uppercase tracking-wide text-caption">Additional discount</label>
+          <input aria-label="Discount percent"
             type="number"
             min={0}
             max={50}
             step={0.5}
             value={Math.round(discountPct * 1000) / 10}
             onChange={(e) => setDiscountPct(Math.max(0, Number(e.target.value)) / 100)}
-            className="w-16 rounded-md border border-line px-2 py-1.5 text-right text-sm focus:border-navy-2 focus:outline-none"
+            className="field field-sm w-16 text-right"
           />
           <span className="text-sm text-caption">%</span>
         </div>
@@ -423,9 +423,9 @@ function PercentInput({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-caption">{label}</label>
+      <label className="mb-1 block text-2xs font-semibold uppercase tracking-wide text-caption">{label}</label>
       <div className="flex items-center">
-        <input
+        <input aria-label={label}
           type="number"
           step={0.5}
           min={0}
@@ -433,7 +433,7 @@ function PercentInput({
           disabled={disabled}
           value={Math.round(value * 1000) / 10}
           onChange={(e) => onChange(Number(e.target.value) / 100)}
-          className="w-20 rounded-md border border-line px-2 py-1.5 text-right text-sm focus:border-navy-2 focus:outline-none disabled:bg-paper-soft disabled:text-muted"
+          className="field field-sm w-20 text-right"
         />
         <span className="ml-1 text-sm text-caption">%</span>
       </div>
@@ -472,12 +472,12 @@ function AssumptionsCard({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-md bg-ink px-4 py-1.5 text-xs font-semibold text-cream transition-colors hover:bg-ink-soft disabled:opacity-60"
+            className="btn btn-sm btn-primary"
           >
             {saving ? "Saving…" : "Save"}
           </button>
         ) : (
-          <span className="text-[11px] text-caption">Set by your advisor</span>
+          <span className="text-2xs text-caption">Set by your advisor</span>
         )}
       </div>
 

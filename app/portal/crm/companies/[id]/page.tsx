@@ -33,7 +33,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
     getCompanyDeals(db, id),
     getActivities(db, { companyId: id }),
     // The company page still has to work if agreements can't be read.
-    listAgreements(createAdminClient(), { companyId: id }).catch(() => []),
+    listAgreements(createAdminClient(), { companyId: id }).catch(() => null),
   ]);
   // Logins, onboarding items and billing are for platform admins; employees never get them.
   // Each is null when it can't be read, so one failure doesn't take the page down.
@@ -91,7 +91,12 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
             </ul>
           )}
         </div>
-        {agreements.length ? (
+        {agreements === null ? (
+          <section className="rounded-2xl border border-line bg-white px-5 py-4 ring-soft">
+            <h2 className="text-sm font-bold text-ink">Agreements</h2>
+            <p className="mt-1 text-sm text-muted">This couldn&apos;t load. Refresh to try again.</p>
+          </section>
+        ) : agreements.length ? (
           <section>
             <h2 className="mb-2 text-sm font-bold text-ink">Agreements</h2>
             <AgreementList rows={agreements} empty="" hideCompany />
@@ -104,6 +109,12 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
               <p className="mt-0.5 text-xs text-muted">The client sees this list in their portal.</p>
             </div>
             {onboarding ? <StaffOnboarding clientId={company.client_id} items={onboardingView(onboarding, session.user.id)} /> : <p className="px-5 py-4 text-sm text-muted">This couldn&apos;t load. Refresh to try again.</p>}
+          </section>
+        ) : null}
+        {admin && !billing ? (
+          <section className="rounded-2xl border border-line bg-white px-5 py-4 ring-soft">
+            <h2 className="text-sm font-bold text-ink">Billing</h2>
+            <p className="mt-1 text-sm text-muted">This couldn&apos;t load. Refresh to try again.</p>
           </section>
         ) : null}
         {billing?.length ? (
@@ -143,7 +154,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
               {contacts.map((c) => (
                 <li key={c.id}>
                   <Link href={`/portal/crm/contacts/${c.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-paper-soft">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-[11px] font-bold text-white">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-2xs font-bold text-white">
                       {contactInitials(c)}
                     </span>
                     <span className="min-w-0">

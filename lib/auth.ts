@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "./supabase/server";
 import { createAdminClient } from "./supabase/admin";
+import { loaded } from "./supabase/read";
 import type { Client, Profile } from "./types";
 import {
   normalizeRole,
@@ -29,13 +30,19 @@ export async function getSession(): Promise<SessionContext | null> {
   const supabase = await createClient();
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
+  // The sign-in service didn't answer. That isn't the same as signed out.
+  if (error?.name === "AuthRetryableFetchError") throw new Error("Couldn't check the sign-in.");
   if (!user) return null;
 
-  const [{ data: profile }, { data: memberships }] = await Promise.all([
+  const [profileRes, membershipsRes] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle<Profile>(),
     supabase.from("memberships").select("client_id, role").eq("user_id", user.id),
   ]);
+  // Still fails closed: no session comes back unless both loaded.
+  const { data: profile } = loaded("the profile", profileRes);
+  const { data: memberships } = loaded("client access", membershipsRes);
 
   const roles: Record<string, ClientRole> = {};
   for (const m of memberships ?? []) {
@@ -88,10 +95,10 @@ export async function assertStaff(): Promise<SessionContext> {
 // client users see only the clients they belong to. RLS enforces this too.
 export async function getAccessibleClients(): Promise<Client[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data } = loaded("clients", await supabase
     .from("clients")
     .select("*")
-    .order("name", { ascending: true });
+    .order("name", { ascending: true }));
   return data ?? [];
 }
 

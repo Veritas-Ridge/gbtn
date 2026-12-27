@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireSession, getAccessibleClients } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { loaded } from "@/lib/supabase/read";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { CreateClientForm, InviteUserForm, InviteStaffForm } from "@/components/portal/admin-forms";
@@ -27,9 +28,9 @@ export default async function AdminPage() {
   // Memberships → per-client counts + per-user list, narrowed to this admin's
   // companies so a client admin never learns about users outside them.
   const supabase = await createClient();
-  const { data: memberships } = await supabase
+  const { data: memberships } = loaded("client members", await supabase
     .from("memberships")
-    .select("user_id, client_id, role");
+    .select("user_id, client_id, role"));
   const counts = new Map<string, number>();
   const clientsByUser = new Map<string, string[]>();
   const rolesByUser = new Map<string, Record<string, ClientRole>>();
@@ -46,10 +47,12 @@ export default async function AdminPage() {
 
   // All auth users (service role) + their profiles, for the user manager.
   const admin = createAdminClient();
-  const [{ data: userList }, { data: profiles }] = await Promise.all([
+  const [usersRes, profilesRes] = await Promise.all([
     admin.auth.admin.listUsers({ perPage: 200 }),
     supabase.from("profiles").select("id, full_name, role"),
   ]);
+  const { data: userList } = loaded("users", usersRes);
+  const { data: profiles } = loaded("profiles", profilesRes);
   const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
   const users: AdminUser[] = (userList?.users ?? [])
     .map((u) => ({
@@ -72,12 +75,12 @@ export default async function AdminPage() {
   // Usage analytics: page-view events for the last 31 days (admin reads all).
   const since = new Date();
   since.setDate(since.getDate() - 31);
-  const { data: activity } = await supabase
+  const { data: activity } = loaded("usage", await supabase
     .from("activity_events")
     .select("user_id, path, client_id, created_at")
     .gte("created_at", since.toISOString())
     .order("created_at", { ascending: false })
-    .limit(10000);
+    .limit(10000));
   const names: Record<string, string> = {};
   for (const u of users) names[u.id] = u.name || u.email;
   const clientNames: Record<string, string> = {};
@@ -93,11 +96,11 @@ export default async function AdminPage() {
   for (const e of events) if (!lastActive[e.userId]) lastActive[e.userId] = e.at;
 
   // Recent contact-form inquiries (admin-only via RLS).
-  const { data: inquiries } = await supabase
+  const { data: inquiries } = loaded("inquiries", await supabase
     .from("contact_submissions")
     .select("id, name, email, company, revenue_stage, message, notified, created_at")
     .order("created_at", { ascending: false })
-    .limit(15);
+    .limit(15));
 
   const fmtDate = (s: string) =>
     new Date(s).toLocaleDateString("en-US", {
@@ -259,7 +262,7 @@ export default async function AdminPage() {
                       {q.email}
                     </a>
                     {!q.notified ? (
-                      <span className="rounded-full bg-watch-tint px-2 py-0.5 text-[10px] font-semibold text-watch">
+                      <span className="rounded-full bg-watch-tint px-2 py-0.5 text-2xs font-semibold text-watch">
                         email not sent
                       </span>
                     ) : null}

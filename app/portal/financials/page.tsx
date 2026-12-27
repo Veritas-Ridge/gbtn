@@ -1,5 +1,6 @@
 import { getSession, getActiveClient, requireCapability } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { loaded } from "@/lib/supabase/read";
 import {
   PortalHeader,
   PortalShell,
@@ -44,7 +45,7 @@ export default async function FinancialsPage({
   // Gated above (requireCapability financials). The dashboard reads live
   // QuickBooks history when the client has it, else the month-end uploads;
   // the uploads list below is the admin's load/review tool either way.
-  const [{ data: uploads }, src] = await Promise.all([
+  const [uploadsRes, src] = await Promise.all([
     supabase
       .from("financial_uploads")
       .select("id, statement_type, period_label, period_end, created_at, status")
@@ -54,6 +55,7 @@ export default async function FinancialsPage({
     loadFinancialItems(supabase, activeClient.id),
   ]);
 
+  const { data: uploads } = loaded("statement uploads", uploadsRes);
   const periods = periodsFrom(src);
   const hasData = periods.length > 0;
   const isAdmin = Boolean(session?.isAdmin);

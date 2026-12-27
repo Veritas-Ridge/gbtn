@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loaded } from "@/lib/supabase/read";
 
 // Thin wrappers over the service-role-only Vault helpers (migration 0017).
 // The underlying SQL functions are revoked from anon/authenticated, so a
@@ -58,11 +59,11 @@ export async function platformIntegrationInfo(
   provider: PlatformProvider
 ): Promise<{ configured: boolean; hint: string | null; updatedAt: string | null }> {
   const admin = createAdminClient();
-  const { data } = await admin
+  const { data } = loaded("integrations", await admin
     .from("platform_integrations")
     .select("hint, updated_at")
     .eq("provider", provider)
-    .maybeSingle();
+    .maybeSingle());
   return {
     configured: Boolean(data),
     hint: data?.hint ?? null,

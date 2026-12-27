@@ -150,7 +150,7 @@ export function EnvelopeStatus({
                       type="button"
                       onClick={() => onResend(r.id)}
                       disabled={pending}
-                      className="rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                      className="btn btn-sm btn-quiet"
                     >
                       Resend
                     </button>
@@ -160,7 +160,7 @@ export function EnvelopeStatus({
                       type="button"
                       onClick={() => onActivate(r.id)}
                       disabled={pending}
-                      className="rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                      className="btn btn-sm btn-quiet"
                     >
                       Send link now
                     </button>

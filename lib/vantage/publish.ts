@@ -37,11 +37,7 @@ function clean(f: Finding[]): Finding[] {
     }));
 }
 
-/**
- * The client's current publication, or null. Never throws: a page with no
- * error boundary must not blank because this lookup failed (for example
- * before migration 0039 is applied); it just shows nothing published.
- */
+/** The client's current publication, or null when nothing is published. Throws when the lookup fails. */
 export async function getPublication(clientId: string): Promise<Publication | null> {
   const { data, error } = await createAdminClient()
     .from("vantage_readout_publications")
@@ -51,10 +47,7 @@ export async function getPublication(clientId: string): Promise<Publication | nu
     .order("published_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (error) {
-    console.error("[vantage/publish] lookup failed:", error.message);
-    return null;
-  }
+  if (error) throw new Error(`Couldn't load the published readout: ${error.message}`);
   if (!data) return null;
   return {
     id: data.id,
