@@ -72,6 +72,11 @@ async function loadConnection(clientId: string): Promise<QboConnectionRow> {
   return data;
 }
 
+/** A read only QuickBooks client for one client's live connection. */
+export async function qboClientFor(clientId: string): Promise<QboClient> {
+  return new QboClient(await loadConnection(clientId));
+}
+
 /** After Intuit's sign-in: store the connection, read the company name, pull the chart of accounts. */
 export async function saveConnection(input: {
   clientId: string;
@@ -403,12 +408,14 @@ export async function listMappings(clientId: string): Promise<MappingRow[]> {
     .sort((x, y) => (x.fullyQualifiedName ?? x.name).localeCompare(y.fullyQualifiedName ?? y.name));
 }
 
-/**
- * The readout for a client's current QuickBooks company: stored history run
- * through APPROVED mappings only. Suggested mappings are left out (and show
- * up in coverage) so nothing unreviewed reaches a client conversation.
- */
-export async function getReadout(clientId: string): Promise<Readout | null> {
+export type ReadoutInputs = {
+  history: Awaited<ReturnType<typeof loadHistory>>;
+  mappings: Map<string, ApprovedMapping>;
+  names: Map<string, string>;
+};
+
+/** Stored history and APPROVED mappings for a client's current QuickBooks company. */
+export async function getReadoutInputs(clientId: string): Promise<ReadoutInputs | null> {
   const conn = await getConnectionSummary(clientId);
   if (!conn || !conn.historySyncedAt) return null;
   const db = createAdminClient();
@@ -441,5 +448,15 @@ export async function getReadout(clientId: string): Promise<Readout | null> {
   const names = new Map<string, string>(
     (accounts ?? []).map((a) => [a.qbo_account_id as string, ((a.fully_qualified_name as string) || (a.name as string)) ?? ""])
   );
-  return computeReadout(history, mappings, names);
+  return { history, mappings, names };
+}
+
+/**
+ * The readout for a client's current QuickBooks company: stored history run
+ * through APPROVED mappings only. Suggested mappings are left out (and show
+ * up in coverage) so nothing unreviewed reaches a client conversation.
+ */
+export async function getReadout(clientId: string): Promise<Readout | null> {
+  const inputs = await getReadoutInputs(clientId);
+  return inputs ? computeReadout(inputs.history, inputs.mappings, inputs.names) : null;
 }

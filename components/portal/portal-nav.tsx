@@ -27,6 +27,7 @@ const icons = {
   admin:
     "M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z",
   vantage: "M3 12h4l3-8 4 16 3-8h4",
+  cashForecast: "M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01",
   pillars: "M4 20h16M6 20V9M10 20V9M14 20V9M18 20V9M3 9l9-5 9 5",
 } as const;
 
@@ -80,6 +81,7 @@ export function PortalNav({
     { label: "Overview", href: "/portal", icon: "overview", key: "overview" },
     { label: "Financials", href: "/portal/financials", icon: "financials", key: "financials" },
     { label: "FP&A", href: "/portal/fpa", icon: "fpa", key: "fpa" },
+    { label: "Cash forecast", href: "/portal/cash-forecast", icon: "cashForecast", key: "cashForecast" },
     { label: "CFO Briefing", href: "/portal/briefing", icon: "briefing", key: "briefing" },
     { label: "Four Pillars", href: "/portal/pillars", icon: "pillars", key: "pillars" },
     { label: "Marketing", href: "/portal/marketing", icon: "marketing", key: "marketing" },
