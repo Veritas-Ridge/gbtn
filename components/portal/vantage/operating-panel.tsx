@@ -6,6 +6,7 @@ import {
   disconnectOperatingAction,
   syncOperatingAction,
 } from "@/app/portal/vantage/operating-actions";
+import { useAsk } from "@/components/portal/ask";
 import type { VantageActionState } from "@/app/portal/vantage/actions";
 
 export type OperatingView = {
@@ -20,6 +21,7 @@ const NAMES = { clockify: "Clockify", jobber: "Jobber" } as const;
 
 /** The system a client runs its work in, for the CFO Briefing. */
 export function OperatingPanel({ clientId, clientName, connections }: { clientId: string; clientName: string; connections: OperatingView[] }) {
+  const ask = useAsk();
   const [pending, start] = useTransition();
   const [result, setResult] = useState<VantageActionState>({});
   const [key, setKey] = useState("");
@@ -68,8 +70,8 @@ export function OperatingPanel({ clientId, clientName, connections }: { clientId
               type="button"
               className="btn btn-danger"
               disabled={pending}
-              onClick={() => {
-                if (confirm(`Disconnect ${NAMES[c.provider]}? The briefing goes back to the books alone.`)) run(() => disconnectOperatingAction(clientId, c.provider));
+              onClick={async () => {
+                if (await ask.confirm({ title: `Disconnect ${NAMES[c.provider]}?`, body: "Its saved sign-in and totals are deleted, and the briefing stops showing it.", action: "Disconnect", danger: true })) run(() => disconnectOperatingAction(clientId, c.provider));
               }}
             >
               Disconnect
