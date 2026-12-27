@@ -67,7 +67,7 @@ export function MailboxCard({ configured, isAdmin, connection, lastRead }: {
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
   const [sure, setSure] = useState(false);
-  const connect = "inline-flex rounded-xl bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink/90";
+  const connect = "btn btn-sm btn-primary";
 
   return (
     <section className="rounded-2xl border border-line bg-white p-5 ring-soft">

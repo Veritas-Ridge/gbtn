@@ -26,7 +26,7 @@ type NewRecipient = WizardRecipient extends infer T ? (T extends unknown ? Omit<
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INPUT =
-  "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:opacity-60";
+  "field w-full";
 
 export function maxSigners(type: EsignTypeSummary): number {
   return Math.max(1, Math.min(type.maxRecipients, MAX_RECIPIENTS));
@@ -460,7 +460,7 @@ export function RecipientsStep({
                           email: c.email ?? "",
                         })
                       }
-                      className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:cursor-not-allowed disabled:text-caption disabled:hover:bg-transparent"
+                      className="btn btn-sm btn-quiet shrink-0"
                     >
                       Add
                     </button>
@@ -477,7 +477,7 @@ export function RecipientsStep({
             <button
               type="button"
               onClick={() => add({ kind: "outside", fullName: "", email: "", displayName: "" })}
-              className="mt-1 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+              className="btn btn-sm btn-secondary mt-1"
             >
               Add outside signer
             </button>
@@ -501,7 +501,7 @@ export function RecipientsStep({
                 aria-label="GBTN countersigner"
                 value={staffPick}
                 onChange={(e) => setStaffPick(e.target.value)}
-                className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-1.5 text-sm text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                className="field field-sm min-w-0 flex-1"
               >
                 {staff.staffSigners.map((s) => (
                   <option key={s.userId} value={s.userId}>
@@ -515,7 +515,7 @@ export function RecipientsStep({
                   const s = staff.staffSigners.find((x) => x.userId === staffPick);
                   if (s) add({ kind: "staff", staffUserId: s.userId, displayName: s.name, email: s.email });
                 }}
-                className="shrink-0 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                className="btn btn-sm btn-secondary shrink-0"
               >
                 Add countersigner
               </button>

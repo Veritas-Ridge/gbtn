@@ -31,7 +31,7 @@ export default function SignLayout({
             height={26}
             className="h-[26px] w-auto"
           />
-          <span className="font-label text-[11px] uppercase tracking-[0.18em] text-cream/80">
+          <span className="font-label text-2xs uppercase tracking-[0.18em] text-cream/80">
             Secure document signing
           </span>
         </div>

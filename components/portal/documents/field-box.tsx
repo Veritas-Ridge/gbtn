@@ -277,7 +277,7 @@ export function FieldBox({
       }}
     >
       <div
-        className="pointer-events-none absolute left-0 top-0 flex max-w-full items-center gap-1 overflow-hidden whitespace-nowrap rounded-br px-1 py-px text-[10px] font-semibold leading-tight text-white"
+        className="pointer-events-none absolute left-0 top-0 flex max-w-full items-center gap-1 overflow-hidden whitespace-nowrap rounded-br px-1 py-px text-2xs font-semibold leading-tight text-white"
         style={{ backgroundColor: color }}
       >
         <span>{recipientIndex}</span>
@@ -287,7 +287,7 @@ export function FieldBox({
         {field.required ? null : <span className="font-normal opacity-80">optional</span>}
       </div>
       {badge ? (
-        <div className="pointer-events-none absolute left-0 top-full mt-0.5 whitespace-nowrap rounded bg-watch-tint px-1 py-px text-[10px] font-semibold text-watch ring-1 ring-watch/30">
+        <div className="pointer-events-none absolute left-0 top-full mt-0.5 whitespace-nowrap rounded bg-watch-tint px-1 py-px text-2xs font-semibold text-watch ring-1 ring-watch/30">
           {badge}
         </div>
       ) : null}

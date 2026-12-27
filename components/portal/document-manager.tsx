@@ -306,10 +306,10 @@ export function DocumentManager({
       <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
         <div className="flex flex-wrap items-center gap-3">
           <label className="text-sm font-medium text-ink">Category</label>
-          <select
+          <select aria-label="Document category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="field"
           >
             {DOCUMENT_CATEGORIES.filter(
               (c) => canUploadFinancials || c !== "Financials"
@@ -339,7 +339,7 @@ export function DocumentManager({
               : "border-line hover:border-brand-300 hover:bg-paper-soft"
           }`}
         >
-          <input
+          <input aria-label="Files to upload"
             ref={inputRef}
             type="file"
             multiple
@@ -372,8 +372,8 @@ export function DocumentManager({
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-line bg-white ring-soft">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line bg-paper-soft text-xs uppercase tracking-wide text-caption">
+          <table className="w-full text-left text-sm max-sm:block">
+            <thead className="max-sm:hidden border-b border-line bg-paper-soft text-xs uppercase tracking-wide text-caption">
               <tr>
                 <th className="px-5 py-3 font-medium">Name</th>
                 <th className="px-5 py-3 font-medium">Status</th>
@@ -383,7 +383,7 @@ export function DocumentManager({
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-line max-sm:block">
               {documents.map((doc) => {
                 const latest = staff?.envelopesByDocument[doc.id] ?? null;
                 const docStatus = documentStatusLabel(doc, now, latest ?? envelopeStates?.[doc.id] ?? null);
@@ -411,14 +411,14 @@ export function DocumentManager({
 
                 return (
                   <Fragment key={doc.id}>
-                    <tr className="hover:bg-paper-soft/60">
-                      <td className="max-w-[16rem] px-5 py-3">
+                    <tr className="hover:bg-paper-soft/60 max-sm:block max-sm:py-3">
+                      <td className="max-w-[16rem] px-5 py-3 max-sm:block max-sm:max-w-none max-sm:py-0">
                         <p className="truncate font-medium text-ink">{doc.title ?? doc.file_name}</p>
                         {doc.title ? (
                           <p className="truncate text-xs text-caption">{doc.file_name}</p>
                         ) : null}
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="px-5 py-3 max-sm:block max-sm:py-0.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {docStatus ? <Pill tone={docStatus.tone}>{docStatus.label}</Pill> : null}
                           {latest && eff ? (
@@ -429,7 +429,7 @@ export function DocumentManager({
                         </div>
                         {staff && latest ? <EnvelopeSignerLine envelope={latest} now={now} /> : null}
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="px-5 py-3 max-sm:block max-sm:py-0.5">
                         <span className="rounded-full bg-paper-soft px-2.5 py-0.5 text-xs font-medium text-muted">
                           {doc.category}
                         </span>
@@ -440,18 +440,18 @@ export function DocumentManager({
                       <td className="hidden px-5 py-3 text-muted sm:table-cell">
                         {formatDate(doc.created_at)}
                       </td>
-                      <td className="px-5 py-3">
-                        <div className="flex flex-wrap items-center justify-end gap-1">
+                      <td className="px-5 py-3 max-sm:block max-sm:px-2 max-sm:pb-0 max-sm:pt-1">
+                        <div className="flex flex-wrap items-center gap-1 sm:justify-end">
                           <button
                             onClick={() => void handleDownload(doc.id)}
-                            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                            className="btn btn-sm btn-quiet"
                           >
                             Download
                           </button>
                           {doc.signed_at && doc.esign_envelope_id ? (
                             <button
                               onClick={() => void handleSignedCopy(doc.id)}
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                              className="btn btn-sm btn-quiet"
                             >
                               Signed copy
                             </button>
@@ -464,7 +464,7 @@ export function DocumentManager({
                                   setWizard({ doc, latest, staff });
                                 }}
                                 disabled={pending}
-                                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                                className="btn btn-sm btn-quiet"
                               >
                                 Send for signature
                               </button>
@@ -472,7 +472,7 @@ export function DocumentManager({
                               <span title={send.reason}>
                                 <button
                                   disabled
-                                  className="cursor-not-allowed rounded-lg px-2.5 py-1.5 text-xs font-semibold text-caption"
+                                  className="btn btn-sm text-caption"
                                 >
                                   Send for signature
                                 </button>
@@ -483,7 +483,7 @@ export function DocumentManager({
                             <button
                               onClick={() => setExpanded(isExpanded ? null : doc.id)}
                               aria-expanded={isExpanded}
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                              className="btn btn-sm btn-quiet"
                             >
                               {isExpanded ? "Hide signers" : "Signers"}
                             </button>
@@ -492,7 +492,7 @@ export function DocumentManager({
                             <button
                               onClick={() => handleVoid(doc, latest)}
                               disabled={pending}
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-loss-tint hover:text-loss disabled:opacity-50"
+                              className="btn btn-sm btn-quiet hover:bg-loss-tint hover:text-loss"
                             >
                               Void
                             </button>
@@ -502,7 +502,7 @@ export function DocumentManager({
                               onClick={() => handleClearExpired(doc, latest)}
                               disabled={pending}
                               title="Close the expired envelope and restore the document now"
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                              className="btn btn-sm btn-quiet"
                             >
                               Clear expired
                             </button>
@@ -511,7 +511,7 @@ export function DocumentManager({
                             <button
                               onClick={() => handleFinishSealing(doc, latest)}
                               disabled={pending}
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                              className="btn btn-sm btn-quiet"
                             >
                               Finish sealing
                             </button>
@@ -520,7 +520,7 @@ export function DocumentManager({
                             <button
                               onClick={() => handleAbandonSealing(doc, latest)}
                               disabled={pending}
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-loss-tint hover:text-loss disabled:opacity-50"
+                              className="btn btn-sm btn-quiet hover:bg-loss-tint hover:text-loss"
                             >
                               Abandon sealing
                             </button>
@@ -529,7 +529,7 @@ export function DocumentManager({
                             <button
                               onClick={() => handleDelete(doc.id)}
                               disabled={pending}
-                              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-loss-tint hover:text-loss disabled:opacity-50"
+                              className="btn btn-sm btn-quiet hover:bg-loss-tint hover:text-loss"
                             >
                               Delete
                             </button>
@@ -538,8 +538,8 @@ export function DocumentManager({
                       </td>
                     </tr>
                     {staff && latest && isExpanded ? (
-                      <tr className="bg-paper-soft/60">
-                        <td colSpan={6} className="px-5 py-4">
+                      <tr className="bg-paper-soft/60 max-sm:block">
+                        <td colSpan={6} className="px-5 py-4 max-sm:block">
                           <EnvelopeStatus
                             envelope={latest}
                             now={now}
@@ -551,8 +551,8 @@ export function DocumentManager({
                       </tr>
                     ) : null}
                     {notice && notice.docId === doc.id ? (
-                      <tr className="bg-paper-soft/60">
-                        <td colSpan={6} className="px-5 py-4">
+                      <tr className="bg-paper-soft/60 max-sm:block">
+                        <td colSpan={6} className="px-5 py-4 max-sm:block">
                           <div className="flex items-start justify-between gap-3">
                             <p
                               className={`text-sm font-medium ${
@@ -563,7 +563,7 @@ export function DocumentManager({
                             </p>
                             <button
                               onClick={() => setNotice(null)}
-                              className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-muted hover:bg-white hover:text-ink"
+                              className="btn btn-sm btn-quiet shrink-0"
                             >
                               Dismiss
                             </button>

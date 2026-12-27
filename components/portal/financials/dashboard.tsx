@@ -75,7 +75,7 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
       active ? "bg-ink text-cream" : "text-muted hover:text-ink"
     }`;
   const selectCls =
-    "rounded-md border border-line min-h-11 bg-white px-2.5 text-sm font-medium sm:min-h-9 text-ink focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+    "field";
 
   return (
     <div className="space-y-8">
@@ -196,7 +196,7 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
                       <span className={`h-2 w-2 rounded-full ${s.dot}`} />
                       <h4 className="text-sm font-bold text-ink">{f.title}</h4>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${s.chip}`}>
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-2xs font-semibold ${s.chip}`}>
                       {f.lever}
                     </span>
                   </div>

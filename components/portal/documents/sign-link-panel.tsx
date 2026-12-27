@@ -31,12 +31,12 @@ export function SignLinkPanel({ url, signerName }: { url: string; signerName: st
           value={url}
           aria-label="Signing link"
           onFocus={(e) => e.currentTarget.select()}
-          className="min-w-0 flex-1 rounded-lg border border-line bg-paper-soft px-3 py-2 text-xs text-ink focus:outline-none"
+          className="field min-w-0 flex-1 bg-paper-soft"
         />
         <button
           type="button"
           onClick={copyLink}
-          className="shrink-0 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+          className="btn btn-secondary shrink-0"
         >
           {copy === "copied" ? "Copied" : "Copy link"}
         </button>

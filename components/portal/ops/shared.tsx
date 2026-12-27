@@ -31,7 +31,7 @@ export function StatusBadge({ status }: { status: LineStatus }) {
   return (
     <span
       title={STATUS_HELP[status]}
-      className="font-label inline-flex rounded border px-1.5 py-px text-[10px] font-semibold uppercase tracking-[0.08em]"
+      className="font-label inline-flex rounded border px-1.5 py-px text-2xs font-semibold uppercase tracking-[0.08em]"
       style={{ color: STATUS_COLOR[status], borderColor: STATUS_COLOR[status] }}
     >
       {status}
@@ -62,7 +62,7 @@ export function Tile({
   }`;
   const inner = (
     <>
-      <span className="font-label text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
+      <span className="font-label text-2xs font-semibold uppercase tracking-[0.1em] text-muted">
         {label}
       </span>
       <span
@@ -70,7 +70,7 @@ export function Tile({
       >
         {value}
       </span>
-      {sub ? <span className="text-[11px] leading-snug text-caption">{sub}</span> : null}
+      {sub ? <span className="text-2xs leading-snug text-caption">{sub}</span> : null}
     </>
   );
 
@@ -95,7 +95,7 @@ export function ExportButton({ onClick, label = "Export CSV" }: { onClick: () =>
     <button
       type="button"
       onClick={onClick}
-      className="font-label inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-white px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted transition-colors hover:border-stone hover:text-ink"
+      className="btn btn-sm btn-secondary whitespace-nowrap"
     >
       <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" aria-hidden="true">
         <path

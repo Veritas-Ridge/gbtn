@@ -182,7 +182,7 @@ export function OperatingModel({ start = null }: { start?: LeverStart | null }) 
         <button
           type="button"
           onClick={() => window.print()}
-          className="font-label inline-flex items-center gap-2 rounded-md bg-gradient-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110"
+          className="btn btn-primary"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
             <path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
@@ -346,7 +346,7 @@ const CSS = `
 @media(max-width:820px){.levers-tool .cards4{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.levers-tool .cards4{grid-template-columns:1fr}}
 .levers-tool .pillar{background:#fff;border:1px solid var(--lv-stone);border-radius:10px;padding:14px;border-top:5px solid var(--lv-navy)}
-.levers-tool .pillar .tag{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:var(--lv-steel);font-weight:600}
+.levers-tool .pillar .tag{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--lv-steel);font-weight:600}
 .levers-tool .pillar .who{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.04em;font-size:12.5px;color:#5b6678;font-weight:600;margin-top:1px}
 .levers-tool .pillar .val{font-family:var(--lv-display);font-weight:700;font-size:34px;color:var(--lv-navy);margin:6px 0 0;line-height:1}
 .levers-tool .pillar .unit{font-size:12px;color:#5b6678;font-weight:400}
@@ -359,7 +359,7 @@ const CSS = `
 .levers-tool .grp h3{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--lv-steel);margin:0 0 8px;font-weight:600}
 .levers-tool .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
 @media(max-width:640px){.levers-tool .controls{grid-template-columns:1fr}}
-.levers-tool .ctl label{display:block;font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--lv-navy);font-weight:600;margin-bottom:2px}
+.levers-tool .ctl label{display:block;font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.04em;font-size:12px;color:var(--lv-navy);font-weight:600;margin-bottom:2px}
 .levers-tool .ctl .row{display:flex;align-items:center;gap:10px}
 .levers-tool input[type=range]{flex:1;accent-color:var(--lv-steel)}
 .levers-tool .ctl output{font-family:var(--lv-display);font-weight:700;color:var(--lv-steel);min-width:84px;text-align:right;font-size:15px}
@@ -377,12 +377,12 @@ const CSS = `
 .levers-tool .flow .node{flex:1;min-width:120px;text-align:center;background:var(--lv-navy);color:#fff;border-radius:10px;padding:10px 8px}
 .levers-tool .flow .node.sold{background:var(--lv-steel)}
 .levers-tool .flow .node .n{font-family:var(--lv-display);font-weight:700;font-size:26px;line-height:1}
-.levers-tool .flow .node .t{font-family:var(--lv-display);text-transform:uppercase;font-size:10.5px;letter-spacing:.05em;margin-top:3px;color:#cdd6e6}
+.levers-tool .flow .node .t{font-family:var(--lv-display);text-transform:uppercase;font-size:12px;letter-spacing:.05em;margin-top:3px;color:#cdd6e6}
 .levers-tool .flow .conv{display:flex;align-items:center;justify-content:center;font-family:var(--lv-display);font-weight:700;color:var(--lv-steel);font-size:13px;padding:0 8px;min-width:54px}
 @media(max-width:640px){.levers-tool .flow .conv{width:100%;padding:4px 0}}
 .levers-tool .source{font-size:13.5px;color:#3a4456;margin:0 0 12px}
 .levers-tool .source p{margin:0 0 4px}
-.levers-tool .source button{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;font-weight:600;border:1px solid var(--lv-navy);border-radius:999px;background:#fff;color:var(--lv-navy);padding:5px 14px;cursor:pointer;margin-top:4px}
+.levers-tool .source button{font-family:var(--lv-display);text-transform:uppercase;letter-spacing:.05em;font-size:12px;font-weight:600;border:1px solid var(--lv-navy);border-radius:999px;background:#fff;color:var(--lv-navy);padding:5px 14px;cursor:pointer;margin-top:4px}
 .levers-tool .foot{font-size:12.5px;color:#5b6678;margin-top:10px}
 .levers-tool b.navy{color:var(--lv-navy)}
 @media print {

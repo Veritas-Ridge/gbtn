@@ -168,7 +168,7 @@ function Composer({ contact }: { contact: CrmContactWithCompany }) {
       </div>
       <div className="flex flex-col gap-3 p-4">
         {tab === "email" && contact.email ? (
-          <TextInput placeholder="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
+          <TextInput aria-label="Subject" placeholder="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
         ) : null}
 
         {tab === "call" ? (
@@ -177,13 +177,13 @@ function Composer({ contact }: { contact: CrmContactWithCompany }) {
               <input type="checkbox" checked={connected} onChange={(e) => setConnected(e.target.checked)} />
               Connected (reached them)
             </label>
-            <TextArea placeholder="Call notes…" value={body} onChange={(e) => setBody(e.target.value)} />
+            <TextArea aria-label="Call notes" placeholder="Call notes…" value={body} onChange={(e) => setBody(e.target.value)} />
             <div className="flex flex-wrap items-center gap-2">
               <Button onClick={submit} disabled={pending} size="sm">
                 {pending ? "Saving…" : "Log call"}
               </Button>
               <span className="text-xs text-caption">or click-to-call:</span>
-              <TextInput
+              <TextInput aria-label="Your phone"
                 placeholder="Your phone"
                 value={agentNumber}
                 onChange={(e) => setAgentNumber(e.target.value)}
@@ -196,7 +196,7 @@ function Composer({ contact }: { contact: CrmContactWithCompany }) {
           </div>
         ) : (
           <>
-            <TextArea
+            <TextArea aria-label={tab === "note" ? "Note" : tab === "email" ? "Email message" : "Text message"}
               placeholder={
                 tab === "note"
                   ? "Log a note…"
@@ -580,7 +580,7 @@ function Cases({ contactId, cases }: { contactId: string; cases: CrmCase[] }) {
         ))}
       </div>
       <div className="mt-3 flex gap-2 border-t border-line pt-3">
-        <TextInput placeholder="New case…" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <TextInput aria-label="New case" placeholder="New case…" value={title} onChange={(e) => setTitle(e.target.value)} />
         <Button size="sm" onClick={add} disabled={!title.trim()}>
           Add
         </Button>
@@ -632,9 +632,9 @@ function Tasks({ contactId, tasks }: { contactId: string; tasks: CrmTask[] }) {
         ))}
       </div>
       <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
-        <TextInput placeholder="New task…" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <TextInput aria-label="New task" placeholder="New task…" value={title} onChange={(e) => setTitle(e.target.value)} />
         <div className="flex gap-2">
-          <TextInput type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} className="flex-1" />
+          <TextInput aria-label="Due" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} className="flex-1" />
           <Button size="sm" onClick={add} disabled={!title.trim()}>
             Add
           </Button>

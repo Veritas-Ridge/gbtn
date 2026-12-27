@@ -44,7 +44,7 @@ export function StatementsList({ statements }: { statements: StatementRow[] }) {
             <button
               onClick={() => remove(s.id)}
               disabled={pending}
-              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-loss-tint hover:text-loss disabled:opacity-50"
+              className="btn btn-sm btn-quiet hover:bg-loss-tint hover:text-loss"
             >
               Delete
             </button>

@@ -24,7 +24,7 @@ const STATUS: Record<WeekStatus, { word: string; text: string; bar: string }> = 
 function Tile({ label, value, note, tone = "text-muted" }: { label: string; value: string; note: string; tone?: string }) {
   return (
     <div className="rounded-xl border border-line bg-white px-4 py-3">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-caption">{label}</p>
+      <p className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">{label}</p>
       <p className="mt-1 text-xl font-bold tracking-tight text-ink tabular-nums">{value}</p>
       <p className={`mt-0.5 text-xs ${tone}`}>{note}</p>
     </div>
@@ -115,7 +115,7 @@ function Chart({ f }: { f: Forecast }) {
       </div>
       <div className="mt-2 flex gap-1 sm:gap-2" aria-hidden>
         {f.weeks.map((w, i) => (
-          <div key={w.start} className="min-w-0 flex-1 text-center text-[11px] leading-tight text-caption">
+          <div key={w.start} className="min-w-0 flex-1 text-center text-2xs leading-tight text-caption">
             <span className="sm:hidden">{i + 1}</span>
             <span className="hidden sm:inline">{shortDay(w.end)}</span>
             {w.status !== "ok" ? <span className={`block font-semibold ${STATUS[w.status].text}`}>{w.status === "low" ? "Low" : "Out"}</span> : null}

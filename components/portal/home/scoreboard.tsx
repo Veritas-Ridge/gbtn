@@ -85,7 +85,7 @@ function MarginChart({ chart }: { chart: NonNullable<Scoreboard["chart"]> }) {
         </div>
         <div className="mt-2 flex gap-1 sm:gap-2">
           {chart.bars.map((b) => (
-            <span key={b.label} className="min-w-0 flex-1 text-center text-[11px] text-brand-100 sm:text-[13px]">
+            <span key={b.label} className="min-w-0 flex-1 text-center text-2xs text-brand-100 sm:text-[13px]">
               {b.short}
             </span>
           ))}

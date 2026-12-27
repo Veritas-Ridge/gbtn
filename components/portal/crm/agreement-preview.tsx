@@ -32,12 +32,12 @@ function BlockView({ b }: { b: Block }) {
       return <hr className="my-6 border-dashed border-line" />;
     case "h":
       return (
-        <h3 className="mb-2 mt-5 border-b border-line pb-1 text-[12px] font-bold uppercase tracking-[0.1em] text-ink">
+        <h3 className="mb-2 mt-5 border-b border-line pb-1 text-2xs font-bold uppercase tracking-[0.1em] text-ink">
           <Rich text={b.text} />
         </h3>
       );
     case "sub":
-      return <h4 className="mb-1 mt-4 text-[11px] font-bold uppercase text-crimson"><Rich text={b.text} /></h4>;
+      return <h4 className="mb-1 mt-4 text-2xs font-bold uppercase text-crimson"><Rich text={b.text} /></h4>;
     case "minor":
       return <h5 className="mb-1 mt-3 font-bold text-ink"><Rich text={b.text} /></h5>;
     case "lead":
@@ -76,11 +76,11 @@ export function AgreementPreview({ doc }: { doc: RenderedDoc }) {
       {([["Signs last", s.advisor], ["Signs first", s.client]] as const).map(([order, p]) => (
         <div key={order} className="mb-6">
           <p className="font-bold text-ink"><Rich text={p.heading} /></p>
-          <div className="mt-2 flex h-11 max-w-xs items-end border-b border-paper-ink pb-1 text-[11px] text-muted">{order}</div>
+          <div className="mt-2 flex h-11 max-w-xs items-end border-b border-paper-ink pb-1 text-2xs text-muted">{order}</div>
           <p className="mt-1">Name: <Rich text={p.name} /></p>
           <p>Title: <Rich text={p.title} /></p>
           <p>Date:</p>
-          {p.contact ? <p className="mt-1 text-[11px] text-muted"><Rich text={p.contact} /></p> : null}
+          {p.contact ? <p className="mt-1 text-2xs text-muted"><Rich text={p.contact} /></p> : null}
         </div>
       ))}
       {doc.after.map((b, i) => <BlockView key={i} b={b} />)}

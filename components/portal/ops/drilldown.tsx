@@ -95,7 +95,7 @@ export function DrilldownDrawer({ view, onClose }: { view: DrillView | null; onC
           <div className="min-w-0">
             <h2 className="truncate text-[15px] font-bold tracking-tight text-ink">{view.title}</h2>
             {view.subtitle ? <p className="mt-0.5 text-xs text-muted">{view.subtitle}</p> : null}
-            <p className="mt-1 text-[11px] tabular-nums text-caption">
+            <p className="mt-1 text-2xs tabular-nums text-caption">
               {rows
                 ? `${rows.length.toLocaleString()} CG${rows.length === 1 ? "" : "s"}${
                     total !== null ? ` · ${money(total)}` : ""
@@ -144,7 +144,7 @@ export function DrilldownDrawer({ view, onClose }: { view: DrillView | null; onC
                   {view.columns.map((c) => (
                     <th
                       key={c.key}
-                      className={`font-label sticky top-0 z-10 bg-paper-soft px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted ${
+                      className={`font-label sticky top-0 z-10 bg-paper-soft px-3 py-2 text-2xs font-semibold uppercase tracking-[0.08em] text-muted ${
                         c.align === "right" ? "text-right" : "text-left"
                       }`}
                     >

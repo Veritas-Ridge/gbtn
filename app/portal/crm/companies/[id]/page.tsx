@@ -154,7 +154,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
               {contacts.map((c) => (
                 <li key={c.id}>
                   <Link href={`/portal/crm/contacts/${c.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-paper-soft">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-[11px] font-bold text-white">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-2xs font-bold text-white">
                       {contactInitials(c)}
                     </span>
                     <span className="min-w-0">

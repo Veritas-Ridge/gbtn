@@ -66,7 +66,7 @@ export default async function ContactsPage({
                 <tr key={c.id} className="group hover:bg-paper-soft">
                   <td className="px-5 py-3">
                     <Link href={`/portal/crm/contacts/${c.id}`} className="flex items-center gap-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-[11px] font-bold text-white">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-2xs font-bold text-white">
                         {contactInitials(c)}
                       </span>
                       <span>
@@ -106,7 +106,7 @@ export default async function ContactsPage({
           {pageNum > 1 ? (
             <Link
               href={`/portal/crm/contacts?${new URLSearchParams({ ...(sp.q ? { q: sp.q } : {}), ...(sp.stage ? { stage: sp.stage } : {}), page: String(pageNum - 1) }).toString()}`}
-              className="rounded-lg border border-line px-3 py-1.5 text-muted hover:bg-paper-soft"
+              className="btn btn-sm btn-secondary"
             >
               ← Prev
             </Link>
@@ -117,7 +117,7 @@ export default async function ContactsPage({
           {pageNum < totalPages ? (
             <Link
               href={`/portal/crm/contacts?${new URLSearchParams({ ...(sp.q ? { q: sp.q } : {}), ...(sp.stage ? { stage: sp.stage } : {}), page: String(pageNum + 1) }).toString()}`}
-              className="rounded-lg border border-line px-3 py-1.5 text-muted hover:bg-paper-soft"
+              className="btn btn-sm btn-secondary"
             >
               Next →
             </Link>

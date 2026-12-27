@@ -104,7 +104,7 @@ function HourChart({ counts }: { counts: number[] }) {
           </div>
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between text-[10px] text-caption">
+      <div className="mt-1.5 flex justify-between text-2xs text-caption">
         <span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span>
       </div>
     </div>
@@ -171,7 +171,7 @@ export function AdminAnalytics({
         <select
           value={clientFilter}
           onChange={(e) => setClientFilter(e.target.value)}
-          className="rounded-md border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100"
+          className="field field-sm"
           aria-label="Filter by client"
         >
           <option value="all">All clients</option>

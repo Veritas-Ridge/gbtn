@@ -22,7 +22,7 @@ export default async function PortalLayout({
   );
 
   return (
-    <div className="min-h-[calc(100vh-0px)] bg-paper-soft lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="portal-text min-h-[calc(100vh-0px)] bg-paper-soft lg:grid lg:grid-cols-[16rem_1fr]">
       <Suspense fallback={<div className="lg:w-64" />}>
         <PortalNav
           isAdmin={session.isAdmin}

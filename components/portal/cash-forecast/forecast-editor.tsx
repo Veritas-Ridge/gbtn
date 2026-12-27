@@ -25,11 +25,11 @@ import {
 import { dollars, ForecastView, shortDay } from "./forecast-view";
 
 const primary =
-  "font-label inline-flex items-center justify-center rounded-md bg-gradient-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream ring-soft transition-all hover:brightness-110 disabled:opacity-60";
+  "btn btn-primary";
 const quiet =
-  "rounded-md border border-line bg-white px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-paper-soft disabled:opacity-60";
+  "btn btn-secondary";
 const field =
-  "rounded-md border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-navy-2 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "field field-sm";
 const card = "rounded-2xl border border-line bg-white p-5 ring-soft";
 
 /**

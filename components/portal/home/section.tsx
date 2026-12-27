@@ -69,7 +69,7 @@ const TONE: Record<StatusTone, string> = {
 
 export function Pill({ tone, children }: { tone: StatusTone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONE[tone]}`}>
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-semibold ${TONE[tone]}`}>
       {children}
     </span>
   );
