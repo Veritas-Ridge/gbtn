@@ -2,12 +2,13 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
+import { moneyText, type DealMoney } from "@/lib/crm/deal-money";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { LEAD_PERIODS, LeadSources } from "@/components/portal/crm/lead-sources";
 import { loadLeadReport } from "@/lib/crm/lead-report";
 import { getDashboard, getStages } from "@/lib/crm/service";
 import { getOpenEngagementRungCounts } from "@/lib/crm/engagements";
-import { formatCurrency, relativeTime } from "@/lib/format";
+import { relativeTime } from "@/lib/format";
 import {
   contactName,
   LIFECYCLE_LABEL,
@@ -15,6 +16,18 @@ import {
   RUNG_LABEL,
   type LifecycleStage,
 } from "@/lib/crm/types";
+
+/** Leads with recurring money, and names the one time money under it. */
+function MoneyStat({ label, money, sub }: { label: string; money: DealMoney; sub: string }) {
+  const both = money.monthly > 0 && money.once > 0;
+  return (
+    <Stat
+      label={label}
+      value={moneyText(both ? { monthly: money.monthly, once: 0 } : money)}
+      sub={both ? `plus ${moneyText({ monthly: 0, once: money.once })}, ${sub}` : sub}
+    />
+  );
+}
 
 function Stat({
   label,
@@ -87,11 +100,11 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
       <CrmNav />
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Open pipeline" value={formatCurrency(d.pipelineValue)} sub={`${d.openDeals} open deals`} />
-        <Stat label="Weighted pipeline" value={formatCurrency(d.weightedPipeline)} sub="probability-adjusted" />
-        <Stat
+        <MoneyStat label="Open pipeline" money={d.pipelineValue} sub={`${d.openDeals} open deal${d.openDeals === 1 ? "" : "s"}`} />
+        <MoneyStat label="Weighted pipeline" money={d.weightedPipeline} sub="adjusted for the chance of closing" />
+        <MoneyStat
           label="Won this month"
-          value={formatCurrency(d.wonValueThisMonth)}
+          money={d.wonValueThisMonth}
           sub={`${d.wonThisMonth} deal${d.wonThisMonth === 1 ? "" : "s"}`}
         />
         <Stat label="Contacts" value={String(d.contactsTotal)} sub={`${d.msgsSent30d} messages sent · 30d`} />

@@ -2,12 +2,12 @@ import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
+import { dealMoney, moneyText } from "@/lib/crm/deal-money";
 import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { DealBoard } from "@/components/portal/crm/deal-board";
 import { getStages, listDeals, listContacts, listCompanies } from "@/lib/crm/service";
 import { getEngagementsByDeal, listLinkableClients } from "@/lib/crm/engagements";
 import type { OfferRung } from "@/lib/crm/types";
-import { formatCurrency } from "@/lib/format";
 
 export default async function DealsPage() {
   // Every page checks for itself. Layouts don't run on every request.
@@ -36,13 +36,12 @@ export default async function DealsPage() {
   }
 
   const open = deals.filter((d) => d.status === "open");
-  const pipeline = open.reduce((a, d) => a + (Number(d.value) || 0), 0);
 
   return (
     <PortalShell wide>
       <PortalHeader
         title="Deals"
-        subtitle={`${open.length} open, ${formatCurrency(pipeline)} in pipeline. Drag a deal or use Move to.`}
+        subtitle={`${open.length} open, ${moneyText(dealMoney(open))} in pipeline. Drag a deal or use Move to.`}
       />
       <CrmNav />
       <DealBoard

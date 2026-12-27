@@ -39,6 +39,7 @@ import {
 } from "@/components/portal/documents/wizard-placement-step";
 import { ReviewStep } from "@/components/portal/documents/wizard-review-step";
 import { SignLinkPanel } from "@/components/portal/documents/sign-link-panel";
+import { useAsk } from "@/components/portal/ask";
 
 // Staff-only, full-screen wizard that sends one document out as a signature
 // envelope. The server re-checks everything shown here (eligibility, tenancy,
@@ -136,6 +137,7 @@ export function SendEnvelopeWizard({
   /** Parent unmounts the wizard (which destroys the pdf.js sandbox). */
   onClose: () => void;
 }): React.JSX.Element {
+  const ask = useAsk();
   const router = useRouter();
   const [sending, startSend] = useTransition();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
@@ -319,23 +321,25 @@ export function SendEnvelopeWizard({
   }
 
   const dirty = fields.length > 0 || step > 1;
-  const close = useCallback(() => {
+  const close = useCallback(async () => {
     if (sending) return;
     if (hasLinks) {
       router.refresh();
       onClose();
       return;
     }
-    if (dirty && !confirm("Close without sending? Your signers and boxes will be lost.")) return;
+    if (dirty && !(await ask.confirm({ title: "Close without sending?", body: "Your signers and boxes will be lost.", action: "Close and lose them", danger: true }))) return;
     onClose();
-  }, [sending, hasLinks, dirty, router, onClose]);
+  }, [sending, hasLinks, dirty, router, onClose, ask]);
 
   // Escape closes on steps 1 and 3 only; on step 2 it belongs to the placement
   // tools. Once links are on screen only Done closes: they're shown once.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || hasLinks || step === 2) return;
-      close();
+      // Handled here, so the same key press can't also answer the question.
+      e.preventDefault();
+      void close();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

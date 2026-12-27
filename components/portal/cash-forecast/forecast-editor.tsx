@@ -23,6 +23,7 @@ import {
   type PlanItem,
 } from "@/lib/cash-forecast/model";
 import { dollars, ForecastView, shortDay } from "./forecast-view";
+import { useAsk } from "@/components/portal/ask";
 
 const primary =
   "btn btn-primary";
@@ -54,6 +55,7 @@ export function ForecastEditor({
   settings: ForecastSettings;
   published: { at: string; asOf: string; note: string | null } | null;
 }) {
+  const ask = useAsk();
   const [items, setItems] = useState(savedItems);
   const [settings, setSettings] = useState(savedSettings);
   const [note, setNote] = useState(published?.note ?? "");
@@ -134,8 +136,8 @@ export function ForecastEditor({
                   type="button"
                   className={quiet}
                   disabled={busy}
-                  onClick={() => {
-                    if (confirm("Replace every plan line with a new start from their history?")) act(() => startPlanAction(clientId));
+                  onClick={async () => {
+                    if (await ask.confirm({ title: "Start over from history?", body: "Every plan line is replaced with a new start from their history.", action: "Replace the plan", danger: true })) act(() => startPlanAction(clientId));
                   }}
                 >
                   Start over from history
@@ -214,8 +216,8 @@ export function ForecastEditor({
                   type="button"
                   className={quiet}
                   disabled={busy}
-                  onClick={() => {
-                    if (confirm("Take the forecast down from the client's portal?")) act(() => unpublishForecastAction(clientId));
+                  onClick={async () => {
+                    if (await ask.confirm({ title: "Take the forecast down?", body: "The client stops seeing it in their portal.", action: "Take down", danger: true })) act(() => unpublishForecastAction(clientId));
                   }}
                 >
                   Take down

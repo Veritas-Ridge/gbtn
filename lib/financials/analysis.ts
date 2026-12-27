@@ -1,5 +1,5 @@
-// Deterministic "top areas for improvement" engine. Benchmarks are drawn from
-// the Growth by the Numbers playbook (home-services / trades operating ranges).
+// Deterministic "top areas for improvement" engine. Benchmarks are from
+// the Growth by the Numbers playbook.
 // Pure + testable; later swappable for an LLM narrative layer.
 
 import type { Period } from "./metrics";
@@ -50,7 +50,7 @@ export function analyze(periods: Period[]): Finding[] {
         severity: "critical",
         title: "Gross margin is well below a healthy range",
         current: percent(gm),
-        target: "50%+ (trades 55-70%)",
+        target: "50%+",
         body: "Direct costs are eating too much of every dollar. Audit pricing, job costing, labor utilization, and material waste. It's usually the single biggest margin lever.",
         lever: "Margin Expansion",
       });
@@ -60,7 +60,7 @@ export function analyze(periods: Period[]): Finding[] {
         severity: "warn",
         title: "Gross margin has room to expand",
         current: percent(gm),
-        target: "50%+ (trades 55-70%)",
+        target: "50%+",
         body: "A few points of gross margin drop straight to EBITDA. Tighten pricing discipline and direct-cost control before adding overhead.",
         lever: "Margin Expansion",
       });

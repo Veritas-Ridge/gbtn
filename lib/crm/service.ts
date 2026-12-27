@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { companyName } from "@/lib/crm/company-name";
 import { loaded } from "@/lib/supabase/read";
+import { dealMoney, type DealMoney } from "@/lib/crm/deal-money";
 import type {
   CampaignStats,
   CrmActivity,
@@ -475,10 +476,11 @@ export type CrmDashboard = {
   openDeals: number;
   /** Open deal counts keyed by stage_id (deals with no stage are not keyed). */
   openDealsByStage: Record<string, number>;
-  pipelineValue: number;
-  weightedPipeline: number;
+  pipelineValue: DealMoney;
+  /** Each deal counted at its stage's chance of closing. */
+  weightedPipeline: DealMoney;
   wonThisMonth: number;
-  wonValueThisMonth: number;
+  wonValueThisMonth: DealMoney;
   tasksOpen: number;
   tasksOverdue: number;
   msgsSent30d: number;
@@ -504,7 +506,7 @@ export async function getDashboard(db: DB): Promise<CrmDashboard> {
     getStages(db),
     db.from("crm_contacts").select("id", { count: "exact", head: true }),
     db.from("crm_deals").select("value, value_type, stage_id, status").eq("status", "open"),
-    db.from("crm_deals").select("value").eq("status", "won").gte("closed_at", monthStart),
+    db.from("crm_deals").select("value, value_type").eq("status", "won").gte("closed_at", monthStart),
     db.from("crm_tasks").select("id", { count: "exact", head: true }).eq("status", "open"),
     db.from("crm_tasks").select("id", { count: "exact", head: true }).eq("status", "open").lt("due_at", now.toISOString()),
     db.from("crm_messages").select("id", { count: "exact", head: true }).eq("direction", "outbound").gte("created_at", thirtyAgo),
@@ -522,20 +524,17 @@ export async function getDashboard(db: DB): Promise<CrmDashboard> {
   }
 
   const probByStage = new Map(stages.map((s) => [s.id, Number(s.probability)]));
-  let pipelineValue = 0;
-  let weighted = 0;
+  type Row = { value: number; value_type: string | null; stage_id: string | null };
+  const openRows = (openDealsRes.data as Row[]) ?? [];
   const openByStage: Record<string, number> = {};
-  for (const d of (openDealsRes.data as { value: number; stage_id: string | null }[]) ?? []) {
-    const v = Number(d.value) || 0;
-    pipelineValue += v;
-    weighted += v * (d.stage_id ? probByStage.get(d.stage_id) ?? 0 : 0);
+  for (const d of openRows) {
     if (d.stage_id) openByStage[d.stage_id] = (openByStage[d.stage_id] ?? 0) + 1;
   }
 
-  const wonValue = ((wonRes.data as { value: number }[]) ?? []).reduce(
-    (a, r) => a + (Number(r.value) || 0),
-    0
-  );
+  const weighted = openRows.map((d) => ({
+    ...d,
+    value: (Number(d.value) || 0) * (d.stage_id ? probByStage.get(d.stage_id) ?? 0 : 0),
+  }));
 
   const byStage: Record<string, number> = {};
   for (const r of (stageCounts.data as { lifecycle_stage: string }[]) ?? []) {
@@ -547,10 +546,10 @@ export async function getDashboard(db: DB): Promise<CrmDashboard> {
     contactsByStage: byStage,
     openDeals: (openDealsRes.data ?? []).length,
     openDealsByStage: openByStage,
-    pipelineValue,
-    weightedPipeline: weighted,
+    pipelineValue: dealMoney(openRows),
+    weightedPipeline: dealMoney(weighted),
     wonThisMonth: (wonRes.data ?? []).length,
-    wonValueThisMonth: wonValue,
+    wonValueThisMonth: dealMoney((wonRes.data as Row[]) ?? []),
     tasksOpen: tasksOpenRes.count ?? 0,
     tasksOverdue: tasksOverdueRes.count ?? 0,
     msgsSent30d: msgsRes.count ?? 0,

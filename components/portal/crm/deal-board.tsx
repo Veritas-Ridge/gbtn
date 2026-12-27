@@ -7,6 +7,7 @@ import { Button, ErrorText, Field, Modal, Select, TextArea, TextInput } from "./
 import { createDeal, moveDealStage } from "@/lib/crm/actions";
 import { createEngagementAction } from "@/lib/crm/engagement-actions";
 import { formatCurrency } from "@/lib/format";
+import { dealMoney, moneyText } from "@/lib/crm/deal-money";
 import type { CrmDealJoined, CrmStage, OfferRung } from "@/lib/crm/types";
 import { contactName, OFFER_RUNGS, RUNG_LABEL } from "@/lib/crm/types";
 
@@ -14,7 +15,7 @@ type Opt = { id: string; name: string };
 type DealEngagement = { rung: OfferRung | null; name: string };
 
 const PER: Record<string, string> = { monthly: "/mo", annual: "/yr" };
-const total = (list: CrmDealJoined[]) => formatCurrency(list.reduce((a, d) => a + (Number(d.value) || 0), 0));
+const total = (list: CrmDealJoined[]) => moneyText(dealMoney(list));
 
 // Open stages wrap to fill the width, so the whole pipeline is on screen with no
 // sideways scrolling and phones get one stage under another. Won and Lost sit
@@ -262,7 +263,7 @@ function StageHeading({ name, deals }: { name: string; deals: CrmDealJoined[] })
       <h2 className="text-sm font-bold text-ink">
         {name} <span className="font-normal text-muted">{deals.length}</span>
       </h2>
-      {deals.length ? <span className="text-xs text-muted">{total(deals)}</span> : null}
+      {deals.length ? <span className="text-right text-xs text-muted">{total(deals)}</span> : null}
     </div>
   );
 }

@@ -12,10 +12,10 @@ current liabilities · long-term liabilities · equity · **working capital** ·
 quick ratio · **debt-to-equity**.
 Signed convention: expenses/liabilities positive, credits negative — **sum signed, never abs**.
 
-## Benchmarks (trades / home-services playbook)
+## Benchmarks (GBTN playbook)
 | Metric | Target | Flag |
 |---|---|---|
-| Gross margin | 50%+ (trades 55–70%) | < 40% critical · < 50% warn |
+| Gross margin | 50%+ | < 40% critical · < 50% warn |
 | EBITDA margin | 12–18% | < 5% critical · < 12% warn |
 | Opex ratio | 25–35% | > 40% w/ EBITDA < 12% warn |
 | Current ratio | 1.5×+ | < 1 critical · < 1.5 warn |

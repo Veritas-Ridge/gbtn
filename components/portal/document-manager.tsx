@@ -33,6 +33,7 @@ import {
 import { SendEnvelopeWizard } from "@/components/portal/documents/send-envelope-wizard";
 import { SignLinkPanel } from "@/components/portal/documents/sign-link-panel";
 import { EnvelopeSignerLine, EnvelopeStatus } from "@/components/portal/documents/envelope-status";
+import { useAsk } from "@/components/portal/ask";
 
 const BUCKET = "client-files";
 const TRANSPORT_ERROR = "We couldn't confirm that. Refresh the page before trying again.";
@@ -91,6 +92,7 @@ export function DocumentManager({
   /** clients.legal_name ?? name — feeds signature-block detection. */
   clientLegalName: string;
 }) {
+  const ask = useAsk();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState<string>(
@@ -183,8 +185,8 @@ export function DocumentManager({
 
   // Transport failures reject outside the actions' own try/catch. There is no
   // error.tsx, so an uncaught rejection in a transition would blank the page.
-  function handleDelete(id: string) {
-    if (!confirm("Delete this document? This can't be undone.")) return;
+  async function handleDelete(id: string, name: string) {
+    if (!(await ask.confirm({ title: "Delete this document?", body: `${name} is removed for everyone. This can't be undone.`, action: "Delete document", danger: true }))) return;
     startTransition(async () => {
       try {
         const res = await deleteDocumentAction(id);
@@ -232,17 +234,23 @@ export function DocumentManager({
     });
   }
 
-  function handleVoid(doc: ClientDocument, latest: EnvelopeSummary) {
+  async function handleVoid(doc: ClientDocument, latest: EnvelopeSummary) {
     if (!staff) return;
-    if (!confirm("Void this envelope? Every signer's link stops working.")) return;
-    const reason = prompt("Reason for voiding (optional):", "");
+    const reason = await ask.text({
+      title: "Void this envelope?",
+      body: "Every signer's link stops working.",
+      label: "Reason",
+      optional: true,
+      action: "Void envelope",
+      danger: true,
+    });
     if (reason === null) return;
     const target = staff.clientId;
     runRowAction(doc.id, () =>
       voidEnvelopeAction({
         clientId: target,
         envelopeId: latest.id,
-        reason: reason.trim().slice(0, 1000) || undefined,
+        reason: reason.slice(0, 1000) || undefined,
       })
     );
   }
@@ -266,33 +274,36 @@ export function DocumentManager({
     runRowAction(doc.id, () => finishSealingAction({ clientId: target, envelopeId: latest.id }));
   }
 
-  function handleAbandonSealing(doc: ClientDocument, latest: EnvelopeSummary) {
+  async function handleAbandonSealing(doc: ClientDocument, latest: EnvelopeSummary) {
     if (!staff) return;
-    if (
-      !confirm(
-        "Abandon sealing? Everyone has signed, but the executed copy couldn't be built. The envelope is voided and the document restored; you'll need to send it again."
-      )
-    )
-      return;
-    const reason = prompt("Reason (optional):", "");
+    const reason = await ask.text({
+      title: "Abandon sealing?",
+      body: "Everyone has signed, but the executed copy couldn't be built. The envelope is voided and the document restored. You'll need to send it again.",
+      label: "Reason",
+      optional: true,
+      action: "Abandon sealing",
+      danger: true,
+    });
     if (reason === null) return;
     const target = staff.clientId;
     runRowAction(doc.id, () =>
       abandonSealingAction({
         clientId: target,
         envelopeId: latest.id,
-        reason: reason.trim().slice(0, 1000) || undefined,
+        reason: reason.slice(0, 1000) || undefined,
       })
     );
   }
 
-  function handleRecipientLink(doc: ClientDocument, latest: EnvelopeSummary, recipientId: string, activate: boolean) {
+  async function handleRecipientLink(doc: ClientDocument, latest: EnvelopeSummary, recipientId: string, activate: boolean) {
     if (!staff) return;
     const who = latest.recipients.find((r) => r.id === recipientId);
     const name = who?.name || "this signer";
-    const ok = activate
-      ? confirm(`Email ${name} their signing link now?`)
-      : confirm(`This withdraws ${name}'s current link and emails a new one.`);
+    const ok = await ask.confirm(
+      activate
+        ? { title: `Email ${name} their signing link?`, action: "Send link" }
+        : { title: `Send ${name} a new link?`, body: "Their current link stops working.", action: "Send new link" }
+    );
     if (!ok) return;
     const target = staff.clientId;
     runRowAction(doc.id, () =>
@@ -527,7 +538,7 @@ export function DocumentManager({
                           ) : null}
                           {hasEsignRecords ? null : (
                             <button
-                              onClick={() => handleDelete(doc.id)}
+                              onClick={() => handleDelete(doc.id, doc.title ?? doc.file_name)}
                               disabled={pending}
                               className="btn btn-sm btn-quiet hover:bg-loss-tint hover:text-loss"
                             >

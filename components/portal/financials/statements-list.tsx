@@ -1,9 +1,10 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatDate } from "@/lib/format";
 import { deleteUploadAction } from "@/app/portal/financials/actions";
+import { useAsk } from "@/components/portal/ask";
 
 export type StatementRow = {
   id: string;
@@ -15,13 +16,23 @@ export type StatementRow = {
 export function StatementsList({ statements }: { statements: StatementRow[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  const ask = useAsk();
 
   if (statements.length === 0) return null;
 
-  function remove(id: string) {
-    if (!confirm("Delete this statement and its data? This can't be undone.")) return;
+  async function remove(s: StatementRow) {
+    const go = await ask.confirm({
+      title: `Delete ${s.period_label}?`,
+      body: "The statement and its numbers are removed for everyone. This can't be undone.",
+      action: "Delete statement",
+      danger: true,
+    });
+    if (!go) return;
+    setError("");
     start(async () => {
-      await deleteUploadAction(id);
+      const res = await deleteUploadAction(s.id).catch(() => ({ error: "The connection dropped. Refresh to see if it was deleted." }));
+      if (res.error) return setError(res.error);
       router.refresh();
     });
   }
@@ -31,6 +42,7 @@ export function StatementsList({ statements }: { statements: StatementRow[] }) {
       <div className="border-b border-line px-5 py-3.5">
         <h3 className="text-sm font-bold text-ink">Uploaded statements</h3>
       </div>
+      {error ? <p className="px-5 pt-3 text-sm text-loss" role="alert">{error}</p> : null}
       <ul className="divide-y divide-line">
         {statements.map((s) => (
           <li key={s.id} className="flex items-center justify-between px-5 py-3">
@@ -42,7 +54,7 @@ export function StatementsList({ statements }: { statements: StatementRow[] }) {
               <span className="text-xs text-caption">{formatDate(s.created_at)}</span>
             </div>
             <button
-              onClick={() => remove(s.id)}
+              onClick={() => remove(s)}
               disabled={pending}
               className="btn btn-sm btn-quiet hover:bg-loss-tint hover:text-loss"
             >

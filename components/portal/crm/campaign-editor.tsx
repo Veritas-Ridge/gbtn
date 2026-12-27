@@ -27,6 +27,7 @@ import {
   type StepKind,
   type WaitEvent,
 } from "@/lib/crm/types";
+import { useAsk } from "@/components/portal/ask";
 
 type Step = {
   position: number;
@@ -83,6 +84,7 @@ export function CampaignEditor({
   templates: CrmTemplate[];
 }) {
   const router = useRouter();
+  const ask = useAsk();
   const [, start] = useTransition();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -182,8 +184,13 @@ export function CampaignEditor({
     });
   }
 
-  function sendNow() {
-    if (!confirm("Send this blast to the whole audience now? Large lists continue in batches on cron.")) return;
+  async function sendNow() {
+    const go = await ask.confirm({
+      title: "Send to the whole audience now?",
+      body: "Real people get this message right away. Large lists keep sending in batches over the next few minutes.",
+      action: "Send now",
+    });
+    if (!go) return;
     setBusy("send");
     setError("");
     setMsg("");
@@ -231,8 +238,8 @@ export function CampaignEditor({
     });
   }
 
-  function aiDraft() {
-    const goal = prompt("What's the goal of this message?");
+  async function aiDraft() {
+    const goal = await ask.text({ title: "Draft with AI", label: "What should this message do?", action: "Write a draft", multiline: true });
     if (!goal) return;
     setBusy("ai");
     aiDraftCampaign({ goal, channel: campaign.channel, audience: audience.stage }).then((res) => {
@@ -257,13 +264,13 @@ export function CampaignEditor({
     setMsg(`Loaded template “${t.name}”.`);
   }
 
-  function saveCurrentAsTemplate() {
-    const name = prompt("Template name?");
-    if (!name?.trim()) return;
+  async function saveCurrentAsTemplate() {
+    const name = await ask.text({ title: "Save as a template", label: "Template name", action: "Save template" });
+    if (!name) return;
     setBusy("tpl");
     start(async () => {
       const res = await saveTemplate({
-        name: name.trim(),
+        name,
         channel: campaign.channel,
         subject,
         body,
@@ -275,13 +282,13 @@ export function CampaignEditor({
     });
   }
 
-  function saveCurrentAsSegment() {
-    const name = prompt("Segment name?");
-    if (!name?.trim()) return;
+  async function saveCurrentAsSegment() {
+    const name = await ask.text({ title: "Save as a segment", label: "Segment name", action: "Save segment" });
+    if (!name) return;
     setBusy("seg");
     start(async () => {
       const res = await saveSegment({
-        name: name.trim(),
+        name,
         filter: { stage: audience.stage, source: audience.source, tag: audience.tag },
       });
       setBusy("");
