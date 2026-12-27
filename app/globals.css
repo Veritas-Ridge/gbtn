@@ -7,7 +7,11 @@
   --color-navy-2: #16335b; /* headings on light */
   --color-rose-bright: #f0b3ba; /* large accent type over the 3D stage */
   --color-stage: #0b1c34; /* the 3D stage; must match BACKDROP in block-scene.ts */
-  --color-crimson: #9e2335; /* accent — rules, emphasis (sparingly) */
+  --color-crimson: #9e2335; /* accent: rules, numerals, emphasis */
+  --color-oxblood: #5a1322; /* deep red surface, the warm partner to navy */
+  --color-oxblood-deep: #430c18;
+  --color-brass: #d9ae72; /* warm metal accent, dark surfaces only */
+  --color-blush: #f5e8e1; /* cream with a little of the red in it */
   --color-crimson-bright: #b31942;
   --color-rose: #c98a92; /* muted accent on dark */
   --color-cream: #f6f2ea; /* paper / light surface */
@@ -367,15 +371,19 @@ body {
 
 /* Keeps hero and chapter copy readable over the 3D stage. */
 .stage-scrim {
-  background: linear-gradient(180deg, rgba(11, 28, 52, 0.55), rgba(11, 28, 52, 0) 35%);
+  background:
+    linear-gradient(180deg, rgba(11, 28, 52, 0.55), rgba(11, 28, 52, 0) 35%),
+    radial-gradient(90% 45% at 100% 0%, rgba(158, 35, 53, 0.34), rgba(158, 35, 53, 0));
 }
 @media (min-width: 48rem) {
   .stage-scrim {
-    background: linear-gradient(
-      90deg,
-      rgba(11, 28, 52, 0.92) 0%,
-      rgba(11, 28, 52, 0.84) 40%,
-      rgba(11, 28, 52, 0) 72%
-    );
+    background:
+      linear-gradient(
+        90deg,
+        rgba(11, 28, 52, 0.92) 0%,
+        rgba(11, 28, 52, 0.84) 40%,
+        rgba(11, 28, 52, 0) 72%
+      ),
+      radial-gradient(70% 75% at 88% 0%, rgba(158, 35, 53, 0.42), rgba(158, 35, 53, 0));
   }
 }

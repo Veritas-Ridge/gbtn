@@ -77,7 +77,7 @@ export default function ServicesPage() {
             >
               <div>
                 <div className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-md bg-gradient-brand text-base font-bold text-white">
+                  <span className="grid h-10 w-10 place-items-center rounded-md bg-crimson text-base font-bold text-white">
                     00
                   </span>
                   <span className="text-base font-medium text-brand-600">
@@ -125,7 +125,7 @@ export default function ServicesPage() {
               >
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 place-items-center rounded-md bg-gradient-brand text-base font-bold text-white">
+                    <span className="grid h-10 w-10 place-items-center rounded-md bg-crimson text-base font-bold text-white">
                       0{i + 1}
                     </span>
                     <span className="text-base font-medium text-brand-600">

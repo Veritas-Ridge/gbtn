@@ -77,11 +77,11 @@ function Pipeline() {
       <figcaption className="text-lg font-semibold text-cream">One system, lead to payment</figcaption>
       <div className="mt-12 px-6 sm:px-10" aria-hidden="true">
         <div className="relative h-px bg-cream/40">
-          <span className="token absolute top-0 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-md bg-cream shadow-[0_10px_30px_rgba(0,0,0,0.45)]" />
+          <span className="token absolute top-0 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-md bg-brass shadow-[0_10px_30px_rgba(0,0,0,0.45)]" />
           {steps.map((s, i) => (
             <span
               key={s.name}
-              className="absolute top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-cream bg-navy"
+              className="absolute top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-cream bg-oxblood"
               style={{ left: `${(i / (steps.length - 1)) * 100}%` }}
             />
           ))}

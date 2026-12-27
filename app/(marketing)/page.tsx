@@ -19,7 +19,7 @@ export const metadata = pageMetadata({
 const LADDER = [
   "bg-brand-600 lg:min-h-[31rem]",
   "bg-navy-2 lg:min-h-[36rem]",
-  "bg-stage lg:min-h-[41rem]",
+  "bg-oxblood lg:min-h-[41rem]",
 ];
 
 export default function HomePage() {
@@ -74,7 +74,7 @@ export default function HomePage() {
             </div>
             <dl className="grid gap-x-12 sm:grid-cols-2">
               {differentiators.map((d) => (
-                <div key={d.title} className="rise border-t border-stone py-7">
+                <div key={d.title} className="rise border-t-2 border-crimson/70 py-7">
                   <dt className="text-2xl font-semibold tracking-[-0.01em] text-navy">{d.title}</dt>
                   <dd className="mt-3 text-lg leading-relaxed text-muted">{d.body}</dd>
                 </div>
@@ -84,7 +84,7 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      <Section className="bg-paper-tint">
+      <Section className="bg-blush">
         <Container>
           <SectionHeading
             title={`Three ways to get ${GUT_CHECK.fixName}. Or start free.`}
@@ -165,7 +165,7 @@ export default function HomePage() {
               <div className="book aspect-[2/3]" aria-hidden="true">
                 <div className="book-back bg-stage" />
                 <div className="book-pages" />
-                <div className="book-cover flex flex-col justify-between border-l-8 border-stage bg-navy p-6 sm:p-7">
+                <div className="book-cover flex flex-col justify-between border-l-8 border-oxblood bg-navy p-6 sm:p-7">
                   <p className="text-3xl font-semibold leading-[1.02] tracking-[-0.02em] text-cream sm:text-4xl">
                     {book.title}
                   </p>
