@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   Container,
   Section,
@@ -18,15 +17,14 @@ import {
   fixLabels,
   primaryCta,
   gutCheckCta,
-  hvacPage,
 } from "@/lib/site";
 import { GUT_CHECK } from "@/lib/gut-check";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Fractional CFO and COO Services for the Trades · GBTN",
+  title: "Fractional CFO and COO for Service Businesses · GBTN",
   description:
-    "Fractional CFO and COO services for home service companies doing $5M to $50M: a profit diagnostic, a weekly scorecard, and software built for your team.",
+    "Fractional CFO and COO services for founder-led service businesses doing $5M to $50M: a profit diagnostic, a weekly scorecard, and software built for your team.",
   path: "/services",
 });
 
@@ -45,8 +43,7 @@ export default function ServicesPage() {
               <span className="text-rose">{GUT_CHECK.fixName}.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-              Built for HVAC, plumbing, electrical and roofing companies doing
-              $5M to $50M. We find the leaks, take the CFO or COO seat, and
+              Built for founder-led service businesses doing $5M to $50M. We find the leaks, take the CFO or COO seat, and
               build the software your team runs on. Every engagement is scoped
               to one outcome: predictable profit and cash.
             </p>
@@ -269,7 +266,7 @@ export default function ServicesPage() {
         <Container>
           <SectionHeading
             eyebrow="Who we serve"
-            title="Built for home services. Ready for the buyer."
+            title="Built for service businesses. Ready for the buyer."
             align="center"
           />
           <div className="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-2">
@@ -296,14 +293,6 @@ export default function ServicesPage() {
               </div>
             ))}
           </div>
-          <p className="mt-8 text-center">
-            <Link
-              href={hvacPage.href}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
-            >
-              See how we work with HVAC companies <Arrow />
-            </Link>
-          </p>
         </Container>
       </Section>
 

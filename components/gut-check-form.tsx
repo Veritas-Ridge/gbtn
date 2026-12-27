@@ -11,7 +11,7 @@ import {
 } from "@/app/(marketing)/gut-check/actions";
 import {
   GUT_CHECK,
-  TRADES,
+  INDUSTRIES,
   REVENUE_BANDS,
   DELIVERY_HEADACHES,
   OWNER_GOALS,
@@ -115,7 +115,7 @@ export function GutCheckForm() {
           </div>
           <div>
             <Label htmlFor="businessName">Business name</Label>
-            <input id="businessName" name="businessName" required autoComplete="organization" className={field} placeholder="Owner Plumbing Co." />
+            <input id="businessName" name="businessName" required autoComplete="organization" className={field} placeholder="Your Company, Inc." />
           </div>
           <div>
             <Label htmlFor="email">Email</Label>
@@ -126,8 +126,8 @@ export function GutCheckForm() {
             <input id="phone" name="phone" type="tel" autoComplete="tel" className={field} placeholder="(555) 555 0123" />
           </div>
           <div>
-            <Label htmlFor="industry">Your trade</Label>
-            <Select id="industry" options={TRADES} required />
+            <Label htmlFor="industry">Your industry</Label>
+            <Select id="industry" options={INDUSTRIES} required />
           </div>
           <div>
             <Label htmlFor="revenueBand">Annual revenue</Label>
@@ -182,7 +182,7 @@ export function GutCheckForm() {
             </div>
             <div>
               <Label htmlFor="servicesSold" optional>Services you sell</Label>
-              <textarea id="servicesSold" name="servicesSold" rows={2} className={field} placeholder="Installs, repairs, maintenance agreements…" />
+              <textarea id="servicesSold" name="servicesSold" rows={2} className={field} placeholder="Projects, retainers, service agreements…" />
             </div>
           </Group>
 
@@ -212,7 +212,7 @@ export function GutCheckForm() {
               </div>
               <div>
                 <Label htmlFor="deliveryNotes" optional>Tell us more</Label>
-                <input id="deliveryNotes" name="deliveryNotes" className={field} placeholder="We can't hire techs fast enough…" />
+                <input id="deliveryNotes" name="deliveryNotes" className={field} placeholder="We can't hire good people fast enough…" />
               </div>
             </div>
           </Group>

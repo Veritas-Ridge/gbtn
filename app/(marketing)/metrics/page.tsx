@@ -13,9 +13,9 @@ import { book, gutCheckCta } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Home Services KPI Scorecard, Free One Pager · GBTN",
+  title: "Service Business KPI Scorecard, Free One Pager · GBTN",
   description:
-    "The weekly KPIs home service companies should run on: cost per lead, booking rate, close rate and delivery margin. Get the free printable scorecard.",
+    "The weekly KPIs service businesses should run on: cost per lead, booking rate, close rate and delivery margin. Get the free printable scorecard.",
   path: "/metrics",
 });
 

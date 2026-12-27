@@ -29,14 +29,13 @@ import {
   differentiators,
   trackRecord,
   book,
-  hvacPage,
 } from "@/lib/site";
 import { GUT_CHECK, PILLARS } from "@/lib/gut-check";
 
 export const metadata = pageMetadata({
-  title: "Fractional CFO, COO and Software for Home Services · GBTN",
+  title: "Fractional CFO, COO and Software for Service Businesses · GBTN",
   description:
-    "A fractional CFO or COO for home service companies doing $5M to $50M, plus the software and AI to run on. Know your margin by job and your cash 13 weeks out.",
+    "A fractional CFO or COO for founder-led service businesses doing $5M to $50M, plus the software and AI to run on. Know your margin and your cash.",
   path: "/",
 });
 
@@ -107,12 +106,12 @@ export default function HomePage() {
               <SectionHeading
                 eyebrow="The gap"
                 title="Your bookkeeper keeps score. You need someone who can change it."
-                intro="Most home service companies have someone recording history and no one engineering the future. Clean books tell you what happened last month. They don't tell you which jobs lose money, whether you can afford the next truck and tech, or what a buyer would pay for the business."
+                intro="Most service businesses have someone recording history and no one engineering the future. Clean books tell you what happened last month. They don't tell you which work loses money, whether you can afford the next hire, or what a buyer would pay for the business."
               />
               <p className="mt-5 text-lg leading-relaxed text-muted">
                 That&apos;s the difference between keeping books and running
                 the business on them. We forecast the cash, pressure-test the
-                decisions, and stay to see them carried out in the field.
+                decisions, and stay to see them carried out.
               </p>
               <div className="mt-8">
                 <Link
@@ -120,12 +119,6 @@ export default function HomePage() {
                   className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
                 >
                   See how we work <Arrow />
-                </Link>
-                <Link
-                  href={hvacPage.href}
-                  className="mt-3 flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-600"
-                >
-                  Run an HVAC company? Start here <Arrow />
                 </Link>
               </div>
             </div>
@@ -247,8 +240,8 @@ export default function HomePage() {
         <Container className="relative py-20 sm:py-28">
           <SectionHeading
             eyebrow="The method"
-            title="Four pillars. Every home service company runs them."
-            intro="Leads come in, calls get booked, quotes close, and crews deliver the work. Each step has a number that tells you whether it's working, and every dollar you spend funds one of them. We score all four, so you fix the leak that costs the most first."
+            title="Four pillars. Every service business runs them."
+            intro="Leads come in, meetings get booked, quotes close, and your team delivers the work. Each step has a number that tells you whether it's working, and every dollar you spend funds one of them. We score all four, so you fix the leak that costs the most first."
             dark
           />
 

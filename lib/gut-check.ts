@@ -49,13 +49,13 @@ export type PillarKey = (typeof PILLARS)[number]["key"];
 type Option<K extends string> = { value: K; label: string };
 
 // Stored as the label in the free-text `industry` column.
-export const TRADES = [
-  { value: "HVAC", label: "HVAC" },
-  { value: "Plumbing", label: "Plumbing" },
-  { value: "Electrical", label: "Electrical" },
-  { value: "Roofing", label: "Roofing" },
-  { value: "Multiple trades", label: "Multiple trades" },
-  { value: "Other home services", label: "Other home services" },
+export const INDUSTRIES = [
+  { value: "Professional services", label: "Professional services" },
+  { value: "Home and field services", label: "Home and field services" },
+  { value: "Construction and property", label: "Construction and property" },
+  { value: "Health and wellness", label: "Health and wellness" },
+  { value: "Marketing and creative", label: "Marketing and creative" },
+  { value: "Technology services", label: "Technology services" },
   { value: "Something else", label: "Something else" },
 ] as const satisfies readonly Option<string>[];
 

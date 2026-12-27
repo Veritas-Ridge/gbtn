@@ -15,7 +15,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "About Tyler Briggs and Growth by the Numbers · GBTN",
   description:
-    "Fractional CFO, COO and software for home service companies, founded by Tyler Briggs, who scaled a PE-backed HVAC company from $30M to $100M+.",
+    "Fractional CFO, COO and software for founder-led service businesses, founded by Tyler Briggs, who scaled a PE-backed HVAC company from $30M to $100M+.",
   path: "/about",
 });
 
@@ -53,10 +53,10 @@ export default function AboutPage() {
                 An operating team built by someone who has sat in your seat.
               </h1>
               <p className="mt-6 text-lg leading-relaxed text-white/70">
-                Growth by the Numbers puts a fractional CFO or COO in home
-                service companies doing $5M to $50M, and builds the software
-                they run on. You get what a PE-backed platform would have:
-                margin by job and crew, cash you can plan around, and a weekly
+                Growth by the Numbers puts a fractional CFO or COO in
+                founder-led service businesses doing $5M to $50M, and builds
+                the software they run on. You get what a PE-backed platform would have:
+                margin by service and team, cash you can plan around, and a weekly
                 scorecard your managers use, without full-time executive cost.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -120,7 +120,7 @@ export default function AboutPage() {
               <p>
                 That combination, investor discipline and operator scar tissue,
                 is rare. Most fractional CFOs have done one or the other. Tyler
-                founded Growth by the Numbers so home service companies could
+                founded Growth by the Numbers so service businesses could
                 get both from one firm, without the seven-figure cost of hiring
                 it full time.
               </p>

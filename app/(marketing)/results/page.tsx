@@ -10,7 +10,7 @@ import { results } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Fractional CFO Results in Home Services · GBTN",
+  title: "Fractional CFO Results in Service Businesses · GBTN",
   description:
     "What our founder's finance leadership produced: HVAC revenue scaled from $30M to $100M+, 18% annual EBITDA growth and $2M+ in annual savings.",
   path: "/results",
