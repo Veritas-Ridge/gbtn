@@ -59,7 +59,7 @@ function shortLabel(p: Period): string {
 /** "4" or "3.6", so a sentence never says "4.0 points". */
 const plain = (n: number) => n.toFixed(1).replace(/\.0$/, "");
 
-function change(delta: number | null, flatBelow: number, text: (abs: number) => string): { note: string | null; tone: Tone } {
+export function change(delta: number | null, flatBelow: number, text: (abs: number) => string): { note: string | null; tone: Tone } {
   if (delta === null || !Number.isFinite(delta)) return { note: null, tone: "plain" };
   if (Math.abs(delta) < flatBelow) return { note: "No change", tone: "plain" };
   return delta > 0
@@ -67,7 +67,7 @@ function change(delta: number | null, flatBelow: number, text: (abs: number) => 
     : { note: `Down ${text(Math.abs(delta))}`, tone: "watch" };
 }
 
-const diff = (a: number | null | undefined, b: number | null | undefined) => (a == null || b == null ? null : a - b);
+export const diff = (a: number | null | undefined, b: number | null | undefined) => (a == null || b == null ? null : a - b);
 
 function marginBlock(pl: PLMetrics, period: string): Scoreboard["margin"] {
   const m = marginOf(pl);
