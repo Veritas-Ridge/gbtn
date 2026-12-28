@@ -33,7 +33,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { exampleJob, hash, jobCard, marginAt, statusOf, type JobStatus } from "./example-jobs";
+import { EXAMPLE_MARGIN, exampleJob, hash, jobCard, marginAt, shiftJob, statusOf, type JobStatus } from "./example-jobs";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 export type Formation = "field" | "sales" | "margin" | "pillars" | "growth";
@@ -186,7 +186,8 @@ export type SceneOptions = {
   card?: () => HTMLElement | null;
   /**
    * The section the scene fills. Clicks and taps on it send a wave. The price
-   * slider writes its raise to `data-raise` here (0.08 is 8%).
+   * slider writes its raise to `data-raise` here (0.08 is 8%), and a visitor's
+   * own profit margin to `data-margin`.
    */
   host: HTMLElement;
 };
@@ -274,20 +275,25 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
   const jobs = formations.map((f) => Array.from({ length: count }, (_, i) => exampleJob(i, f === "growth")));
   const results = jobs.map((list) => list.map((j) => statusOf(j.margin)));
 
-  // The price slider only moves the margin formation: a loser climbs back to
-  // the line, crosses it, and stands with the rest.
+  // The price slider and the visitor's own margin only move the margin
+  // formation. A job that crosses the line passes through zero on the way.
   const marginSet = formations.indexOf("margin");
   const marginRest = marginSet < 0 ? null : sets[marginSet].slice();
   let raise = 0;
+  let shift = 0;
   const reprice = () => {
     if (!marginRest) return;
     const set = sets[marginSet];
     for (let i = 0; i < count; i++) {
       const o = i * STRIDE;
       const before = jobs[marginSet][i].margin;
-      const after = marginAt(before, raise);
+      const after = marginAt(before + shift, raise);
       const h = marginRest[o + 4];
-      const top = before >= 0 ? h + (after - before) * 6.5 : after < 0 ? -h * (after / before) : after * 6.5;
+      const gain = after - before;
+      let top = after * 6.5;
+      if (before >= 0 && after >= 0) top = gain >= 0 ? h + gain * 6.5 : h * (after / before);
+      if (before < 0 && after < 0) top = gain >= 0 ? -h * (after / before) : gain * 6.5 - h;
+      top = MathUtils.clamp(top, -3.2, 3.6);
       set[o + 1] = top / 2;
       set[o + 4] = Math.max(0.05, Math.abs(top));
       set[o + 7] = after < 0 ? 1 : 0;
@@ -417,7 +423,7 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
     // on screen now. Every block is an upright box, so this is a slab test.
     const nearest = p - from > 0.5 ? to : from;
     const near = results[nearest];
-    const priced = nearest === marginSet && raise > 0.002;
+    const priced = nearest === marginSet && (raise > 0.002 || Math.abs(shift) > 0.002);
     let best = Infinity;
     picked = -1;
     if (hovering && !overControl && intro >= 1) {
@@ -530,7 +536,10 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
       }
       card.style.opacity = picked >= 0 ? "1" : "0";
       if (picked >= 0) {
-        const { status, lines } = jobCard(jobs[nearest][picked], nearest === marginSet ? raise : 0);
+        const { status, lines } =
+          nearest === marginSet
+            ? jobCard(shiftJob(jobs[nearest][picked], shift), raise)
+            : jobCard(jobs[nearest][picked], 0);
         if (named !== lines.join()) {
           named = lines.join();
           card.dataset.status = status;
@@ -565,9 +574,15 @@ export function createBlockScene(canvas: HTMLCanvasElement, opts: SceneOptions):
     const target = progress();
 
     const asked = Number(host.dataset.raise ?? 0);
-    if (raise !== asked) {
-      const next = reducedMotion ? asked : MathUtils.damp(raise, asked, 7, dt);
-      raise = Math.abs(next - asked) < 0.0004 ? asked : next;
+    const own = host.dataset.margin;
+    const askedShift = own ? Number(own) - EXAMPLE_MARGIN : 0;
+    if (raise !== asked || shift !== askedShift) {
+      const ease = (from: number, to: number) => {
+        const next = reducedMotion ? to : MathUtils.damp(from, to, 7, dt);
+        return Math.abs(next - to) < 0.0004 ? to : next;
+      };
+      raise = ease(raise, asked);
+      shift = ease(shift, askedShift);
       reprice();
       dirty = true;
     }
