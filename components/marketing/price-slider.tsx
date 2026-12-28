@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Arrow } from "@/components/ui";
+import { countOnce } from "@/lib/count";
 import { EXAMPLE_JOBS, EXAMPLE_MARGIN, JOB_STATUS, scoreAt, shiftJob } from "./example-jobs";
 
 const MAX = 20;
@@ -51,6 +52,7 @@ function Field({
  * our example margin or the visitor's own. The block scene reads `data-raise`
  * and `data-margin` on the stage, so this works on its own when the 3D doesn't
  * load. What a visitor types stays in this component: never save or send it.
+ * `countOnce` counts that a step happened, without the numbers.
  */
 export function PriceSlider() {
   const id = useId();
@@ -80,6 +82,9 @@ export function PriceSlider() {
   const now = useMemo(() => scoreAt(jobs, raise / 100), [jobs, raise]);
 
   const own = revenue !== null && margin !== null;
+  useEffect(() => {
+    if (own) countOnce("Own numbers entered");
+  }, [own]);
   const per100 = (n: number) => (n < 0 ? `lose $${-n}` : `keep $${n}`);
   let result: string;
   if (own) {
@@ -148,7 +153,10 @@ export function PriceSlider() {
         max={MAX}
         step={1}
         value={raise}
-        onChange={(e) => setRaise(Number(e.target.value))}
+        onChange={(e) => {
+          setRaise(Number(e.target.value));
+          countOnce("Price slider used");
+        }}
         aria-valuetext={`${raise} percent. Of every 100 jobs, ${now.by.loss} lose money and ${now.by.profit} are profitable.`}
         className="price-range mt-1 w-full"
         style={{ "--at": `${(raise / MAX) * 100}%` } as React.CSSProperties}
@@ -180,6 +188,7 @@ export function PriceSlider() {
       {own && (
         <Link
           href="/gut-check"
+          onClick={() => countOnce("Gut Check clicked from numbers")}
           className="font-label mt-1 inline-flex min-h-11 items-center gap-2 text-base font-medium text-cream underline underline-offset-4"
         >
           Find your real leaks with a free Gut Check <Arrow />
