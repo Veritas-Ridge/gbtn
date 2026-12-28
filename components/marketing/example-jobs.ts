@@ -63,6 +63,17 @@ export function exampleJob(i: number, fixed = false): ExampleJob {
   };
 }
 
+/** The set the panel counts: the same jobs as the wide version of the scene. */
+export const EXAMPLE_JOBS = Array.from({ length: 44 * 34 }, (_, i) => exampleJob(i));
+
+/** What that set keeps of every dollar sold. */
+export const EXAMPLE_MARGIN =
+  EXAMPLE_JOBS.reduce((sum, j) => sum + j.sold * j.margin, 0) / EXAMPLE_JOBS.reduce((sum, j) => sum + j.sold, 0);
+
+/** The same job in a company that keeps `shift` more or less of every dollar. */
+export const shiftJob = (job: ExampleJob, shift: number): ExampleJob =>
+  shift === 0 ? job : { ...job, margin: job.margin + shift };
+
 /** Margin after raising the price by `raise` (0.08 is 8%) while the job costs the same. */
 export const marginAt = (margin: number, raise: number) => (margin + raise) / (1 + raise);
 
@@ -87,21 +98,26 @@ export function jobCard(job: ExampleJob, raise: number) {
   };
 }
 
-/** How the whole set does at a price: jobs per 100 by result, and dollars kept per $100 sold. */
+/**
+ * How a set does at a price: jobs per 100 by result, dollars kept per $100
+ * sold, and the share of sales eaten by the jobs that lose money.
+ */
 export function scoreAt(jobs: ExampleJob[], raise: number) {
   let loss = 0;
   let profit = 0;
   let sold = 0;
   let kept = 0;
+  let lost = 0;
   for (const j of jobs) {
     const s = statusOf(marginAt(j.margin, raise));
     if (s === "loss") loss++;
     if (s === "profit") profit++;
     sold += j.sold * (1 + raise);
     kept += j.sold * (j.margin + raise);
+    lost += Math.max(0, -j.sold * (j.margin + raise));
   }
   const per100 = (n: number) => Math.round((n / jobs.length) * 100);
   const by: Record<JobStatus, number> = { profit: per100(profit), loss: per100(loss), watch: 0 };
   by.watch = 100 - by.profit - by.loss;
-  return { by, kept: Math.round((kept / sold) * 100) };
+  return { by, kept: Math.round((kept / sold) * 100), lost: lost / sold };
 }
