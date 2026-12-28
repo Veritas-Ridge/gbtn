@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { AttributionField } from "./attribution";
@@ -20,6 +20,7 @@ import {
   FEATURE_PREFERENCES,
 } from "@/lib/gut-check";
 import { submitCls } from "@/components/ui";
+import { countOnce, hasCounted } from "@/lib/count";
 
 const initial: GutCheckState = {};
 
@@ -68,6 +69,12 @@ export function GutCheckForm() {
   const [state, action, pending] = useActionState(submitGutCheckAction, initial);
   const [system, setSystem] = useState("");
   const extraRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (!state.ok) return;
+    countOnce("Gut Check sent");
+    if (hasCounted("Own numbers entered")) countOnce("Gut Check sent after own numbers");
+  }, [state.ok]);
 
   // A browser can't focus an invalid field inside a closed <details>, so the
   // submit button would silently do nothing. Open the section first.
