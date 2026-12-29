@@ -16,9 +16,45 @@ export const REQUIRED_SCOPES = [
 
 export class MetaError extends Error {
   /** `ambiguous`: Meta may have acted on the request even though it failed. */
-  constructor(message: string, readonly ambiguous: boolean) {
+  constructor(
+    message: string,
+    readonly ambiguous: boolean,
+    /** Set when Meta is limiting us: how many seconds to stay away. */
+    readonly retryAfter: number | null = null,
+  ) {
     super(message);
   }
+}
+
+// Meta's codes for app, account, Page and custom rate limits.
+const THROTTLE_CODES = [4, 17, 32, 613];
+const DEFAULT_RETRY_AFTER = 15 * 60;
+
+export interface Usage {
+  percent: number; // the highest of Meta's own usage figures
+  retryAfter: number; // seconds until access returns, 0 when not blocked
+}
+
+/** Read how close we are to Meta's limits from its response headers. */
+export function readUsage(h: Headers): Usage | null {
+  const seen: number[] = [];
+  let retryAfter = 0;
+  const take = (o: Record<string, unknown>) => {
+    for (const k of ["call_count", "total_cputime", "total_time"]) {
+      if (typeof o?.[k] === "number") seen.push(o[k] as number);
+    }
+    const minutes = o?.estimated_time_to_regain_access;
+    if (typeof minutes === "number") retryAfter = Math.max(retryAfter, minutes * 60);
+  };
+  for (const name of ["x-app-usage", "x-business-use-case-usage"]) {
+    try {
+      const raw = JSON.parse(h.get(name) ?? "null");
+      if (!raw) continue;
+      if (name === "x-app-usage") take(raw);
+      else for (const list of Object.values(raw)) for (const o of list as never[]) take(o);
+    } catch { /* not JSON; nothing to learn from it */ }
+  }
+  return seen.length || retryAfter ? { percent: Math.max(0, ...seen), retryAfter } : null;
 }
 export class ConfigError extends Error {}
 
@@ -70,7 +106,12 @@ type Params = Record<string, string>;
 // deno-lint-ignore no-explicit-any
 type Json = any;
 
-async function call(url: string, init: RequestInit, timeoutMs: number): Promise<Json> {
+async function call(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+  onUsage?: (u: Usage) => void,
+): Promise<Json> {
   let res: Response;
   let body: Json;
   try {
@@ -81,6 +122,8 @@ async function call(url: string, init: RequestInit, timeoutMs: number): Promise<
     // these URLs carry a token or the app secret.
     throw new MetaError("No usable answer from Meta (network error or timeout).", true);
   }
+  const usage = readUsage(res.headers);
+  if (usage) onUsage?.(usage);
   if (res.ok && !body?.error) return body;
   const e = body?.error ?? {};
   const text = [e.error_user_title, e.error_user_msg ?? e.message].filter(Boolean).join(": ") ||
@@ -90,6 +133,9 @@ async function call(url: string, init: RequestInit, timeoutMs: number): Promise<
   throw new MetaError(
     `Meta: ${text} (code ${e.code ?? res.status}${e.error_subcode ? `/${e.error_subcode}` : ""})`,
     ambiguous,
+    res.status === 429 || THROTTLE_CODES.includes(e.code)
+      ? Number(res.headers.get("retry-after")) || usage?.retryAfter || DEFAULT_RETRY_AFTER
+      : null,
   );
 }
 
@@ -97,16 +143,35 @@ async function call(url: string, init: RequestInit, timeoutMs: number): Promise<
 export async function graphClient(cfg: Config, token: string) {
   const appsecret_proof = await proof(token, cfg.appSecret);
   const headers = { Authorization: `Bearer ${token}` };
+  let usage: Usage | null = null;
+  const seen = (u: Usage) => {
+    usage = u;
+  };
   return {
+    /** The usage Meta reported on the latest answer, if it reported any. */
+    usage: () => usage,
+    /** Have Meta fetch a hosted video into an upload it already opened. */
+    uploadFromUrl: async (uploadUrl: string, fileUrl: string, timeoutMs = 60_000): Promise<void> => {
+      const u = URL.canParse(uploadUrl) ? new URL(uploadUrl) : null;
+      // The token goes along, so it only ever goes to Meta's upload host.
+      if (u?.protocol !== "https:" || u.host !== "rupload.facebook.com") {
+        throw new MetaError("Meta returned an unexpected upload address.", false);
+      }
+      const r = await call(u.href, {
+        method: "POST",
+        headers: { Authorization: `OAuth ${token}`, file_url: fileUrl },
+      }, timeoutMs, seen);
+      if (r?.success !== true) throw new MetaError("Meta did not accept the video upload.", false);
+    },
     get: (path: string, params: Params = {}, timeoutMs = 15_000): Promise<Json> =>
       call(`${GRAPH}/${path}?${new URLSearchParams({ ...params, appsecret_proof })}`,
-        { headers }, timeoutMs),
+        { headers }, timeoutMs, seen),
     post: (path: string, params: Json, timeoutMs = 30_000): Promise<Json> =>
       call(`${GRAPH}/${path}`, {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify({ ...params, appsecret_proof }),
-      }, timeoutMs),
+      }, timeoutMs, seen),
   };
 }
 export type Graph = Awaited<ReturnType<typeof graphClient>>;
