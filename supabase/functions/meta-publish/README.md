@@ -5,7 +5,7 @@ Posts to GBTN's own Instagram account and Facebook Page through Meta's Graph API
 * Function: `https://yvzrtwswvdlxwtqetiqs.supabase.co/functions/v1/meta-publish`
 * Tables: `meta_posts` (one row per post_key and platform), `meta_token_checks` (daily token log)
 * Bucket: `meta-media`. **It is public.** Never put client files in it.
-* Schema: `supabase/migrations/0043_meta_publish.sql`
+* Schema: `supabase/migrations/0043_meta_publish.sql`, plus `0050_meta_stories.sql` for stories
 
 Set these once for the examples below:
 
@@ -20,11 +20,12 @@ export META_PUBLISH_SECRET="your bearer secret"
 | --- | --- |
 | `post_key` | Your ID for the post, like `G53`. Letters, numbers, `_` and `-`. |
 | `platform` | `instagram` or `facebook` |
-| `media_type` | `image`, `carousel` (2 to 10 images) or `reel` (one video) |
+| `media_type` | `image`, `carousel` (2 to 10 images), `reel` (one video) or `story` (one image or video) |
 | `caption` | Under 2,200 characters and under 30 hashtags |
 | `files` or `media_urls` | One or the other. Files are copied to the bucket, 50 MB at most in total. |
 | `dry_run` | `true` checks everything and creates nothing |
 | `confirm_not_live` | Only after an `unconfirmed` failure. See below. |
+| `is_ai_generated` | Stories only. `true` asks Meta for its AI label. A retry that leaves it out keeps the first answer. |
 
 Dry run with a hosted image:
 
@@ -64,6 +65,32 @@ JSON callers can send files as `"files": [{ "data_base64": "..." }]`.
   the file type and size. Meta checks length and codec when it processes the video.
 * `media_urls` must be public https links straight to the file, with no redirect.
 
+### Stories
+
+```bash
+curl -X POST "$META_URL/publish" \
+  -H "Authorization: Bearer $META_PUBLISH_SECRET" \
+  -F post_key=G60-story \
+  -F platform=instagram \
+  -F media_type=story \
+  -F files=@g60-ig-story.jpg \
+  -F dry_run=true
+```
+
+* The `post_key` is the feed post's key plus `-story`. The story and its feed post are separate
+  rows, and so are Instagram and Facebook.
+* One frame, exactly 1080x1920. JPEG up to 8 MB, or MP4 (H.264, AAC, fast start) from 3 to under
+  60 seconds and up to 100 MB. Use `media_urls` over 50 MB.
+* No caption: one that is sent is left out, with a warning. No link stickers: Meta's API cannot add
+  them, so asking for one is a 400. Put the call to action in the frame.
+* `is_ai_generated` reaches Instagram and Facebook video stories. Facebook has no such setting for
+  photo stories, so that case comes back with a warning.
+* The dry run also returns the key, length, AI label and the Graph endpoint it would use.
+* 10 of Instagram's daily posts are kept for the feed. Below that a story gets 429.
+* Not checked, because it needs a full decode: safe zones, color profile, closed GOP, interlacing.
+* Publish a story only after its feed post is live and Tyler has approved the story. This function
+  does not check either one.
+
 ### Answers
 
 | Code | Meaning |
@@ -74,6 +101,7 @@ JSON callers can send files as `"files": [{ "data_base64": "..." }]`.
 | 400, 422 | The request or the media needs fixing. Nothing was posted. |
 | 401 | Wrong bearer secret |
 | 409 | Another call is working on this post, or an earlier attempt needs a look. Read `error`. |
+| 429 | Stories only: a Meta limit. Wait `retry_after` seconds and send the same key again. |
 | 502 | Meta refused or did not answer. Read `error`. |
 | 503 | A Supabase secret is missing. |
 
@@ -88,6 +116,9 @@ Published keys stay used, even after the post is deleted. Use a new `post_key` t
 ```bash
 curl "$META_URL/status?post_key=G53" -H "Authorization: Bearer $META_PUBLISH_SECRET"
 ```
+
+Asking for a feed post also lists its `stories`. Story rows carry `expires_at` and `expired`. An
+expired story keeps its key and is never posted again by itself.
 
 ## GET /health
 
@@ -119,7 +150,19 @@ Run it by hand:
 curl -X POST "$META_URL/refresh-token" -H "Authorization: Bearer $META_PUBLISH_SECRET"
 ```
 
+## Tests
+
+```bash
+cd supabase/functions/meta-publish
+npx deno test --allow-env --no-lock tests
+```
+
+Supabase and Meta are both faked, and without `--allow-net` Deno blocks any real request.
+
 ## Deploy
+
+Run migration `0050_meta_stories.sql` first. The version before it keeps working either way.
+
 
 `supabase/config.toml` turns off the gateway JWT check, because this function checks its own
 secret. Pushing to `main` does not deploy it:

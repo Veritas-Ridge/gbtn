@@ -5,19 +5,31 @@ import {
   MetaError, pageClient, refreshToken, sha256,
 } from "./meta.ts";
 import {
-  checkCaption, checkMedia, maxImageBytes, type MediaType, type Platform, shape, sniff,
+  checkCaption, checkMedia, hasVideoIndex, maxImageBytes, type MediaType, type Platform, readMoov,
+  shape, sniff,
 } from "./validate.ts";
 
 const PLATFORMS = ["instagram", "facebook"];
-const MEDIA_TYPES = ["image", "carousel", "reel"];
+const MEDIA_TYPES = ["image", "carousel", "reel", "story"];
 const FIELDS = [
   "post_key", "platform", "media_type", "caption", "files", "media_urls", "dry_run",
-  "confirm_not_live",
+  "confirm_not_live", "is_ai_generated",
 ];
 // Supabase drops a request that has not answered in 150 seconds, so waiting on
 // Meta stops at 100 to leave room for the publish call itself.
 const WAIT_MS = 100_000;
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+
+const STORY_SUFFIX = "-story";
+const DAY_MS = 86_400_000;
+// Instagram counts stories and feed posts together. Leave this many for the feed.
+const IG_QUOTA_HEADROOM = 10;
+// Stop before Meta stops us, at this share of its own usage figure.
+const MAX_USAGE_PERCENT = 95;
+const RETRIES = 3;
+
+/** Waiting, in one place so tests do not have to. */
+export const clock = { sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)) };
 
 interface Row {
   id: string;
@@ -32,6 +44,10 @@ interface Row {
   permalink: string | null;
   error: string | null;
   commit_started_at: string | null;
+  published_at: string | null;
+  // From migration 0050. Only story code may read or write these two.
+  is_ai_generated?: boolean;
+  fb_media_id?: string | null;
 }
 
 class HttpError extends Error {
@@ -41,7 +57,6 @@ class HttpError extends Error {
 }
 
 const reply = (status: number, body: unknown) => Response.json(body, { status });
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const now = () => new Date().toISOString();
 
 export async function handler(req: Request): Promise<Response> {
@@ -90,8 +105,23 @@ async function authorize(req: Request, route: string) {
 async function status(url: URL) {
   const key = url.searchParams.get("post_key");
   if (!key) throw new HttpError(400, "post_key is required, for example /status?post_key=G53");
-  const posts = await db.select("meta_posts", { post_key: `eq.${key}`, order: "platform" });
-  return reply(200, { ok: true, post_key: key, posts });
+  const rows = (k: string) =>
+    db.select("meta_posts", { post_key: `eq.${k}`, order: "platform" }) as Promise<Row[]>;
+  const posts = (await rows(key)).map(withExpiry);
+  if (key.endsWith(STORY_SUFFIX)) return reply(200, { ok: true, post_key: key, posts });
+  const stories = (await rows(key + STORY_SUFFIX)).map(withExpiry);
+  return reply(200, { ok: true, post_key: key, posts, stories });
+}
+
+/** A story comes down 24 hours after it goes up. Other posts pass through untouched. */
+function withExpiry(row: Row) {
+  if (row.media_type !== "story") return row;
+  const ends = row.published_at ? Date.parse(row.published_at) + DAY_MS : null;
+  return {
+    ...row,
+    expires_at: ends && new Date(ends).toISOString(),
+    expired: ends !== null && Date.now() >= ends,
+  };
 }
 
 // ── GET /health ─────────────────────────────────────────────────────────────
@@ -160,6 +190,8 @@ interface Input {
   media_urls: string[];
   dry_run: boolean;
   confirm_not_live: boolean;
+  is_ai_generated: boolean | undefined; // undefined = the caller did not say
+  warnings: string[];
 }
 
 async function readInput(req: Request): Promise<Input> {
@@ -203,6 +235,10 @@ async function readInput(req: Request): Promise<Input> {
 
   // Strict on purpose: a misspelled "dry_run" must not turn into a live post.
   const unknown = Object.keys(raw).filter((k) => !FIELDS.includes(k));
+  const sticker = unknown.find((k) => /sticker|link|poll|location/i.test(k));
+  if (sticker) {
+    throw bad(`${sticker} is not supported: Meta's API cannot add link, poll or location stickers. Put the call to action in the image or video, or post that frame from the app.`);
+  }
   if (unknown.length) throw bad(`Unknown field: ${unknown.join(", ")}. Allowed: ${FIELDS.join(", ")}`);
   const bool = (name: string) => {
     const v = raw[name];
@@ -214,7 +250,7 @@ async function readInput(req: Request): Promise<Input> {
     throw bad("post_key is required: letters, numbers, _ or -, up to 64 characters.");
   }
   if (!PLATFORMS.includes(raw.platform)) throw bad("platform must be instagram or facebook.");
-  if (!MEDIA_TYPES.includes(raw.media_type)) throw bad("media_type must be image, carousel or reel.");
+  if (!MEDIA_TYPES.includes(raw.media_type)) throw bad("media_type must be image, carousel, reel or story.");
   if (raw.caption !== undefined && typeof raw.caption !== "string") throw bad("caption must be text.");
   const urls = raw.media_urls ?? [];
   if (!Array.isArray(urls) || urls.some((u) => typeof u !== "string")) {
@@ -227,17 +263,46 @@ async function readInput(req: Request): Promise<Input> {
       ? `A carousel needs 2 to 10 images; got ${count}.`
       : `A ${raw.media_type} post needs exactly 1 file; got ${count}.`);
   }
+  const story = raw.media_type === "story";
+  const warnings: string[] = [];
+  if (story) {
+    if (!raw.post_key.endsWith(STORY_SUFFIX) || raw.post_key === STORY_SUFFIX) {
+      throw bad(`A story's post_key is the feed post's key plus ${STORY_SUFFIX}, like G60${STORY_SUFFIX}.`);
+    }
+    if (files.some((f) => f.length > MAX_UPLOAD_BYTES)) {
+      throw new HttpError(413, "Upload is over 50 MB. Host the video and send media_urls instead.");
+    }
+    if (raw.caption) {
+      warnings.push("Stories have no caption, so the caption was left out. Put the words in the image or video.");
+    }
+  }
+  const ai = raw.is_ai_generated === undefined ? undefined : bool("is_ai_generated");
+  if (ai && !story) {
+    throw bad("is_ai_generated only works for stories so far. Turn on the AI label for this post in the app.");
+  }
   return {
     post_key: raw.post_key,
     platform: raw.platform,
     media_type: raw.media_type,
-    caption: (raw.caption ?? "").replace(/\r\n/g, "\n"),
+    caption: story ? "" : (raw.caption ?? "").replace(/\r\n/g, "\n"),
     files,
     media_urls: urls,
     dry_run: bool("dry_run"),
     confirm_not_live: bool("confirm_not_live"),
+    is_ai_generated: ai,
+    warnings,
   };
 }
+
+const join = (chunks: Uint8Array[], length: number) => {
+  const out = new Uint8Array(length);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+};
 
 /** Read enough of a URL to judge it: all of an image, the start of a video. */
 async function probeUrl(url: string, input: Input): Promise<{ bytes: Uint8Array; size: number }> {
@@ -255,6 +320,7 @@ async function probeUrl(url: string, input: Input): Promise<{ bytes: Uint8Array;
     throw new Error("Must be a public https URL.");
   }
   const video = input.media_type === "reel";
+  const story = input.media_type === "story";
   const cap = video ? 256 * 1024 : maxImageBytes(input.platform) + 1;
   let res: Response;
   try {
@@ -272,6 +338,7 @@ async function probeUrl(url: string, input: Input): Promise<{ bytes: Uint8Array;
   }
   const chunks: Uint8Array[] = [];
   let read = 0;
+  let nextLook = 64 * 1024;
   const reader = res.body.getReader();
   try {
     while (read < cap) {
@@ -279,25 +346,30 @@ async function probeUrl(url: string, input: Input): Promise<{ bytes: Uint8Array;
       if (done) break;
       chunks.push(value);
       read += value.length;
+      // A story can be either kind. Once it proves to be a video, its index is enough.
+      if (story && read >= nextLook) {
+        const soFar = join(chunks, read);
+        if (sniff(soFar).kind === "video" && hasVideoIndex(soFar)) break;
+        nextLook = read * 2;
+      }
     }
   } catch {
     throw new Error("Download was cut off.");
   } finally {
     reader.cancel().catch(() => {});
   }
-  const bytes = new Uint8Array(read);
-  let at = 0;
-  for (const c of chunks) {
-    bytes.set(c, at);
-    at += c.length;
+  const bytes = join(chunks, read);
+  const declared = Number(res.headers.get("content-length") ?? 0);
+  if (story && !declared && sniff(bytes).kind === "video") {
+    throw new Error("The host does not report the video's size, so it cannot be checked.");
   }
-  return { bytes, size: Math.max(read, Number(res.headers.get("content-length") ?? 0)) };
+  return { bytes, size: Math.max(read, declared) };
 }
 
 /** Validate everything. Touches neither Meta, Storage nor the database. */
 async function inspect(input: Input) {
   const errors = checkCaption(input.caption);
-  const warnings: string[] = [];
+  const warnings: string[] = [...input.warnings];
   const checked = await Promise.all((input.files.length ? input.files : input.media_urls).map(
     async (source, i) => {
       const label = `Item ${i + 1}`;
@@ -306,6 +378,7 @@ async function inspect(input: Input) {
           ? await probeUrl(source, input)
           : { bytes: source, size: source.length };
         const info = sniff(bytes);
+        if (input.media_type === "story" && info.kind === "video") Object.assign(info, readMoov(bytes));
         const r = checkMedia(info, size, input.platform, input.media_type);
         errors.push(...r.errors.map((e) => `${label}: ${e}`));
         warnings.push(...r.warnings.map((w) => `${label}: ${w}`));
@@ -336,6 +409,10 @@ const published = (row: Row, extra: object = {}) =>
     platform_post_id: row.platform_post_id,
     permalink: row.permalink,
     ...(row.error && { note: row.error }),
+    ...(row.media_type === "story" && {
+      is_ai_generated: row.is_ai_generated,
+      expires_at: (withExpiry(row) as { expires_at?: string }).expires_at,
+    }),
     ...extra,
   });
 
@@ -344,12 +421,23 @@ async function publish(req: Request): Promise<Response> {
   const input = await readInput(req);
   const key = { post_key: `eq.${input.post_key}`, platform: `eq.${input.platform}` };
 
+  const story = input.media_type === "story";
   const [existing] = await db.select("meta_posts", key) as Row[];
+  // A key belongs to a story or to a feed post for good, never to both.
+  if (existing && (existing.media_type === "story") !== story) {
+    throw new HttpError(400,
+      `post_key ${input.post_key} already belongs to a ${existing.media_type} on ${input.platform}. Use a different key.`);
+  }
   if (existing?.status === "published") {
     return published(existing, { already_published: true, dry_run: input.dry_run });
   }
 
   const { errors, warnings, media } = await inspect(input);
+  // A retry that does not mention the AI label keeps the first answer.
+  const ai = input.is_ai_generated ?? existing?.is_ai_generated ?? false;
+  if (story && ai && input.platform === "facebook" && media[0]?.info.kind === "jpeg") {
+    warnings.push("Facebook's photo story API has no AI label setting, so the label will not be added.");
+  }
   if (input.dry_run || errors.length) {
     return reply(errors.length ? 422 : 200, {
       ok: errors.length === 0,
@@ -359,7 +447,15 @@ async function publish(req: Request): Promise<Response> {
       warnings,
       media: media.map((m) => ({
         kind: m.info.kind, width: m.info.width, height: m.info.height, bytes: m.size,
+        ...(m.info.video && { seconds: m.info.video.seconds, fps: m.info.video.fps }),
       })),
+      ...(story && {
+        post_key: input.post_key,
+        platform: input.platform,
+        media_type: "story",
+        is_ai_generated: ai,
+        endpoint: media[0] ? storyEndpoint(input.platform, media[0].info.kind === "video") : null,
+      }),
     });
   }
 
@@ -368,6 +464,7 @@ async function publish(req: Request): Promise<Response> {
     media_type: input.media_type,
     caption: input.caption,
     media_urls: media.map((m) => m.path ? publicUrl(m.path) : m.source as string),
+    ...(story && { is_ai_generated: ai }),
   };
 
   await db.insertIfNew("meta_posts", "post_key,platform", {
@@ -390,19 +487,23 @@ async function publish(req: Request): Promise<Response> {
     }
     // A half-finished Instagram attempt is resumed only if the content matches.
     const same = row.media_type === content.media_type && row.caption === content.caption &&
-      JSON.stringify(row.media_urls) === JSON.stringify(content.media_urls);
+      JSON.stringify(row.media_urls) === JSON.stringify(content.media_urls) &&
+      (!story || row.is_ai_generated === ai);
     await job.save({
       ...content,
       error: null,
       commit_started_at: null,
       ...(!same && { ig_container_id: null }),
+      ...(!same && story && { fb_media_id: null }),
     });
     for (const m of media) {
-      if (m.path && !job.row.ig_container_id) {
+      if (m.path && !job.row.ig_container_id && !job.row.fb_media_id) {
         await uploadMedia(m.path, m.source as Uint8Array, m.info.contentType!);
       }
     }
-    const done = input.platform === "instagram" ? await job.instagram() : await job.facebook();
+    const done = story
+      ? await job.story(media[0].info.kind === "video")
+      : input.platform === "instagram" ? await job.instagram() : await job.facebook();
     if (done) return published(job.row, { warnings });
     await job.save({ locked_until: null });
     return reply(202, {
@@ -417,12 +518,22 @@ async function publish(req: Request): Promise<Response> {
   }
 }
 
+/** The call that would make a story live, for the dry run to show. */
+const storyEndpoint = (platform: Platform, video: boolean) =>
+  platform === "instagram"
+    ? "POST /{ig-user-id}/media_publish"
+    : `POST /{page-id}/${video ? "video" : "photo"}_stories`;
+
 /** One claimed row and the Meta calls that take it live. */
 class Job {
   #graph?: Graph;
   #page?: Graph;
 
   constructor(readonly cfg: Config, public row: Row, readonly deadline: number) {}
+
+  get isStory() {
+    return this.row.media_type === "story";
+  }
 
   async save(patch: Partial<Row> & { locked_until?: string | null; published_at?: string }) {
     const [row] = await db.update("meta_posts", { id: `eq.${this.row.id}` }, patch);
@@ -465,9 +576,12 @@ class Job {
     } catch (dbError) {
       console.error(dbError); // the lock expires on its own
     }
-    return reply(e instanceof HttpError ? e.status : 502, {
+    // Other post types keep answering 502 here, as they always have.
+    const wait = this.isStory && e instanceof MetaError ? e.retryAfter : null;
+    return reply(wait !== null ? 429 : e instanceof HttpError ? e.status : 502, {
       ok: false,
       status: "failed",
+      ...(wait !== null && { retry_after: wait }),
       post_key: this.row.post_key,
       platform: this.row.platform,
       error: e.message,
@@ -487,7 +601,10 @@ class Job {
     try {
       return await call();
     } catch (e) {
-      if (e instanceof MetaError && !e.ambiguous) await this.save({ commit_started_at: null });
+      // A rate limit is a clear no, even when Meta also calls it temporary.
+      const refused = e instanceof MetaError &&
+        (!e.ambiguous || (this.isStory && e.retryAfter !== null));
+      if (refused) await this.save({ commit_started_at: null });
       throw e;
     }
   }
@@ -496,6 +613,7 @@ class Job {
   async settleEarlierAttempt(confirmedNotLive: boolean): Promise<boolean> {
     const { commit_started_at: since, ig_container_id: container, platform } = this.row;
     if (!since) return false;
+    if (this.isStory) return await this.settleEarlierStory(since, confirmedNotLive);
     const unknown = () =>
       new HttpError(409,
         `An earlier attempt may already be live on ${platform}. Look at the account. If it is not there, send the request again with "confirm_not_live": true.`);
@@ -557,7 +675,7 @@ class Job {
         throw new MetaError(`Meta could not use the media: ${s.status ?? s.status_code}. Sending it again starts fresh.`, false);
       }
       if (Date.now() + delay > this.deadline) return false;
-      await sleep(delay);
+      await clock.sleep(delay);
     }
   }
 
@@ -628,5 +746,241 @@ class Job {
       return p?.startsWith("/") ? `https://www.facebook.com${p}` : p;
     });
     return true;
+  }
+
+  // ── Stories ───────────────────────────────────────────────────────────────
+
+  /**
+   * Repeat a call that failed in passing, up to 3 times. Never wrap the call
+   * that publishes: a repeat there could post twice.
+   */
+  async retry<T>(call: () => Promise<T>): Promise<T> {
+    for (let n = 0;; n++) {
+      try {
+        return await call();
+      } catch (e) {
+        const passing = e instanceof MetaError && e.ambiguous && e.retryAfter === null;
+        const wait = 1000 * 2 ** n + Math.random() * 500;
+        if (!passing || n >= RETRIES || Date.now() + wait > this.deadline) throw e;
+        await clock.sleep(wait);
+      }
+    }
+  }
+
+  /** Stop while there is still room, rather than running into Meta's limit. */
+  checkUsage(g: Graph) {
+    const u = g.usage();
+    if (!u) return;
+    if (u.percent >= 80) console.log(`Meta usage is at ${u.percent}%`);
+    if (u.retryAfter > 0 || u.percent >= MAX_USAGE_PERCENT) {
+      throw new MetaError(
+        `Meta usage is at ${u.percent}% of its limit. Send the same request again later.`,
+        false,
+        u.retryAfter || 15 * 60,
+      );
+    }
+  }
+
+  /** True when live, false when Meta needs more time. */
+  async story(video: boolean): Promise<boolean> {
+    return this.row.platform === "instagram"
+      ? await this.instagramStory(video)
+      : await this.facebookStory(video);
+  }
+
+  async instagramStory(video: boolean): Promise<boolean> {
+    const g = await this.graph();
+    const ig = this.cfg.igUserId;
+
+    const quota = (await this.retry(() =>
+      g.get(`${ig}/content_publishing_limit`, { fields: "quota_usage,config" })
+    )).data?.[0];
+    const total = quota?.config?.quota_total ?? 100;
+    const left = total - (quota?.quota_usage ?? 0);
+    if (left <= IG_QUOTA_HEADROOM) {
+      throw new MetaError(
+        `Instagram has ${left} of ${total} posts left in this 24 hours, and ${IG_QUOTA_HEADROOM} are kept for the feed.`,
+        false,
+        3600,
+      );
+    }
+    this.checkUsage(g);
+
+    if (!this.row.ig_container_id) {
+      const { id } = await this.retry(() =>
+        g.post(`${ig}/media`, {
+          media_type: "STORIES",
+          [video ? "video_url" : "image_url"]: this.row.media_urls[0],
+          ...(this.row.is_ai_generated && { is_ai_generated: true }),
+        })
+      );
+      await this.save({ ig_container_id: id });
+    }
+
+    const container = this.row.ig_container_id!;
+    if (!await this.storyContainerReady(container)) return false;
+    const { id } = await this.commit(() => g.post(`${ig}/media_publish`, { creation_id: container }));
+    await this.live(id, null);
+    await this.addPermalink(async () =>
+      (await g.get(id, { fields: "permalink" })).permalink ??
+        (await this.liveStories()).find((s) => s.id === id)?.url
+    );
+    return true;
+  }
+
+  /** Like waitFor, but patient: Meta asks for about one check a minute. */
+  async storyContainerReady(id: string): Promise<boolean> {
+    for (const wait of [3, 7, 15, 30, 60, 60]) {
+      const s = await this.retry(() => this.containerStatus(id));
+      if (s.status_code === "FINISHED") return true;
+      if (s.status_code !== "IN_PROGRESS") {
+        // No publish call is outstanding here, so starting over cannot double post.
+        await this.save({ ig_container_id: null });
+        throw new MetaError(`Meta could not use the media: ${s.status ?? s.status_code}. Sending it again starts fresh.`, false);
+      }
+      if (Date.now() + wait * 1000 > this.deadline) return false;
+      await clock.sleep(wait * 1000);
+    }
+    return false;
+  }
+
+  async facebookStory(video: boolean): Promise<boolean> {
+    const page = await this.page();
+    const { pageId } = this.cfg;
+    const [url] = this.row.media_urls;
+
+    if (!this.row.fb_media_id) {
+      let id: string;
+      if (video) {
+        id = await this.retry(async () => {
+          const up = await page.post(`${pageId}/video_stories`, { upload_phase: "start" });
+          await page.uploadFromUrl(up.upload_url, url);
+          return up.video_id;
+        });
+      } else {
+        id = (await this.retry(() => page.post(`${pageId}/photos`, { url, published: false }))).id;
+      }
+      await this.save({ fb_media_id: id });
+    }
+    const media = this.row.fb_media_id!;
+    if (video && !await this.storyVideoReady(media)) return false;
+    this.checkUsage(page);
+
+    let done: { success?: boolean; post_id?: string | number };
+    try {
+      done = await this.commit(async () => {
+        const r = video
+          ? await page.post(`${pageId}/video_stories`, {
+            upload_phase: "finish",
+            video_id: media,
+            ...(this.row.is_ai_generated && { is_ai_generated: true }),
+          })
+          : await page.post(`${pageId}/photo_stories`, { photo_id: media });
+        if (r?.success !== true && !r?.post_id) {
+          throw new MetaError("Meta did not say whether the story was published.", true);
+        }
+        return r;
+      });
+    } catch (e) {
+      // Meta turned this upload down, so the next try needs a new one.
+      if (e instanceof MetaError && !e.ambiguous && e.retryAfter === null) {
+        await this.save({ fb_media_id: null });
+      }
+      throw e;
+    }
+    await this.live(done.post_id == null ? null : String(done.post_id), null);
+    await this.addPermalink(async () => {
+      const hit = (await this.liveStories()).find((s) => s.media === media);
+      if (hit && !this.row.platform_post_id) await this.save({ platform_post_id: hit.id });
+      return hit?.url;
+    });
+    return true;
+  }
+
+  /** The upload has landed. Meta may only process it after the publish call. */
+  async storyVideoReady(id: string): Promise<boolean> {
+    const page = await this.page();
+    for (const wait of [3, 7, 15, 30, 60, 60]) {
+      const { status: s } = await this.retry(() => page.get(id, { fields: "status" }));
+      const bad = [s?.uploading_phase, s?.processing_phase].find((p) => p?.status === "error");
+      if (bad || s?.video_status === "error" || s?.video_status === "expired") {
+        await this.save({ fb_media_id: null });
+        throw new MetaError(`Meta could not use the video: ${bad?.error?.message ?? s?.video_status ?? "error"}. Sending it again starts fresh.`, false);
+      }
+      if (s?.uploading_phase?.status === "complete" || s?.video_status === "ready") return true;
+      if (Date.now() + wait * 1000 > this.deadline) return false;
+      await clock.sleep(wait * 1000);
+    }
+    return false;
+  }
+
+  /** Stories on the account now, in one shape. `media` is Facebook only. */
+  async liveStories(): Promise<{ id: string; media?: string; url?: string; at: number }[]> {
+    if (this.row.platform === "instagram") {
+      const { data } = await (await this.graph()).get(`${this.cfg.igUserId}/stories`, {
+        fields: "id,permalink,timestamp",
+      });
+      return (data ?? []).map((s: Record<string, string>) => ({
+        id: s.id, url: s.permalink, at: Date.parse(s.timestamp),
+      }));
+    }
+    const { data } = await (await this.page()).get(`${this.cfg.pageId}/stories`, {
+      fields: "post_id,media_id,url,creation_time,status",
+    });
+    return (data ?? []).map((s: Record<string, string>) => ({
+      id: String(s.post_id), media: String(s.media_id), url: s.url, at: Number(s.creation_time) * 1000,
+    }));
+  }
+
+  /**
+   * An earlier publish call never got a clear answer. Return true when it did
+   * go live and false when it is safe to publish. Otherwise ask for a person to
+   * look. Stories have no caption, so Facebook is matched by the uploaded media.
+   */
+  async settleEarlierStory(since: string, confirmedNotLive: boolean): Promise<boolean> {
+    const { platform, ig_container_id: container, fb_media_id: media } = this.row;
+    const unknown = () =>
+      new HttpError(409,
+        `An earlier attempt may already be live on ${platform}. Look at the account's stories. If it is not there, send the request again with "confirm_not_live": true.`);
+
+    if (platform === "facebook") {
+      const hit = media && (await this.liveStories()).find((s) => s.media === media);
+      if (hit) {
+        await this.live(hit.id, hit.url ?? null);
+        return true;
+      }
+      if (media) {
+        const video = /\.mp4$/i.test(new URL(this.row.media_urls[0]).pathname);
+        const s = video && (await (await this.page()).get(media, { fields: "status" })).status;
+        if (s && s.publishing_phase?.publish_status === "published") {
+          await this.live(null, null, "Meta confirms this is live, but its link could not be found.");
+          return true;
+        }
+      }
+      if (!confirmedNotLive) throw unknown();
+      // Meta refuses media that was ever published, so upload it again.
+      await this.save({ fb_media_id: null });
+      return false;
+    }
+
+    let state: { status_code?: string } | null = null;
+    try {
+      if (container) state = await this.containerStatus(container);
+    } catch (e) {
+      if (!confirmedNotLive) throw e;
+    }
+    // Only a story that appeared after the attempt began can be this one.
+    const recent = (await this.liveStories()).filter((s) => s.at >= Date.parse(since) - 60_000);
+    if (state?.status_code === "PUBLISHED") {
+      const hit = recent.length === 1 ? recent[0] : null;
+      await this.live(hit?.id ?? null, hit?.url ?? null,
+        hit ? null : "Meta confirms this is live, but its permalink could not be found.");
+      return true;
+    }
+    const settled = ["FINISHED", "ERROR", "EXPIRED"].includes(state?.status_code ?? "");
+    if (!confirmedNotLive && (!settled || recent.length)) throw unknown();
+    // Meta publishes a container once at most, so a finished one is safe to reuse.
+    if (state?.status_code !== "FINISHED") await this.save({ ig_container_id: null });
+    return false;
   }
 }
