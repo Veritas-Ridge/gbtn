@@ -5,6 +5,7 @@ import { assertCapability } from "@/lib/auth";
 import { OperatingError } from "@/lib/operating/clockify";
 import { touchIntake } from "@/lib/gut-check-intake/service";
 import { connectClockify, connectGhl, connectHousecall, disconnectOperating, listOperating, PROVIDER_NAME, syncOperating, type OperatingProvider } from "@/lib/operating/service";
+import { turnOffLists, turnOnLists } from "@/lib/operating/lists";
 import type { VantageActionState } from "./actions";
 
 // A GBTN admin, or the client's own admin, the same people who may connect QuickBooks.
@@ -25,6 +26,7 @@ async function run(clientId: string, fn: (userId: string) => Promise<VantageActi
     revalidatePath("/portal/vantage");
     revalidatePath("/portal/briefing");
     revalidatePath("/portal/pipeline");
+    revalidatePath("/portal/jobs");
     revalidatePath("/portal/get-started");
     // A prospect preparing for a review: their assessment is built again.
     await touchIntake(clientId);
@@ -78,13 +80,26 @@ export async function syncOperatingAction(clientId: string, provider: OperatingP
   });
 }
 
+/** Quote and job lists, with customer and salesperson names. Off until an admin turns them on. */
+export async function setJobListsAction(clientId: string, on: boolean): Promise<VantageActionState> {
+  return run(clientId, async (userId) => {
+    if (on !== true) {
+      await turnOffLists(clientId);
+      return { ok: true, message: "Quote and job lists are off, and the saved ones are deleted." };
+    }
+    await turnOnLists(clientId, userId);
+    const r = await syncOperating(clientId, "jobber");
+    return r.ok ? { ok: true, message: `Lists are on. ${r.message}` } : { error: `Lists are on, but the first read failed. ${r.message}` };
+  });
+}
+
 export async function disconnectOperatingAction(clientId: string, provider: OperatingProvider): Promise<VantageActionState> {
   if (!isProvider(provider)) return { error: "Unknown system." };
   return run(clientId, async () => {
     const removed = await disconnectOperating(clientId, provider);
     return {
       ok: true,
-      message: `Disconnected. The saved sign-in and totals are deleted.${removed ? "" : " Your CRM may still list the app, so remove it there too, in its app marketplace."}`,
+      message: `Disconnected. The saved sign-in, totals and any lists are deleted.${removed ? "" : " Your CRM may still list the app, so remove it there too, in its app marketplace."}`,
     };
   });
 }

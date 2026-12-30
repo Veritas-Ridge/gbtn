@@ -84,9 +84,12 @@ export default function PrivacyPage() {
             <p>
               <span className="font-semibold text-ink">Information about your customers.</span> Some
               connected systems, such as your CRM, phone system, or ad accounts, contain personal
-              information about your own customers. We use it only to calculate business totals such as
-              lead counts, booking rates, and close rates, we never contact your customers, and we never
-              show it publicly.
+              information about your own customers. We use it to calculate business totals such as lead
+              counts, booking rates, and close rates. With some systems you can also choose to have us
+              keep working lists, such as open quotes and jobs with customer and salesperson names, so
+              the work can be followed up. Those lists are off until they are turned on for your
+              company, and turning them off deletes them. We never contact your customers, and we never
+              show this information publicly.
             </p>
           </Clause>
 

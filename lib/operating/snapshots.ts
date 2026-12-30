@@ -1,5 +1,6 @@
 // What a pull from an operating system leaves behind: totals by month and nothing
-// else. No customer, project, job or staff names, here or in the database.
+// else. No customer, project, job or staff names. (A client can turn on Jobber
+// lists that do have names. They live apart, in job-lists.ts and migration 0054.)
 //
 // Pure (no server imports).
 
@@ -43,6 +44,9 @@ const PHOENIX_OFFSET_MS = 7 * 3_600_000;
 /** An instant's month in Arizona, which has no daylight saving. */
 export const phoenixMonth = (at: string | number): string =>
   new Date(new Date(at).getTime() - PHOENIX_OFFSET_MS).toISOString().slice(0, 7);
+
+/** An instant's date in Arizona, "2026-12-30". */
+export const phoenixDate = (at: string | number): string => new Date(new Date(at).getTime() - PHOENIX_OFFSET_MS).toISOString().slice(0, 10);
 
 /** The months a pull covers, oldest first, ending with the current one. */
 export function windowMonths(now: number): string[] {
