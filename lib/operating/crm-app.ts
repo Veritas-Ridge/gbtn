@@ -41,7 +41,7 @@ export type CrmApp = { appId: string; clientId: string; clientSecret: string; in
 
 async function app(): Promise<CrmApp> {
   const a = await readPlatformJson<CrmApp>("crm_app");
-  if (!a?.clientId || !a.clientSecret || !a.appId || !a.installUrl) throw new OperatingError("The HighLevel app isn't saved yet. Add it in Admin, Integrations.");
+  if (!a?.clientId || !a.clientSecret || !a.appId || !a.installUrl) throw new OperatingError("The CRM app isn't saved yet. GBTN adds it in Admin, Integrations.");
   return a;
 }
 
