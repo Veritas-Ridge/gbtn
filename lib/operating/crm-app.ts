@@ -9,8 +9,9 @@ import { OperatingError } from "./clockify";
 // and checking that a webhook is really theirs. The numbers are read by
 // gohighlevel.ts, the same as for a pasted token.
 //
-// NOT YET RUN AGAINST A LIVE ACCOUNT. Written from HighLevel's docs as they read
-// on 2026-12-30, which disagree with themselves in places:
+// NO LIVE ACCOUNT HAS FINISHED CONNECTING YET. The first one to try, on 2026-12-30,
+// was an agency owner, whose sign in opens every location (see forOneLocation).
+// Written from HighLevel's docs, which disagree with themselves in places:
 //   - The token call is specified as form encoded and shown as JSON. This sends form.
 //   - The key lookup is specified as open and shown with a token. This sends none.
 //
@@ -23,9 +24,10 @@ import { OperatingError } from "./clockify";
 const API = "https://services.leadconnectorhq.com";
 const VERSION = "v3";
 const KEY_VERSION = "v4";
+const LOCATIONS_VERSION = "2021-07-28";
 const TIMEOUT_MS = 20_000;
 
-/** oauth.write is only for uninstalling. */
+/** oauth.write is for uninstalling, and for narrowing an agency owner's sign in to one location. */
 export const CRM_SCOPES = ["opportunities.readonly", "locations.readonly", "oauth.write"] as const;
 export const CRM_CALLBACK = `${site.canonicalUrl}/api/operating/crm/callback`;
 export const CRM_WEBHOOK = `${site.canonicalUrl}/api/operating/crm/webhook`;
@@ -84,10 +86,16 @@ export function checkCrmState(state: string, nonce: string | undefined): CrmStat
 
 export type CrmTokens = { access: string; refresh: string; expiresAt: string };
 export type CrmInstall = CrmTokens & { locationId: string; companyId: string | null };
-/** They picked an agency, or several locations. Nothing was kept. */
+/** They picked several locations, or we can't tell which. Nothing was kept. */
 export class NotOneLocation extends OperatingError {}
 
-type TokenAnswer = { access_token?: string; refresh_token?: string; expires_in?: number; userType?: string; locationId?: string; companyId?: string };
+type TokenAnswer = {
+  access_token?: string; refresh_token?: string; expires_in?: number; userType?: string;
+  locationId?: string; companyId?: string; approvedLocations?: unknown; approveAllLocations?: boolean;
+};
+
+const asTokens = (a: TokenAnswer): CrmTokens | null =>
+  a.access_token && a.refresh_token ? { access: a.access_token, refresh: a.refresh_token, expiresAt: new Date(Date.now() + (a.expires_in ?? 3600) * 1000).toISOString() } : null;
 
 async function tokenRequest(body: Record<string, string>): Promise<{ tokens: CrmTokens; answer: TokenAnswer }> {
   const { clientId, clientSecret } = await app();
@@ -104,19 +112,64 @@ async function tokenRequest(body: Record<string, string>): Promise<{ tokens: Crm
     throw new OperatingError("Your CRM did not answer.");
   }
   const answer = (await res.json().catch(() => ({}))) as TokenAnswer;
-  if (!res.ok || !answer.access_token || !answer.refresh_token) {
+  const tokens = asTokens(answer);
+  if (!res.ok || !tokens) {
     if (res.status >= 400 && res.status < 500) throw new OperatingError("Your CRM no longer accepts this connection. Connect it again.");
     throw new OperatingError(`The CRM sign in failed (${res.status}).`);
   }
-  return {
-    tokens: { access: answer.access_token, refresh: answer.refresh_token, expiresAt: new Date(Date.now() + (answer.expires_in ?? 3600) * 1000).toISOString() },
-    answer,
-  };
+  return { tokens, answer };
+}
+
+/**
+ * The one location an agency owner chose, or null when it isn't exactly one.
+ * HighLevel's spec lists the chosen ones in the answer but its samples leave them
+ * out, so an agency that only has one location is also accepted.
+ */
+async function chosenLocation(access: string, companyId: string, answer: TokenAnswer): Promise<string | null> {
+  const named = Array.isArray(answer.approvedLocations) ? answer.approvedLocations.filter((l): l is string => typeof l === "string" && l !== "") : [];
+  if (named.length) return named.length === 1 ? named[0] : null;
+  const res = await fetch(`${API}/locations/search?${new URLSearchParams({ companyId, limit: "2" })}`, {
+    headers: { authorization: `Bearer ${access}`, accept: "application/json", Version: LOCATIONS_VERSION },
+    cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch(() => null);
+  if (!res?.ok) {
+    console.error("[operating/crm] agency install: no location named, and the list answered", res?.status ?? "nothing");
+    return null;
+  }
+  const list = ((await res.json().catch(() => null)) as { locations?: { id?: string }[] } | null)?.locations ?? [];
+  return list.length === 1 ? (list[0].id ?? null) : null;
+}
+
+/**
+ * An agency owner's sign in opens the whole agency. Trade it for one that opens
+ * only the location they chose, and keep nothing of the first.
+ */
+async function forOneLocation(access: string, answer: TokenAnswer): Promise<CrmInstall> {
+  const companyId = answer.companyId;
+  const locationId = companyId ? await chosenLocation(access, companyId, answer) : null;
+  if (!companyId || !locationId) {
+    // Shape only: never an ID or a token.
+    console.error("[operating/crm] agency install refused:", JSON.stringify({ company: Boolean(companyId), named: Array.isArray(answer.approvedLocations) ? answer.approvedLocations.length : null, all: answer.approveAllLocations ?? null }));
+    throw new NotOneLocation("Choose one account, not several.");
+  }
+  const res = await fetch(`${API}/oauth/location-token`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${access}`, "content-type": "application/x-www-form-urlencoded", accept: "application/json", Version: VERSION },
+    body: new URLSearchParams({ companyId, locationId }).toString(),
+    cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch(() => null);
+  if (!res) throw new OperatingError("Your CRM did not answer.");
+  const one = (await res.json().catch(() => ({}))) as TokenAnswer;
+  const tokens = asTokens(one);
+  if (!res.ok || !tokens || (one.locationId && one.locationId !== locationId)) throw new OperatingError(`The CRM would not open that one account (${res.status}).`);
+  return { ...tokens, locationId, companyId };
 }
 
 export async function exchangeCrmCode(code: string): Promise<CrmInstall> {
   const { tokens, answer } = await tokenRequest({ grant_type: "authorization_code", code, redirect_uri: CRM_CALLBACK });
-  if (answer.userType === "Company" || !answer.locationId) throw new NotOneLocation("Choose one account, not several.");
+  if (answer.userType === "Company" || !answer.locationId) return forOneLocation(tokens.access, answer);
   return { ...tokens, locationId: answer.locationId, companyId: answer.companyId ?? null };
 }
 
