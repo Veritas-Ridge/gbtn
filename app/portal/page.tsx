@@ -3,6 +3,7 @@ import { getSession, getActiveClient, sessionCan } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell, NoClientState } from "@/components/portal/ui";
 import { openIntake } from "@/lib/gut-check-intake/service";
+import { listOperating } from "@/lib/operating/service";
 import { loadFinancialItems, periodsFrom } from "@/lib/financials/source";
 import { buildScoreboard } from "@/lib/financials/scoreboard";
 import { analyze } from "@/lib/financials/analysis";
@@ -75,7 +76,7 @@ export default async function PortalHome({
   // Financials: live QuickBooks history when the client has it, else the
   // month-end uploads. Only loaded when this viewer can see financials (the
   // sessionCan check above is this page's inline gate).
-  const [finSrc, engagementHome] =
+  const [finSrc, engagementHome, systems] =
     await Promise.all([
       // Home has more on it than the numbers, so a failure here says so in place.
       canSeeFinancials
@@ -89,6 +90,8 @@ export default async function PortalHome({
             (): PortalHomeEngagement => ({ state: "unavailable", code: null })
           )
         : Promise.resolve<PortalHomeEngagement>(EMPTY_HOME_ENGAGEMENT),
+      // Only for the link to the pipeline page, so a failure just leaves it out.
+      canSeeFinancials ? listOperating(activeClient.id).catch(() => null) : Promise.resolve(null),
     ]);
 
   const periods = finSrc ? periodsFrom(finSrc) : [];
@@ -122,6 +125,13 @@ export default async function PortalHome({
             title="We're getting your Gut Check ready"
             body="Thanks for sharing your numbers. You can still connect or upload more before we talk."
             action={{ href: `/portal/get-started${q}`, label: "Add something" }}
+          />
+        ) : null}
+        {systems?.some((s) => s.provider === "gohighlevel") ? (
+          <SoftNote
+            title="Your pipeline"
+            body="New opportunities, win rate and open pipeline by month, from your CRM."
+            action={{ href: `/portal/pipeline${q}`, label: "See your pipeline" }}
           />
         ) : null}
         {/* Financials capability only: periods is empty for everyone else. */}

@@ -90,7 +90,7 @@ QBO OAuth tokens are the exception to both Vault patterns — AES-256-GCM cipher
   - All are read only: Clockify, Housecall Pro and GoHighLevel are GETs, Jobber is queries and never a mutation.
   - Housecall Pro and GoHighLevel (`housecallpro.ts`, `gohighlevel.ts`, migration 0050) have never run on a live account. Housecall Pro amounts are read as cents, which is an assumption to check on the first one. An unknown status stops the read rather than guess. This GoHighLevel read is separate from the removed sync and never touches the `ghl_*` tables.
   - ServiceTitan is left out on purpose. Its API terms want written approval for an app that serves several customers, bar keeping its content over 24 hours, and want AI use approved. Those owners upload reports instead.
-  - Jobber's refresh tokens rotate, and reusing an old one can end the connection. Go through `jobberToken()` in `service.ts`, which lets one request refresh at a time.
+  - Jobber's refresh tokens rotate, and reusing an old one can end the connection. Go through `rotatingToken()` in `service.ts`, which lets one request refresh at a time, for Jobber and the HighLevel app alike.
   - Jobber's field names came from public guides, not a live account. `plan()` checks Jobber's own schema before each pull and stops if a name is gone. `API_VERSION` in `jobber.ts` lasts at least 12 months.
   - Secrets are sealed with `QBO_TOKEN_ENC_KEY`, so rotating it disconnects these too. GBTN's Jobber app ID and secret are the platform secret `jobber`.
   - Until 0049 is run, the panel is hidden and the briefing reads the books alone.
@@ -102,6 +102,15 @@ QBO OAuth tokens are the exception to both Vault patterns — AES-256-GCM cipher
   - Client minutes count every person. Prospects start at none, because anyone can become one through the website.
   - A meeting's code is the way in. Keep `/meet/` out of analytics (`components/analytics.tsx`) and logs.
   - A Calendly booking becomes a meeting only when its location is the host's own `/meet/` link.
+- **HighLevel Marketplace app** (`lib/operating/crm-app.ts` and `crm-install.ts`, migration 0053). Anyone can install it, sign in to Vantage and see `/portal/pipeline`. It feeds the same `gohighlevel` provider and `pullGhl()` as a pasted token; `operating_connections.via` says which it is.
+  - It has never run on a live account. Addresses say `crm` because HighLevel refuses a redirect with its own name in it.
+  - An install with no signed in owner waits in `crm_pending_installs` for one hour. Finishing takes the claim cookie **and** a signed in admin of the workspace. Never match by company, location name or an email HighLevel sends.
+  - One location belongs to one workspace (unique index). Never tell anyone which other workspace has it.
+  - Read only, with one approved exception: Disconnect uninstalls the app on HighLevel's side (`oauth.write`).
+  - It is a **whitelabel** listing, so nobody outside GBTN may see the names HighLevel, GoHighLevel or GHL, or the words agency, sub-account or location, in the connect pages, the pipeline page, the Vantage panel, notices, errors or emails. Say CRM and account. Staff-only screens may use the real names, and the pasted token form is staff only once the app is saved.
+  - `CRM_APP_AI` in `lib/briefing/sources.ts` lets AI read its totals. Tyler allowed it on 2026-12-30 before HighLevel's developer terms on AI had been read. If they forbid it, set it to false and change the privacy policy and the line on `/connect/crm`.
+  - The app ID, client ID, secret and install link are the platform secret `crm_app`. An uninstall webhook empties the row and sets `disconnected_at`; `listOperating()` leaves those out unless asked.
+- **Never put `.or()` on an update that also calls `.select()`.** PostgREST applies the filter again to the changed rows, so it fails with 42703 or returns nothing. Use a compare and swap like `rotatingToken()`. `lib/ops/feed.ts` and `setUp()` in `lib/gut-check-intake/service.ts` still do this.
 - **Gut Check intake** (`lib/gut-check-intake/`, migrations 0050 and 0051). Form, then a booked review, then a prospect workspace and portal invite, then an assessment waiting under Acquire, Gut Checks (platform admins only).
   - `reconcile()` works everything out again from `crm_bookings` and `gut_check_submissions`, so repeated or late Calendly deliveries are safe. The webhook runs it in `after()`, and `/api/cron/gut-check` runs it every five minutes.
   - A prospect always gets a new workspace. Never reuse one because the company name matches, and never add a workspace to an email that already has a login: both stop for a person (`needs_person`).

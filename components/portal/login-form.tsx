@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "password" | "magic" | "reset";
@@ -21,7 +22,7 @@ export function LoginForm({
   const [error, setError] = useState<string | null>(null);
 
   const home = audience === "staff" ? "/portal/crm" : "/portal";
-  const next = redirectTo && redirectTo.startsWith("/") ? redirectTo : home;
+  const next = safeNext(redirectTo, home);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

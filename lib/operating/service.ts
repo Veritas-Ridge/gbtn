@@ -2,7 +2,8 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { seal, unseal } from "@/lib/vantage/qbo/crypto";
 import { findWorkspace, OperatingError, pullClockify } from "./clockify";
-import { ghlLocation, pullGhl } from "./gohighlevel";
+import { refreshCrm, uninstallCrm, type CrmTokens } from "./crm-app";
+import { ghlLocation, GhlRefused, pullGhl } from "./gohighlevel";
 import { housecallCompany, pullHousecall } from "./housecallpro";
 import { exchangeJobberCode, jobberAccount, pullJobber, refreshJobber, type JobberTokens } from "./jobber";
 import { refusal, type Snapshot } from "./snapshots";
@@ -20,7 +21,8 @@ export const PROVIDER_NAME: Record<OperatingProvider, string> = {
   clockify: "Clockify",
   jobber: "Jobber",
   housecallpro: "Housecall Pro",
-  gohighlevel: "GoHighLevel",
+  // Shown to people using the whitelabel app, so it can't be the real name.
+  gohighlevel: "CRM",
 };
 
 export type OperatingConnection = {
@@ -29,30 +31,41 @@ export type OperatingConnection = {
   read: Snapshot | null;
   readAt: string | null;
   lastError: string | null;
+  /** "app": signed in through the HighLevel Marketplace. "key": pasted or Jobber. */
+  via: "key" | "app";
+  /** Set when the app was uninstalled on HighLevel's side. Its tokens and totals are gone. */
+  disconnectedAt: string | null;
 };
 
 const TABLE = "operating_connections";
-const MISSING = new Set(["PGRST205", "42P01"]);
+/** The table isn't there (before 0049), or its newer columns aren't (before 0053). */
+const MISSING = new Set(["PGRST205", "42P01", "42703", "PGRST204"]);
 const table = () => createAdminClient().from(TABLE);
 
-/** Every system connected for a client, or null while migration 0049 hasn't been run. */
-export async function listOperating(clientId: string): Promise<OperatingConnection[] | null> {
-  const { data, error } = await table().select("provider, account_name, read, read_at, last_error").eq("client_id", clientId).order("provider");
+/** Every system connected for a client, or null while migrations 0049 and 0053 haven't been run. `all` adds ones uninstalled from the other side. */
+export async function listOperating(clientId: string, all = false): Promise<OperatingConnection[] | null> {
+  const query = table().select("provider, account_name, read, read_at, last_error, via, disconnected_at").eq("client_id", clientId).order("provider");
+  const { data, error } = await (all ? query : query.is("disconnected_at", null));
   if (error) {
     if (MISSING.has(error.code)) return null;
     throw new Error(`${TABLE}: ${error.message}`);
   }
-  return data.map((r) => ({ provider: r.provider, accountName: r.account_name, read: r.read, readAt: r.read_at, lastError: r.last_error }));
+  return data.map((r) => ({ provider: r.provider, accountName: r.account_name, read: r.read, readAt: r.read_at, lastError: r.last_error, via: r.via, disconnectedAt: r.disconnected_at }));
 }
+
+/** One location, one workspace. The message never says which workspace has it. */
+export class LocationTaken extends OperatingError {}
 
 async function save(clientId: string, provider: OperatingProvider, row: Record<string, unknown>) {
   const { error } = await table().upsert(
-    { client_id: clientId, provider, connected_at: new Date().toISOString(), token_lock_until: null, last_error: null, ...row },
+    // Everything the last connection left behind goes, so a pasted token never sits beside an app's.
+    { client_id: clientId, provider, connected_at: new Date().toISOString(), token_lock_until: null, last_error: null, via: "key", company_id: null, disconnected_at: null, access_token: null, access_expires_at: null, ...row },
     { onConflict: "client_id,provider" }
   );
   // 23514: the provider list in the database is still 0049's.
   if (error?.code === "23514") throw new OperatingError(`${PROVIDER_NAME[provider]} isn't switched on yet: migration 0050 has to be run first.`);
-  if (error) throw new OperatingError(MISSING.has(error.code) ? "The database isn't ready for this yet: migration 0049 has to be run first." : "The connection could not be saved.");
+  if (error?.code === "23505") throw new LocationTaken("That account is already connected to another workspace, so nothing was changed.");
+  if (error) throw new OperatingError(MISSING.has(error.code) ? "The database isn't ready for this yet: migrations 0049 and 0053 have to be run first." : "The connection could not be saved.");
 }
 
 /** A different account's history must never sit under this one's name. */
@@ -110,72 +123,164 @@ export async function connectJobber(clientId: string, code: string, userId: stri
   });
 }
 
-export async function disconnectOperating(clientId: string, provider: OperatingProvider): Promise<void> {
-  const { error } = await table().delete().eq("client_id", clientId).eq("provider", provider);
-  if (error) throw new OperatingError("The connection could not be removed.");
+/** Which workspace has a location now, or null. For checks only: never show it to someone who can't open it. */
+export async function locationHolder(locationId: string): Promise<string | null> {
+  const { data, error } = await table().select("client_id").eq("provider", "gohighlevel").eq("account_id", locationId).is("disconnected_at", null).maybeSingle();
+  if (error) throw new OperatingError("The connection could not be checked.");
+  return (data?.client_id as string | undefined) ?? null;
 }
 
-const sealed = (t: JobberTokens) => ({ secret: seal(t.refresh), access_token: seal(t.access), access_expires_at: t.expiresAt });
+export type CrmConnection = { locationId: string; locationName: string | null; companyId: string | null; secret: string; accessToken: string; accessExpiresAt: string };
+
+/** Attach a location that signed in through the Marketplace app. The tokens arrive already sealed. */
+export async function connectCrm(clientId: string, c: CrmConnection, userId: string): Promise<void> {
+  const { data: have, error } = await table().select("account_id, disconnected_at").eq("client_id", clientId).eq("provider", "gohighlevel").maybeSingle();
+  if (error) throw new OperatingError(MISSING.has(error.code) ? "The database isn't ready for this yet: migration 0053 has to be run first." : "The connection could not be checked.");
+  if (have && !have.disconnected_at && have.account_id !== c.locationId) {
+    throw new OperatingError("This workspace already has a different account connected. Disconnect that one in Vantage first.");
+  }
+  const keep = Boolean(have && !have.disconnected_at);
+  await save(clientId, "gohighlevel", {
+    via: "app",
+    account_id: c.locationId,
+    account_name: c.locationName,
+    company_id: c.companyId,
+    secret: c.secret,
+    access_token: c.accessToken,
+    access_expires_at: c.accessExpiresAt,
+    connected_by: userId,
+    ...(keep ? {} : { read: null, read_at: null }),
+  });
+}
 
 /**
- * A working Jobber access token. Jobber's refresh tokens rotate, and using an old
+ * HighLevel says the app was uninstalled. Deletes the tokens and totals and stops
+ * the reads. Doing it twice changes nothing. A pasted token isn't the app's, so it
+ * is left alone. `at` keeps a late delivery from undoing a newer install.
+ */
+export async function crmUninstalled(u: { locationId: string | null; companyId: string | null; at: string | null }): Promise<number> {
+  const now = new Date().toISOString();
+  let q = table()
+    .update({ secret: null, access_token: null, access_expires_at: null, token_lock_until: null, read: null, read_at: null, last_error: null, disconnected_at: now })
+    .eq("provider", "gohighlevel")
+    .eq("via", "app")
+    .is("disconnected_at", null);
+  q = u.locationId ? q.eq("account_id", u.locationId) : q.eq("company_id", u.companyId ?? "");
+  if (u.at) q = q.lte("connected_at", u.at);
+  const { data, error } = await q.select("client_id");
+  if (error) throw new Error(`${TABLE}: ${error.message}`);
+  return data.length;
+}
+
+/**
+ * Remove a connection here and, for the Marketplace app, on HighLevel's side too.
+ * Ours always goes. False means HighLevel still lists the app.
+ */
+export async function disconnectOperating(clientId: string, provider: OperatingProvider): Promise<boolean> {
+  let removed = true;
+  if (provider === "gohighlevel") {
+    const { data } = await table().select("via, account_id, disconnected_at").eq("client_id", clientId).eq("provider", provider).maybeSingle();
+    if (data?.via === "app" && !data.disconnected_at) {
+      removed = await rotatingToken(clientId, "gohighlevel")(false).then((t) => uninstallCrm(t, data.account_id), () => false);
+    }
+  }
+  const { error } = await table().delete().eq("client_id", clientId).eq("provider", provider);
+  if (error) throw new OperatingError("The connection could not be removed.");
+  return removed;
+}
+
+export const sealed = (t: JobberTokens | CrmTokens) => ({ secret: seal(t.refresh), access_token: seal(t.access), access_expires_at: t.expiresAt });
+
+const REFRESH = { jobber: refreshJobber, gohighlevel: refreshCrm } as const;
+
+/**
+ * A working access token for a system whose refresh tokens rotate. Using an old
  * one can end the connection, so only the request holding the lock refreshes and
  * everyone else waits for what it saved.
  */
-function jobberToken(clientId: string) {
+function rotatingToken(clientId: string, provider: keyof typeof REFRESH) {
+  const name = PROVIDER_NAME[provider];
   let stale: string | null = null;
   let last: string | null = null;
-  const row = () => table().select("secret, access_token, access_expires_at").eq("client_id", clientId).eq("provider", "jobber").maybeSingle();
+  const row = () => table().select("secret, access_token, access_expires_at, token_lock_until").eq("client_id", clientId).eq("provider", provider).maybeSingle();
 
   return async (force: boolean): Promise<string> => {
     // Forced after a 401: the token just used is no good, whatever its expiry says.
     if (force) stale = last;
     for (let tries = 0; tries < 20; tries++) {
       const { data, error } = await row();
-      if (error || !data) throw new OperatingError("Jobber is no longer connected.");
+      if (error || !data?.secret) throw new OperatingError(`${name} is no longer connected.`);
       const access = data.access_token ? unseal(data.access_token) : null;
       if (access && access !== stale && Date.parse(data.access_expires_at ?? "") > Date.now() + 120_000) return (last = access);
 
-      const nowIso = new Date().toISOString();
-      const { data: claimed, error: lockError } = await table()
+      // Take the lock only if it's still exactly as just read. An .or() filter can't
+      // do this: on an update that returns rows, Supabase applies it again to the
+      // rows after the change, so it fails or finds nothing.
+      const held = data.token_lock_until as string | null;
+      if (held && Date.parse(held) > Date.now()) {
+        await new Promise((r) => setTimeout(r, 1000));
+        continue;
+      }
+      const claim = table()
         .update({ token_lock_until: new Date(Date.now() + 60_000).toISOString() })
         .eq("client_id", clientId)
-        .eq("provider", "jobber")
-        .eq("secret", data.secret)
-        .or(`token_lock_until.is.null,token_lock_until.lt.${nowIso}`)
-        .select("provider");
-      if (lockError) throw new OperatingError("The Jobber sign-in could not be refreshed.");
+        .eq("provider", provider)
+        .eq("secret", data.secret);
+      const { data: claimed, error: lockError } = await (held ? claim.eq("token_lock_until", held) : claim.is("token_lock_until", null)).select("provider");
+      if (lockError) throw new OperatingError(`The ${name} sign-in could not be refreshed.`);
       if (!claimed?.length) {
         await new Promise((r) => setTimeout(r, 1000));
         continue;
       }
       try {
-        const t = await refreshJobber(unseal(data.secret));
-        const { error: saveError } = await table()
+        const t = await REFRESH[provider](unseal(data.secret));
+        // Only over the sign-in it came from: one that was disconnected or replaced meanwhile stays that way.
+        const { data: saved, error: saveError } = await table()
           .update({ ...sealed(t), token_lock_until: null })
           .eq("client_id", clientId)
-          .eq("provider", "jobber");
-        if (saveError) throw new OperatingError("Jobber's new sign-in could not be saved. Connect Jobber again.");
+          .eq("provider", provider)
+          .eq("secret", data.secret)
+          .select("provider");
+        if (saveError) throw new OperatingError(`${name}'s new sign-in could not be saved. Connect ${name} again.`);
+        if (!saved.length) throw new OperatingError(`${name} is no longer connected.`);
         return (last = t.access);
       } catch (e) {
-        await table().update({ token_lock_until: null }).eq("client_id", clientId).eq("provider", "jobber");
+        await table().update({ token_lock_until: null }).eq("client_id", clientId).eq("provider", provider).eq("secret", data.secret);
         throw e;
       }
     }
-    throw new OperatingError("Jobber's sign-in is being refreshed elsewhere. Try again in a minute.");
+    throw new OperatingError(`${name}'s sign-in is being refreshed elsewhere. Try again in a minute.`);
   };
 }
 
-function pull(clientId: string, provider: OperatingProvider, row: { account_id: string | null; secret: string }, deadline: number): Promise<Snapshot> {
+/** The app's token, with one refresh if HighLevel turns the first one away. */
+async function pullCrm(clientId: string, locationId: string, deadline: number): Promise<Snapshot> {
+  const token = rotatingToken(clientId, "gohighlevel");
+  try {
+    return await pullGhl(await token(false), locationId, deadline);
+  } catch (e) {
+    if (!(e instanceof GhlRefused)) throw e;
+  }
+  try {
+    return await pullGhl(await token(true), locationId, deadline);
+  } catch (e) {
+    if (e instanceof GhlRefused) throw new OperatingError("Your CRM no longer accepts this connection. Connect it again.");
+    throw e;
+  }
+}
+
+type Row = { account_id: string | null; secret: string; via: "key" | "app" };
+
+function pull(clientId: string, provider: OperatingProvider, row: Row, deadline: number): Promise<Snapshot> {
   switch (provider) {
     case "clockify":
       return pullClockify(unseal(row.secret), row.account_id ?? "");
     case "jobber":
-      return pullJobber(jobberToken(clientId), deadline);
+      return pullJobber(rotatingToken(clientId, "jobber"), deadline);
     case "housecallpro":
       return pullHousecall(unseal(row.secret), deadline);
     case "gohighlevel":
-      return pullGhl(unseal(row.secret), row.account_id ?? "", deadline);
+      return row.via === "app" ? pullCrm(clientId, row.account_id ?? "", deadline) : pullGhl(unseal(row.secret), row.account_id ?? "", deadline);
   }
 }
 
@@ -183,7 +288,7 @@ export type SyncResult = { ok: boolean; message: string };
 
 /** Read the system again. A failed or short pull leaves the last good read showing. */
 export async function syncOperating(clientId: string, provider: OperatingProvider, deadline = Date.now() + 200_000): Promise<SyncResult> {
-  const { data: row, error } = await table().select("account_id, secret, read").eq("client_id", clientId).eq("provider", provider).maybeSingle();
+  const { data: row, error } = await table().select("account_id, secret, read, via, connected_at").eq("client_id", clientId).eq("provider", provider).is("disconnected_at", null).maybeSingle();
   if (error || !row) return { ok: false, message: `${PROVIDER_NAME[provider]} isn't connected.` };
 
   const at = new Date().toISOString();
@@ -201,14 +306,22 @@ export async function syncOperating(clientId: string, provider: OperatingProvide
     update = { last_error: message };
     result = { ok: false, message };
   }
-  const { error: saveError } = await table().update({ ...update, last_attempt_at: at }).eq("client_id", clientId).eq("provider", provider);
+  // Not over a connection that was removed or replaced while this was reading.
+  const { data: saved, error: saveError } = await table()
+    .update({ ...update, last_attempt_at: at })
+    .eq("client_id", clientId)
+    .eq("provider", provider)
+    .eq("connected_at", row.connected_at)
+    .is("disconnected_at", null)
+    .select("provider");
+  if (!saveError && !saved.length) return { ok: false, message: `${PROVIDER_NAME[provider]} was disconnected during the refresh.` };
   if (saveError) return { ok: false, message: "The refresh ran but could not be saved." };
   return result;
 }
 
 /** Every connection, for the nightly run. */
 export async function allOperating(): Promise<{ clientId: string; client: string; provider: OperatingProvider }[]> {
-  const { data, error } = await table().select("client_id, provider, clients!inner(name)");
+  const { data, error } = await table().select("client_id, provider, clients!inner(name)").is("disconnected_at", null);
   if (error) {
     if (MISSING.has(error.code)) return [];
     throw new Error(`${TABLE}: ${error.message}`);
