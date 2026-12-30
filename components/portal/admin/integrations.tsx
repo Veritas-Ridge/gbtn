@@ -236,7 +236,7 @@ function CrmCard({ info }: { info: KeyInfo & { callback: string; webhook: string
         <input aria-label="HighLevel app ID" name="appId" autoComplete="off" placeholder="App ID" className="field w-60 max-w-full" />
         <input aria-label="HighLevel client ID" name="clientId" autoComplete="off" placeholder="Client ID" className="field w-60 max-w-full" />
         <input aria-label="HighLevel client secret" type="password" name="clientSecret" autoComplete="off" placeholder="Client secret" className="field w-60 max-w-full" />
-        <input aria-label="HighLevel install link" name="installUrl" autoComplete="off" placeholder="Whitelabel install link, from Advanced Settings, Auth" className="field w-full" />
+        <input aria-label="HighLevel install link" name="installUrl" autoComplete="off" placeholder="Install link, from Credentials" className="field w-full" />
         <button type="submit" disabled={pending} className="btn btn-secondary">
           {pending ? "Saving…" : saved ? "Replace app" : "Save app"}
         </button>
