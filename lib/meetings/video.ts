@@ -27,6 +27,27 @@ export async function videoReady(): Promise<boolean> {
   return Boolean(c?.apiKeySid && c.apiKeySecret);
 }
 
+/** Twilio refused the API key, so nothing works until an admin fixes it. */
+export class VideoKeyError extends Error {}
+
+/** Asks Twilio whether a key works for Video, before it's saved. */
+export async function keyProblem(sid: string, secret: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${API}/Rooms?PageSize=1`, {
+      headers: { Authorization: `Basic ${Buffer.from(`${sid}:${secret}`).toString("base64")}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) return null;
+    if (res.status === 401 || res.status === 403) {
+      return "Twilio didn't accept that API key. Make a new Standard key in the US1 region and paste its SID and secret.";
+    }
+  } catch {
+    // Falls through: no answer is no proof.
+  }
+  return "Couldn't check the API key with Twilio. Try again in a minute.";
+}
+
 async function call<T>(path: string, form?: Record<string, string>): Promise<{ status: number; body: T | null }> {
   const c = await config();
   const res = await fetch(`${API}${path}`, {
@@ -42,7 +63,8 @@ async function call<T>(path: string, form?: Record<string, string>): Promise<{ s
   const body = (await res.json().catch(() => null)) as T | null;
   if (!res.ok && res.status !== 404) {
     const code = (body as { code?: number } | null)?.code;
-    throw new Error(`Twilio Video ${res.status}${code ? ` (${code})` : ""}`);
+    const what = `Twilio Video ${res.status}${code ? ` (${code})` : ""}`;
+    throw res.status === 401 || res.status === 403 ? new VideoKeyError(what) : new Error(what);
   }
   return { status: res.status, body: res.ok ? body : null };
 }

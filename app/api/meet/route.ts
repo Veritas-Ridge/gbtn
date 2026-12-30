@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { assertSameOrigin } from "@/lib/esign/request-context";
 import { admit, deny, endForAll, hostFrom, knock, MeetingError, remove, roomState, saveLines } from "@/lib/meetings/service";
 import { CODE_RE, MAX_NAME } from "@/lib/meetings/types";
+import { VideoKeyError } from "@/lib/meetings/video";
 
 // Everything a meeting page asks the server for. Guests have no login, so the
 // gate is the meeting code (to knock) and then the pass handed back (for the
@@ -49,6 +50,7 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof MeetingError) return say(e.message, 409);
     console.error("[meet]", input.op, e instanceof Error ? e.message : "failed");
+    if (e instanceof VideoKeyError) return say("Video isn't connected. GBTN needs to check its Twilio API key.", 503);
     return say("That didn't work. Try again.", 500);
   }
 }

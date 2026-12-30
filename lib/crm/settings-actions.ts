@@ -5,6 +5,7 @@ import { assertAdmin } from "@/lib/auth";
 import { readPlatformJson, storePlatformJson } from "@/lib/integrations/platform-secrets";
 import { connectCalendly, disconnectCalendly } from "./calendly";
 import type { MicrosoftConfig } from "./mail/microsoft";
+import { keyProblem } from "@/lib/meetings/video";
 import type { TwilioConfig } from "./twilio";
 import type { ActionResult } from "./types";
 
@@ -31,6 +32,13 @@ export async function saveTwilioConfig(input: Partial<TwilioConfig>): Promise<Ac
     }
     if (merged.apiKeySid && !/^SK[0-9a-f]{32}$/i.test(merged.apiKeySid)) {
       return { ok: false, error: "The API key SID starts with SK and is 34 characters." };
+    }
+    if (/^(SK|AC)[0-9a-f]{32}$/i.test(merged.apiKeySecret ?? "")) {
+      return { ok: false, error: "That's a SID, not the API key secret. Twilio shows the secret once, when you make the key." };
+    }
+    if (merged.apiKeySid && (input.apiKeySid?.trim() || input.apiKeySecret?.trim())) {
+      const problem = await keyProblem(merged.apiKeySid, merged.apiKeySecret);
+      if (problem) return { ok: false, error: problem };
     }
     await storePlatformJson("twilio", merged);
     revalidatePath("/portal/crm/settings");

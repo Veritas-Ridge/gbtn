@@ -242,16 +242,21 @@ export async function deleteRecord(m: Meeting): Promise<void> {
 /** This person's lasting link, made the first time it's asked for. Staff only. */
 export async function myRoomCode(session: SessionContext): Promise<string> {
   if (!session.isStaff) throw new MeetingError("You don't have access to this.");
-  const mine = () => db().from("meeting_rooms").select("code").eq("user_id", session.user.id).maybeSingle();
-  const found = loaded("your link", await mine()).data;
+  const rooms = () => db().from("meeting_rooms");
+  const found = loaded("your link", await rooms().select("code").eq("user_id", session.user.id).maybeSingle()).data;
   if (found) return found.code as string;
-  loaded(
+  const made = loaded(
     "your link",
-    await db()
-      .from("meeting_rooms")
+    await rooms()
       .upsert({ user_id: session.user.id, code: newCode() }, { onConflict: "user_id", ignoreDuplicates: true })
-  );
-  return loaded("your link", await mine()).data!.code as string;
+      .select("code")
+      .maybeSingle()
+  ).data;
+  if (made) return made.code as string;
+  // Another tab made it first. The columns differ from the read above on
+  // purpose: while a page renders, React answers a repeated GET from memory.
+  const { data } = loaded("your link", await rooms().select("code, user_id").eq("user_id", session.user.id).single());
+  return data!.code as string;
 }
 
 export async function nameOf(userId: string | null): Promise<string | null> {

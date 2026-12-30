@@ -58,10 +58,10 @@ export function TwilioForm({ configured }: { configured: boolean }) {
           </Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="API key SID" hint="Runs video meetings. Make it in the US1 region.">
+          <Field label="API key SID" hint="Runs video meetings. Make a Standard key in the US1 region.">
             <TextInput value={f.apiKeySid} onChange={set("apiKeySid")} placeholder="SK…" />
           </Field>
-          <Field label="API key secret" hint="Twilio shows it once, when you make the key.">
+          <Field label="API key secret" hint="Not the SID. Twilio shows it once, when you make the key.">
             <TextInput type="password" value={f.apiKeySecret} onChange={set("apiKeySecret")} placeholder="••••••••" />
           </Field>
         </div>
