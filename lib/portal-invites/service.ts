@@ -21,7 +21,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export type PortalLogin = { userId: string; name: string; email: string; role: ClientRole; lastSignIn: string | null };
 export type PendingInvite = { id: string; name: string; email: string; role: ClientRole; expiresAt: string; expired: boolean };
 
-async function findUserByEmail(db: DB, email: string) {
+export async function findUserByEmail(db: DB, email: string) {
   for (let page = 1; ; page++) {
     const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) throw new Error("Couldn't check for an existing login.");
@@ -60,7 +60,11 @@ export type InviteResult =
   | { kind: "invited"; url: string; emailed: boolean };
 
 export async function createInvite(db: DB, input: {
-  clientId: string; email: string; fullName: string; role: ClientRole; crmContactId: string | null; actorId: string;
+  clientId: string; email: string; fullName: string; role: ClientRole; crmContactId: string | null;
+  /** Null when the Gut Check flow sends it and nobody at GBTN pressed a button. */
+  actorId: string | null;
+  /** Replaces the usual client portal wording. bodyHtml must already be escaped. */
+  copy?: { subject: string; bodyHtml: string; ctaLabel: string };
 }): Promise<InviteResult> {
   const { data: client, error } = await db.from("clients").select("id, name").eq("id", input.clientId).maybeSingle();
   if (error || !client) throw new Error("Client workspace not found.");
@@ -89,11 +93,11 @@ export async function createInvite(db: DB, input: {
   const url = `${site()}/welcome/${token}`;
   const sent = await sendEmail({
     to: input.email,
-    subject: "Your Growth by the Numbers client portal",
+    subject: input.copy?.subject ?? "Your Growth by the Numbers client portal",
     html: emailLayout({
       heading: `Welcome, ${esc(input.fullName.split(" ")[0] || input.fullName)}`,
-      bodyHtml: `Your client portal for <strong>${esc(client.name as string)}</strong> is ready. It's where you'll find your numbers, your documents and what we need from you to get started. Choose a password to sign in.`,
-      ctaLabel: "Set up your login",
+      bodyHtml: input.copy?.bodyHtml ?? `Your client portal for <strong>${esc(client.name as string)}</strong> is ready. It's where you'll find your numbers, your documents and what we need from you to get started. Choose a password to sign in.`,
+      ctaLabel: input.copy?.ctaLabel ?? "Set up your login",
       ctaUrl: url,
       footnote: `This link works for ${INVITE_DAYS} days and is only for you. If you weren't expecting it, you can ignore this email.`,
     }),

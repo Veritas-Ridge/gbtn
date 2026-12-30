@@ -412,10 +412,16 @@ export type ReadoutInputs = {
   history: Awaited<ReturnType<typeof loadHistory>>;
   mappings: Map<string, ApprovedMapping>;
   names: Map<string, string>;
+  /** Mappings used that nobody has approved. Always 0 unless `draft` was asked for. */
+  unreviewed: number;
 };
 
-/** Stored history and APPROVED mappings for a client's current QuickBooks company. */
-export async function getReadoutInputs(clientId: string): Promise<ReadoutInputs | null> {
+/**
+ * Stored history and APPROVED mappings for a client's current QuickBooks company.
+ * `draft` adds the suggestions nobody has approved yet. It is only for the staff
+ * draft of a Gut Check, which says so on the page. Never show it to a client.
+ */
+export async function getReadoutInputs(clientId: string, opts: { draft?: boolean } = {}): Promise<ReadoutInputs | null> {
   const conn = await getConnectionSummary(clientId);
   if (!conn || !conn.historySyncedAt) return null;
   const db = createAdminClient();
@@ -423,10 +429,10 @@ export async function getReadoutInputs(clientId: string): Promise<ReadoutInputs 
     loadHistory(clientId, conn.realmId),
     db
       .from("vantage_account_mappings")
-      .select("qbo_account_id, standard_account, service_line")
+      .select("qbo_account_id, standard_account, service_line, status")
       .eq("client_id", clientId)
       .eq("realm_id", conn.realmId)
-      .eq("status", "approved"),
+      .in("status", opts.draft ? ["approved", "suggested"] : ["approved"]),
     db
       .from("vantage_qbo_accounts")
       .select("qbo_account_id, name, fully_qualified_name, account_type")
@@ -448,7 +454,7 @@ export async function getReadoutInputs(clientId: string): Promise<ReadoutInputs 
   const names = new Map<string, string>(
     (accounts ?? []).map((a) => [a.qbo_account_id as string, ((a.fully_qualified_name as string) || (a.name as string)) ?? ""])
   );
-  return { history, mappings, names };
+  return { history, mappings, names, unreviewed: (maps ?? []).filter((m) => m.status !== "approved").length };
 }
 
 /**

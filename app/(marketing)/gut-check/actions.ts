@@ -17,8 +17,10 @@ import {
   valuesOf,
   labelOf,
 } from "@/lib/gut-check";
+import { reviewCalendar } from "@/lib/site";
 
-export type GutCheckState = { ok?: boolean; error?: string };
+/** `booking` fills in the review calendar, so the booking matches this submission. */
+export type GutCheckState = { ok?: boolean; error?: string; booking?: { name: string; email: string } };
 
 // Blank optional fields arrive as "", which should read as "not answered".
 const optText = (max: number) =>
@@ -244,8 +246,11 @@ export async function submitGutCheckAction(
       bodyHtml: `
         <p style="margin:0 0 12px">Hi ${esc(first)},</p>
         <p style="margin:0 0 12px">Thanks for sending in ${esc(d.businessName)}. We read every submission ourselves.</p>
-        <p style="margin:0 0 12px">Next step: we'll reach out with a secure way to share your P&amp;L and balance sheet so we can build your snapshot across the four pillars: Attract, Book, Convert, Deliver.</p>
+        <p style="margin:0 0 12px">Next step: pick a time for your free 30 minute review. If you just booked one, you're set.</p>
+        <p style="margin:0 0 12px">Once it's booked we'll email you a private login where you can connect your books and systems or upload files. That's how we build your snapshot across the four pillars: Attract, Book, Convert, Deliver.</p>
         <p style="margin:0">Nothing goes on the show without your sign off on a separate guest release. You picked: <strong>${esc(labelOf(FEATURE_PREFERENCES, d.featurePreference))}</strong>. You can change that any time by replying to this email.</p>`,
+      ctaLabel: "Book my review",
+      ctaUrl: esc(reviewCalendar(d.name, d.email)),
       footnote: `${GUT_CHECK.name} submission confirmation.`,
     }),
   });
@@ -253,5 +258,5 @@ export async function submitGutCheckAction(
     console.error("[gut-check] owner confirmation failed:", confirmed.error);
   }
 
-  return { ok: true };
+  return { ok: true, booking: { name: d.name, email: d.email } };
 }

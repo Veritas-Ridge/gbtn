@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "How Growth by the Numbers collects, uses, and protects your information, including our SMS/text messaging practices and consent.",
 };
 
-const UPDATED = "December 24, 2026";
+const UPDATED = "December 30, 2026";
 
 /** A section heading + body wrapper for the legal prose. */
 function Clause({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -166,7 +166,9 @@ export default function PrivacyPage() {
               When you submit your business for {GUT_CHECK.name}, we collect your answers to the
               submission form (contact details, revenue band, how you attract, book, convert, and
               deliver work, and your goals) and, if you share them, your financial statements or
-              read-only connections to your systems. We use this to prepare your snapshot, decide
+              read-only connections to your systems. If you book a review, we set up a private portal
+              login for you to share them. We use this to prepare your snapshot, with help from
+              artificial intelligence and always reviewed by a person before you see it, decide
               whether to feature your business, and follow up with you. Submitting does not put you on
               the show.
             </p>
@@ -206,7 +208,8 @@ export default function PrivacyPage() {
               instructions and only to provide their service to us — never for their own marketing.
               These include providers for website hosting, database and authentication, email
               delivery, telephony and SMS, customer-relationship management, analytics, accounting, and
-              artificial intelligence, which helps us sort the messages sent through our contact form.
+              artificial intelligence, which helps us sort the messages sent through our contact form
+              and draft financial summaries for our team to review, including your {GUT_CHECK.name}.
               Each is bound by its own privacy and security obligations.
             </p>
           </Clause>

@@ -2,7 +2,7 @@ import "server-only";
 import { listOrderLines } from "@/lib/ops/service";
 import { fmtDate } from "@/lib/ops/format";
 import type { FpaRawItem } from "@/lib/financials/fpa";
-import { listOperating } from "@/lib/operating/service";
+import { listOperating, PROVIDER_NAME } from "@/lib/operating/service";
 import { phoenixMonth } from "@/lib/operating/snapshots";
 import { buildBridge, financialMonths } from "./bridge";
 import { readOrders, type OperatingRead } from "./operating";
@@ -25,18 +25,19 @@ const orders: Adapter = async (clientId, fin) => {
   return [readOrders(bridge, "RFMS orders", bridge.asOf ? fmtDate(bridge.asOf) : null)];
 };
 
-/** Clockify and Jobber, connected on the Vantage page and read every night. */
-const connected: Adapter = async (clientId, fin) => {
+/** Every system connected on the Vantage page. `revenue` is the books' revenue by month, "2026-11" to dollars. */
+export async function readConnected(clientId: string, revenue: Map<string, number>): Promise<OperatingRead[]> {
   const systems = (await listOperating(clientId)) ?? [];
-  if (systems.length === 0) return [];
-  const revenue = new Map(financialMonths(fin).flatMap((m) => (m.recognized == null ? [] : [[m.ym, m.recognized] as const])));
   return systems.flatMap((s) => {
     if (!s.read || !s.readAt) return [];
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Phoenix" }).format(new Date(s.readAt));
     // "Full month" is judged on the day it was read, not today.
-    return readSnapshot(s.read, fmtDate(day), revenue, phoenixMonth(s.readAt)) ?? [];
+    return readSnapshot(PROVIDER_NAME[s.provider], s.read, fmtDate(day), revenue, phoenixMonth(s.readAt)) ?? [];
   });
-};
+}
+
+const connected: Adapter = (clientId, fin) =>
+  readConnected(clientId, new Map(financialMonths(fin).flatMap((m) => (m.recognized == null ? [] : [[m.ym, m.recognized] as const]))));
 
 const ADAPTERS: Adapter[] = [orders, connected];
 

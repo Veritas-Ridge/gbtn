@@ -5,7 +5,8 @@ import type { OperatingChart as Chart } from "@/lib/briefing/operating";
 import { MUTED, NAVY, STEEL, TAUPE, Panel, moneyFmt, short, thousands, tipStyle } from "./chart-bits";
 
 const COLORS = [NAVY, STEEL, TAUPE];
-const hours = (v: unknown) => `${(Number(v) || 0).toLocaleString("en-US")} hours`;
+const plain = (v: unknown) => (Number(v) || 0).toLocaleString("en-US");
+const hours = (v: unknown) => `${plain(v)} hours`;
 
 /** Any operating system's months, as up to three plain bars. */
 export function OperatingChart({ chart }: { chart: Chart }) {
@@ -17,7 +18,7 @@ export function OperatingChart({ chart }: { chart: Chart }) {
             <CartesianGrid strokeDasharray="3 3" stroke="#eee7db" vertical={false} />
             <XAxis dataKey="label" tickFormatter={short} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} />
             <YAxis tickFormatter={chart.unit === "money" ? thousands : undefined} tick={{ fontSize: 12, fill: MUTED }} axisLine={false} tickLine={false} width={48} />
-            <Tooltip contentStyle={tipStyle} formatter={chart.unit === "money" ? moneyFmt : hours} />
+            <Tooltip contentStyle={tipStyle} formatter={chart.unit === "money" ? moneyFmt : chart.unit === "hours" ? hours : plain} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             {chart.series.map((s, i) => (
               <Bar key={s.key} dataKey={s.key} name={s.name} stackId={chart.stacked ? "all" : undefined} fill={COLORS[i]} maxBarSize={34} />

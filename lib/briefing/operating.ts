@@ -16,7 +16,7 @@ export type OperatingSignal = { label: string; value: string; sub?: string; tone
 export type OperatingChart = {
   title: string;
   caption: string;
-  unit: "hours" | "money";
+  unit: "hours" | "money" | "count";
   stacked: boolean;
   series: { key: "a" | "b" | "c"; name: string }[];
   rows: { label: string; a: number; b: number; c?: number }[];

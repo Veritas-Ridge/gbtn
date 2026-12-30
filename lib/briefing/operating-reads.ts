@@ -1,7 +1,7 @@
-// Turns a Clockify or Jobber snapshot into the briefing's one operating shape.
+// Turns a connected system's snapshot into the briefing's one operating shape.
 // Pure. Only full months are compared: a month still running always looks slow.
 
-import type { Snapshot, HoursSnapshot, JobsSnapshot } from "@/lib/operating/snapshots";
+import type { Snapshot, HoursSnapshot, JobsSnapshot, LeadsSnapshot } from "@/lib/operating/snapshots";
 import { money, percent } from "@/lib/financials/metrics";
 import type { OperatingRead } from "./operating";
 
@@ -15,9 +15,10 @@ const change = (now: number, then: number) => (then > 0 ? ((now - then) / then) 
 /** Below this a month's hours are people still starting to log time, not the firm's output. */
 const MIN_HOURS = 40;
 
-/** `revenue` is the books' revenue by month, "2026-11" to dollars. */
-export function readSnapshot(s: Snapshot, asOf: string | null, revenue: Map<string, number>, thisMonth: string): OperatingRead | null {
-  return s.kind === "hours" ? readHours(s, asOf, revenue, thisMonth) : readJobs(s, asOf, revenue, thisMonth);
+/** `name` is the system's own name. `revenue` is the books' revenue by month, "2026-11" to dollars. */
+export function readSnapshot(name: string, s: Snapshot, asOf: string | null, revenue: Map<string, number>, thisMonth: string): OperatingRead | null {
+  if (s.kind === "hours") return readHours(s, asOf, revenue, thisMonth);
+  return s.kind === "jobs" ? readJobs(name, s, asOf, revenue, thisMonth) : readLeads(name, s, asOf, thisMonth);
 }
 
 function readHours(s: HoursSnapshot, asOf: string | null, revenue: Map<string, number>, thisMonth: string): OperatingRead | null {
@@ -91,7 +92,7 @@ function readHours(s: HoursSnapshot, asOf: string | null, revenue: Map<string, n
   };
 }
 
-function readJobs(s: JobsSnapshot, asOf: string | null, revenue: Map<string, number>, thisMonth: string): OperatingRead | null {
+function readJobs(name: string, s: JobsSnapshot, asOf: string | null, revenue: Map<string, number>, thisMonth: string): OperatingRead | null {
   const full = s.months.filter((m) => m.ym < thisMonth);
   const first = full.findIndex((m) => m.quotes > 0 || m.completed > 0);
   const months = first < 0 ? [] : full.slice(first);
@@ -109,7 +110,7 @@ function readJobs(s: JobsSnapshot, asOf: string | null, revenue: Map<string, num
   if (s.waiting.count > 0) reads.push(`${count(s.waiting.count, "quote")} worth ${money(s.waiting.value)} ${s.waiting.count === 1 ? "is" : "are"} still waiting on a customer.`);
 
   return {
-    source: "Jobber",
+    source: name,
     asOf,
     signals: [
       { label: "Quotes won", value: winRate == null ? "Not available" : percent(winRate, 0), sub: winRate == null ? undefined : `${n0(won)} of ${n0(quotes)}, ${span}`, tone: "plain" },
@@ -122,7 +123,7 @@ function readJobs(s: JobsSnapshot, asOf: string | null, revenue: Map<string, num
       `${label(last.ym)}: ${count(last.completed, "job")} finished, worth ${money(last.completedValue)}${booked == null ? "" : `, against ${money(booked)} of revenue in the books. The two differ because work is invoiced at other times`}.`,
       winRate == null ? "Win rate is not available." : `Quotes written ${span}: ${n0(quotes)} worth ${money(sum(recent, (m) => m.quoted))}; ${n0(won)} won so far, worth ${money(sum(recent, (m) => m.wonValue))}. Newer quotes may still be won.`,
       `Quotes waiting on a customer: ${n0(s.waiting.count)} worth ${money(s.waiting.value)}.`,
-      `Open jobs: ${n0(s.open.count)} worth ${money(s.open.value)}. Repeating contracts are counted at the total Jobber shows for them.`,
+      `Open jobs: ${n0(s.open.count)} worth ${money(s.open.value)}. Repeating contracts are counted at the total ${name} shows for them.`,
     ],
     orders: null,
     chart: {
@@ -133,6 +134,54 @@ function readJobs(s: JobsSnapshot, asOf: string | null, revenue: Map<string, num
       series: [{ key: "a", name: "Quoted" }, { key: "b", name: "Won so far" }, { key: "c", name: "Finished" }],
       rows: months.map((m) => ({ label: label(m.ym), a: m.quoted, b: m.wonValue, c: m.completedValue })),
       note: "Quoted and won are by the month the quote was written, so recent months can still rise. Finished is by the day the job was completed.",
+    },
+  };
+}
+
+function readLeads(name: string, s: LeadsSnapshot, asOf: string | null, thisMonth: string): OperatingRead | null {
+  const full = s.months.filter((m) => m.ym < thisMonth);
+  const first = full.findIndex((m) => m.leads > 0);
+  const months = first < 0 ? [] : full.slice(first);
+  const last = months.at(-1);
+  if (!last) return null;
+  const recent = months.slice(-3);
+  const span = recent.length === 1 ? label(last.ym) : `${label(recent[0].ym)} to ${label(last.ym)}`;
+  const leads = sum(recent, (m) => m.leads);
+  const won = sum(recent, (m) => m.won);
+  const lost = sum(recent, (m) => m.lost);
+  const winRate = leads > 0 ? (won / leads) * 100 : null;
+
+  const reads = [`${count(last.leads, "opportunity", "opportunities")} came in during ${label(last.ym)}.`];
+  if (winRate != null) reads.push(`Of the ${n0(leads)} from ${span}, ${percent(winRate, 0)} are marked won so far.`);
+  if (s.open.count > 0) reads.push(`${count(s.open.count, "opportunity is", "opportunities are")} still open, worth ${money(s.open.value)}.`);
+
+  return {
+    source: name,
+    asOf,
+    signals: [
+      { label: "New opportunities", value: n0(last.leads), sub: label(last.ym), tone: "plain" },
+      { label: "Won so far", value: winRate == null ? "Not available" : percent(winRate, 0), sub: winRate == null ? undefined : `${n0(won)} of ${n0(leads)}, ${span}`, tone: "plain" },
+      { label: "Open pipeline", value: money(s.open.value), sub: `${count(s.open.count, "opportunity", "opportunities")} from the last 13 months`, tone: "plain" },
+    ],
+    reads,
+    facts: [
+      `As of ${asOf ?? "n/a"}. Monthly figures cover full months only.`,
+      `${label(last.ym)}: ${count(last.leads, "new opportunity", "new opportunities")}.`,
+      winRate == null
+        ? "Win rate is not available."
+        : `Opportunities created ${span}: ${n0(leads)}. Marked won so far: ${n0(won)}, worth ${money(sum(recent, (m) => m.wonValue))}. Lost or abandoned: ${n0(lost)}. Newer ones may still close.`,
+      `Still open from the last 13 months: ${n0(s.open.count)}, worth ${money(s.open.value)}.`,
+      "These are only as good as the pipeline is kept. Many open and few marked won or lost usually means nobody is updating it, not that nothing closed.",
+    ],
+    orders: null,
+    chart: {
+      title: "Opportunities in, won and lost",
+      caption: "is lead flow steady and is it closing?",
+      unit: "count",
+      stacked: false,
+      series: [{ key: "a", name: "New" }, { key: "b", name: "Won so far" }, { key: "c", name: "Lost" }],
+      rows: months.map((m) => ({ label: label(m.ym), a: m.leads, b: m.won, c: m.lost })),
+      note: "By the month the opportunity was created, so recent months can still change.",
     },
   };
 }

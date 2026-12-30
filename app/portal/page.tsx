@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession, getActiveClient, sessionCan } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell, NoClientState } from "@/components/portal/ui";
+import { openIntake } from "@/lib/gut-check-intake/service";
 import { loadFinancialItems, periodsFrom } from "@/lib/financials/source";
 import { buildScoreboard } from "@/lib/financials/scoreboard";
 import { analyze } from "@/lib/financials/analysis";
@@ -47,6 +48,12 @@ export default async function PortalHome({
       </PortalShell>
     );
   }
+
+  // A Gut Check prospect starts on the page that gets them ready for their
+  // review, until they say they're done. After that it's one card here.
+  const canPrepare = session && !session.isAdmin && sessionCan(session, activeClient.id, "manage_users");
+  const intake = canPrepare ? await openIntake(activeClient.id) : null;
+  if (intake && !intake.owner_done_at) redirect(`/portal/get-started?client=${activeClient.id}`);
 
   const supabase = await createClient();
   // Overview is visible to every role, so the financial snapshot is gated
@@ -110,6 +117,13 @@ export default async function PortalHome({
       {finSrc ? <DataSourceNote src={finSrc} isAdmin={showStaffDetail} clientId={activeClient.id} /> : null}
 
       <div className="mt-6 space-y-4 sm:space-y-5">
+        {intake ? (
+          <SoftNote
+            title="We're getting your Gut Check ready"
+            body="Thanks for sharing your numbers. You can still connect or upload more before we talk."
+            action={{ href: `/portal/get-started${q}`, label: "Add something" }}
+          />
+        ) : null}
         {/* Financials capability only: periods is empty for everyone else. */}
         {board ? (
           <>

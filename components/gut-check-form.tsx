@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { reviewCalendar, site } from "@/lib/site";
 import { AttributionField } from "./attribution";
 import { Check } from "./ui";
 import {
@@ -89,12 +89,20 @@ export function GutCheckForm() {
         <div className="grid h-12 w-12 place-items-center rounded-full bg-gradient-brand text-white">
           <Check className="text-white" />
         </div>
-        <h3 className="mt-4 text-lg font-bold text-ink">Your {GUT_CHECK.name} is in.</h3>
+        <h3 className="mt-4 text-lg font-bold text-ink">Your {GUT_CHECK.name} is in. Now pick a time.</h3>
         <p className="mt-2 max-w-md text-sm text-muted">
-          We read every submission ourselves. Next we&apos;ll reach out with a
-          secure way to share your P&amp;L and balance sheet so we can build
-          your snapshot. Check your inbox for a confirmation. Questions? Reach
-          us at{" "}
+          Book your free 30 minute review. We&apos;ll email you a private login right after, where you can connect your
+          books and systems or upload files, so your {GUT_CHECK.name} is ready when we talk.
+        </p>
+        <a
+          href={state.booking ? reviewCalendar(state.booking.name, state.booking.email) : site.founder.calendly}
+          onClick={() => countOnce("Gut Check review calendar opened")}
+          className={`mt-6 ${submitCls}`}
+        >
+          Book my review
+        </a>
+        <p className="mt-4 max-w-md text-sm text-muted">
+          Keep the same email when you book. Questions? Reach us at{" "}
           <a
             href={`mailto:${site.founder.email}`}
             className="font-medium text-brand-700 underline-offset-4 hover:underline"
