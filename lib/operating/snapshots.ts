@@ -60,6 +60,8 @@ export const monthStart = (ym: string): string => `${ym}-01T07:00:00Z`;
  * lost access or a half answered pull looks like a business that stopped.
  */
 export function refusal(next: Snapshot, prev: Snapshot | null): string | null {
+  // A CRM can be connected before its first opportunity. That's an empty pipeline, not a fault.
+  if (next.records === 0 && next.kind === "leads" && !prev?.records) return null;
   if (next.records === 0) return prev ? "It sent nothing this time, so the last good read is still showing." : "It's connected but has no activity in the last 13 months.";
   if (prev && prev.kind === next.kind && next.records < prev.records / 2) {
     return `It sent ${next.records} records, down from ${prev.records}, so the last good read is still showing.`;

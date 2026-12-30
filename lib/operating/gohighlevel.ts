@@ -2,8 +2,9 @@ import "server-only";
 import { OperatingError } from "./clockify";
 import { monthStart, phoenixMonth, windowMonths, type LeadsSnapshot } from "./snapshots";
 
-// GoHighLevel, read only: every call here is a GET. The owner makes a Private
-// Integration in their own location with two read scopes and pastes its token.
+// GoHighLevel, read only: every call here is a GET. The token is either one the
+// owner made in a Private Integration and pasted, or one from GBTN's Marketplace
+// app (crm-app.ts). Both are read here, the same way.
 //
 // Written from HighLevel's published API spec and NOT YET RUN AGAINST A LIVE
 // ACCOUNT. The spec marks this opportunities search as retired in its next
@@ -18,6 +19,9 @@ const MAX_PAGES = 300;
 const TIMEOUT_MS = 20_000;
 
 export const GHL_SCOPES = ["opportunities.readonly", "locations.readonly"] as const;
+
+/** HighLevel turned the token away, so a fresh one may work. */
+export class GhlRefused extends OperatingError {}
 
 async function get<T>(token: string, path: string, deadline: number): Promise<T> {
   for (let attempt = 0; ; attempt++) {
@@ -38,7 +42,7 @@ async function get<T>(token: string, path: string, deadline: number): Promise<T>
       await new Promise((r) => setTimeout(r, res.status === 429 ? 10_000 : 1000 * 2 ** attempt));
       continue;
     }
-    if (res.status === 401) throw new OperatingError(`GoHighLevel refused the token. Make a new Private Integration with ${GHL_SCOPES.join(" and ")} and paste its token.`);
+    if (res.status === 401) throw new GhlRefused(`GoHighLevel refused the token. Make a new Private Integration with ${GHL_SCOPES.join(" and ")} and paste its token.`);
     if (res.status === 403) throw new OperatingError(`That token can't open this location. Check the location ID and that it has ${GHL_SCOPES.join(" and ")}.`);
     if (!res.ok) throw new OperatingError(`GoHighLevel answered with an error (${res.status}). Check the location ID.`);
     return (await res.json()) as T;

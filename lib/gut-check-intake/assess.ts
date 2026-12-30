@@ -95,7 +95,7 @@ async function readSystems(clientId: string, readout: Readout | null, deadline: 
       ? after.map((s): SourceLine => ({
           name: PROVIDER_NAME[s.provider],
           state: s.lastError || !s.read ? "problem" : "read",
-          detail: s.lastError ?? (s.read ? `${s.read.records.toLocaleString("en-US")} records, kept as monthly totals.` : "Nothing came back."),
+          detail: s.lastError ?? (s.read && s.via === "app" ? "Connected. Its numbers are left out of the AI write up." : s.read ? `${s.read.records.toLocaleString("en-US")} records, kept as monthly totals.` : "Nothing came back."),
         }))
       : [{ name: "Job system or CRM", state: "missing" as const, detail: "Nothing connected." }],
   };

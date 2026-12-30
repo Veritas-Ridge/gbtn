@@ -29,7 +29,8 @@ Write three short sections, each 2-4 sentences, separated by a blank line:
 Total length: under 220 words. Be specific and useful, not generic.
 `.trim();
 
-export function buildBriefingPrompt(books: BooksRead, operating: OperatingRead[]): string {
+export function buildBriefingPrompt(books: BooksRead, systems: OperatingRead[]): string {
+  const operating = systems.filter((o) => !o.noAi);
   const { fpa, cash } = books;
   const latest = fpa.kpis[fpa.kpis.length - 1];
   const monthLabel = latest?.label ?? "the latest month";

@@ -4,12 +4,14 @@ import { useActionState, useState, useTransition } from "react";
 import {
   makeRazzleKeyAction,
   setAnthropicKeyAction,
+  setCrmAppAction,
   setJobberAppAction,
   testAnthropicKeyAction,
   testRazzleKeyAction,
   type IntegrationState,
   type RazzleKeyState,
 } from "@/app/portal/admin/integrations-actions";
+import { keep } from "@/components/portal/crm-connect-forms";
 
 type KeyInfo = { configured: boolean; hint: string | null; updatedAt: string | null };
 
@@ -17,10 +19,12 @@ export function Integrations({
   anthropic,
   razzle,
   jobber,
+  crm,
 }: {
   anthropic: KeyInfo;
   razzle: KeyInfo;
   jobber: KeyInfo & { callback: string };
+  crm: KeyInfo & { callback: string; webhook: string; scopes: readonly string[] };
 }) {
   const [state, action, pending] = useActionState<IntegrationState, FormData>(setAnthropicKeyAction, {});
   const [test, setTest] = useState<IntegrationState | null>(null);
@@ -89,6 +93,7 @@ export function Integrations({
 
       <RazzleCard info={razzle} />
       <JobberCard info={jobber} />
+      <CrmCard info={crm} />
     </section>
   );
 }
@@ -195,6 +200,45 @@ function JobberCard({ info }: { info: KeyInfo & { callback: string } }) {
         <input aria-label="Jobber client secret" type="password" name="clientSecret" autoComplete="off" placeholder="Client secret" className="field w-60 max-w-full" />
         <button type="submit" disabled={pending} className="btn btn-secondary">
           {pending ? "Saving…" : info.configured ? "Replace app" : "Save app"}
+        </button>
+      </form>
+      {state.error ? <p className="mt-2 text-sm text-loss">{state.error}</p> : null}
+      {state.ok && state.message ? <p className="mt-2 text-sm text-brand-700">{state.message}</p> : null}
+    </div>
+  );
+}
+
+function CrmCard({ info }: { info: KeyInfo & { callback: string; webhook: string; scopes: readonly string[] } }) {
+  const [state, action, pending] = useActionState<IntegrationState, FormData>(setCrmAppAction, {});
+  const saved = info.configured || Boolean(state.ok);
+
+  return (
+    <div className="mt-4 rounded-xl border border-line p-4">
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold text-ink">HighLevel (Marketplace app)</span>
+        <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-muted">
+          {saved ? "App saved" : "No app yet"}
+        </span>
+      </div>
+      <p className="mt-1 text-sm text-muted">
+        One app serves everyone who installs it. Make it at marketplace.gohighlevel.com with Sub-account as the target
+        user, then give it these:
+      </p>
+      <dl className="mt-3 space-y-2 text-sm">
+        {[["Redirect address", info.callback], ["Webhook address", info.webhook], ["Scopes", info.scopes.join(" ")]].map(([k, v]) => (
+          <div key={k}>
+            <dt className="text-xs text-caption">{k}</dt>
+            <dd><code className="block select-all break-all text-xs text-ink">{v}</code></dd>
+          </div>
+        ))}
+      </dl>
+      <form onSubmit={keep(action)} className="mt-3 flex flex-wrap items-center gap-2">
+        <input aria-label="HighLevel app ID" name="appId" autoComplete="off" placeholder="App ID" className="field w-60 max-w-full" />
+        <input aria-label="HighLevel client ID" name="clientId" autoComplete="off" placeholder="Client ID" className="field w-60 max-w-full" />
+        <input aria-label="HighLevel client secret" type="password" name="clientSecret" autoComplete="off" placeholder="Client secret" className="field w-60 max-w-full" />
+        <input aria-label="HighLevel install link" name="installUrl" autoComplete="off" placeholder="Install link, from Advanced Settings, Auth" className="field w-full" />
+        <button type="submit" disabled={pending} className="btn btn-secondary">
+          {pending ? "Saving…" : saved ? "Replace app" : "Save app"}
         </button>
       </form>
       {state.error ? <p className="mt-2 text-sm text-loss">{state.error}</p> : null}

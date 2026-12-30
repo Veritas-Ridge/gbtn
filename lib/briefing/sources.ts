@@ -32,7 +32,10 @@ export async function readConnected(clientId: string, revenue: Map<string, numbe
     if (!s.read || !s.readAt) return [];
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Phoenix" }).format(new Date(s.readAt));
     // "Full month" is judged on the day it was read, not today.
-    return readSnapshot(PROVIDER_NAME[s.provider], s.read, fmtDate(day), revenue, phoenixMonth(s.readAt)) ?? [];
+    const read = readSnapshot(PROVIDER_NAME[s.provider], s.read, fmtDate(day), revenue, phoenixMonth(s.readAt));
+    // HighLevel's developer terms on AI haven't been read yet, so what comes
+    // through its Marketplace app stays out of every prompt until they have.
+    return read ? [{ ...read, noAi: s.via === "app" }] : [];
   });
 }
 

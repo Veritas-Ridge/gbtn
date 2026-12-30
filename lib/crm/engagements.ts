@@ -76,7 +76,7 @@ function slugify(s: string): string {
 }
 
 /** Create a client row from a name — same unique-slug loop as provision.ts. */
-export async function provisionClientFromName(db: SupabaseClient, name: string): Promise<string> {
+export async function provisionClientFromName(db: SupabaseClient, name: string, source = "manual"): Promise<string> {
   const base = name.trim() || "New client";
   let slug = slugify(base);
   for (let i = 1; ; i++) {
@@ -92,7 +92,7 @@ export async function provisionClientFromName(db: SupabaseClient, name: string):
   // that just converted isn't an active client engagement until work starts.
   const { data, error } = await db
     .from("clients")
-    .insert({ name: base, slug, status: "prospect", source: "manual" })
+    .insert({ name: base, slug, status: "prospect", source })
     .select("id")
     .single();
   if (error || !data) throw new Error(`Failed to create client: ${error?.message}`);

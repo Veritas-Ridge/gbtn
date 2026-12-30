@@ -33,6 +33,8 @@ export type OperatingRead = {
   reads: string[];
   /** The only operating figures the AI is allowed to use. */
   facts: string[];
+  /** True leaves this system out of anything sent to AI. The page still shows it. */
+  noAi?: boolean;
   /** Set only by an order based system: draws the sold, installed and backlog charts. */
   orders: BridgeReport | null;
   chart: OperatingChart | null;

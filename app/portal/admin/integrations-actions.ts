@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { storePlatformJson, storePlatformSecret } from "@/lib/integrations/platform-secrets";
 import { testAnthropicKey } from "@/lib/ai/anthropic";
+import { installUrlProblem } from "@/lib/operating/crm-app";
 import { fetchFunnel, FeedError } from "@/lib/ops/razzle-feed";
 
 export type IntegrationState = { ok?: boolean; error?: string; message?: string };
@@ -104,4 +105,26 @@ export async function setJobberAppAction(_prev: IntegrationState, formData: Form
   }
   revalidatePath("/portal/admin");
   return { ok: true, message: "Jobber app saved. Connect a client on its Vantage page." };
+}
+
+/** GBTN's own app in the HighLevel Marketplace. Everyone who installs it signs in through this one. */
+export async function setCrmAppAction(_prev: IntegrationState, formData: FormData): Promise<IntegrationState> {
+  try {
+    await requireAdmin();
+  } catch {
+    return { error: "Admins only." };
+  }
+  const read = (k: string) => String(formData.get(k) ?? "").trim();
+  const [appId, clientId, clientSecret, installUrl] = ["appId", "clientId", "clientSecret", "installUrl"].map(read);
+  if (!appId || !clientId || !clientSecret || !installUrl) return { error: "Fill in all four: app ID, client ID, client secret and install link." };
+  const problem = installUrlProblem(installUrl, clientId);
+  if (problem) return { error: problem };
+  try {
+    // The last four characters are shown as a hint, so the secret never goes last.
+    await storePlatformJson("crm_app", { appId, clientId, clientSecret, installUrl });
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Could not store the app." };
+  }
+  // No revalidatePath: on this page it can leave the button saying "Saving" after the save is done.
+  return { ok: true, message: "HighLevel app saved. Try it at /connect/crm." };
 }
