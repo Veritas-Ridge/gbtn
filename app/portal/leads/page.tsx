@@ -96,8 +96,8 @@ function Lists({ l }: { l: LeadLists }) {
         rows={l.stages.map((s) => [s.pipeline, s.stage, n(s.open), n(s.quiet), money(s.value)])}
       />
       <ListTable
-        title={b ? "Recent leads with no quote" : "Recent open leads"}
-        note={`Open leads from the last 60 days${b ? " with no Jobber quote found" : ""}, newest first.${shown(l.chase.length, l.chaseTotal)}`}
+        title={b ? "Leads to call, no quote yet" : "Leads to call"}
+        note={`Open leads from the last 60 days${b ? " with no Jobber quote found" : ""}. Anyone waiting on an appointment, design or price comes first, then the newest.${l.chaseSkipped ? ` Leaves out ${n(l.chaseSkipped)} in a stage that says they're finished, such as not qualified.` : ""}${shown(l.chase.length, l.chaseTotal)}`}
         head={["Lead", "Source", "Stage", "Owner", "Came in", "Last activity"]}
         right={2}
         empty="Nothing to chase."
