@@ -77,7 +77,7 @@ export default async function PortalHome({
   // Financials: live QuickBooks history when the client has it, else the
   // month-end uploads. Only loaded when this viewer can see financials (the
   // sessionCan check above is this page's inline gate).
-  const [finSrc, engagementHome, systems, jobLists] =
+  const [finSrc, engagementHome, systems, jobLists, leadLists] =
     await Promise.all([
       // Home has more on it than the numbers, so a failure here says so in place.
       canSeeFinancials
@@ -93,7 +93,8 @@ export default async function PortalHome({
         : Promise.resolve<PortalHomeEngagement>(EMPTY_HOME_ENGAGEMENT),
       // Only for the link to the pipeline page, so a failure just leaves it out.
       canSeeFinancials ? listOperating(activeClient.id).catch(() => null) : Promise.resolve(null),
-      canSeeFinancials ? listsState(activeClient.id).catch(() => null) : Promise.resolve(null),
+      canSeeFinancials ? listsState(activeClient.id, "jobber").catch(() => null) : Promise.resolve(null),
+      canSeeFinancials ? listsState(activeClient.id, "gohighlevel").catch(() => null) : Promise.resolve(null),
     ]);
 
   const periods = finSrc ? periodsFrom(finSrc) : [];
@@ -134,6 +135,13 @@ export default async function PortalHome({
             title="Your pipeline"
             body="New opportunities, win rate and open pipeline by month, from your CRM."
             action={{ href: `/portal/pipeline${q}`, label: "See your pipeline" }}
+          />
+        ) : null}
+        {leadLists?.on ? (
+          <SoftNote
+            title="Leads"
+            body="Where leads come from, where they stall, and which became quotes, from your CRM."
+            action={{ href: `/portal/leads${q}`, label: "See your leads" }}
           />
         ) : null}
         {jobLists?.on ? (

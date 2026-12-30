@@ -98,7 +98,7 @@ export default async function GetStartedPage({ searchParams }: { searchParams: P
               clientId={client.id}
               clientName={client.name}
               crmApp={crmApp}
-              jobLists={null}
+              lists={null}
               connections={operating.map((o) => ({
                 provider: o.provider,
                 accountName: o.accountName,

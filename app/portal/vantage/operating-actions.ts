@@ -5,7 +5,7 @@ import { assertCapability } from "@/lib/auth";
 import { OperatingError } from "@/lib/operating/clockify";
 import { touchIntake } from "@/lib/gut-check-intake/service";
 import { connectClockify, connectGhl, connectHousecall, disconnectOperating, listOperating, PROVIDER_NAME, syncOperating, type OperatingProvider } from "@/lib/operating/service";
-import { turnOffLists, turnOnLists } from "@/lib/operating/lists";
+import { turnOffLists, turnOnLists, type ListsProvider } from "@/lib/operating/lists";
 import type { VantageActionState } from "./actions";
 
 // A GBTN admin, or the client's own admin, the same people who may connect QuickBooks.
@@ -27,6 +27,7 @@ async function run(clientId: string, fn: (userId: string) => Promise<VantageActi
     revalidatePath("/portal/briefing");
     revalidatePath("/portal/pipeline");
     revalidatePath("/portal/jobs");
+    revalidatePath("/portal/leads");
     revalidatePath("/portal/get-started");
     // A prospect preparing for a review: their assessment is built again.
     await touchIntake(clientId);
@@ -80,15 +81,16 @@ export async function syncOperatingAction(clientId: string, provider: OperatingP
   });
 }
 
-/** Quote and job lists, with customer and salesperson names. Off until an admin turns them on. */
-export async function setJobListsAction(clientId: string, on: boolean): Promise<VantageActionState> {
+/** The lists that hold names: Jobber's quotes and jobs, or a CRM's leads. Off until an admin turns them on. */
+export async function setListsAction(clientId: string, provider: ListsProvider, on: boolean): Promise<VantageActionState> {
+  if (provider !== "jobber" && provider !== "gohighlevel") return { error: "Unknown system." };
   return run(clientId, async (userId) => {
     if (on !== true) {
-      await turnOffLists(clientId);
-      return { ok: true, message: "Quote and job lists are off, and the saved ones are deleted." };
+      await turnOffLists(clientId, provider);
+      return { ok: true, message: `${provider === "jobber" ? "Quote and job lists" : "Lead lists"} are off, and the saved ones are deleted.` };
     }
-    await turnOnLists(clientId, userId);
-    const r = await syncOperating(clientId, "jobber");
+    await turnOnLists(clientId, provider, userId);
+    const r = await syncOperating(clientId, provider);
     return r.ok ? { ok: true, message: `Lists are on. ${r.message}` } : { error: `Lists are on, but the first read failed. ${r.message}` };
   });
 }

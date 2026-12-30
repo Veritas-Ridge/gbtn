@@ -4,6 +4,7 @@ import { readPlatformJson } from "@/lib/integrations/platform-secrets";
 import { site } from "@/lib/site";
 import { sign, verifySigned } from "@/lib/vantage/qbo/crypto";
 import { OperatingError } from "./clockify";
+import type { JobberQuote } from "./lead-lists";
 import type { JobLine, JobLists, QuoteLine } from "./job-lists";
 import { monthStart, phoenixDate, phoenixMonth, windowMonths, type JobsSnapshot } from "./snapshots";
 
@@ -391,6 +392,65 @@ export async function pullJobberLists(token: (force: boolean) => Promise<string>
   const jobs = await list<JobRecord>(gql, "jobs", `id jobNumber jobStatus completedAt total ${ask(forJobs)}`, filterFor("jobs"), since);
   if (quotes.length + jobs.length < records / 2) throw new OperatingError("Jobber sent only part of the list, so the last good one is still showing.");
   return toLists(quotes, jobs, now, missing, forJobs.some((e) => e.key === "uninvoicedTotal"));
+}
+
+type Leaf = { name: string | null; ofType?: Leaf | null };
+const leaf = (t: Leaf | null | undefined): string | null => (t ? (t.name ?? leaf(t.ofType)) : null);
+
+/** How to ask for customers' emails and phone numbers, or null where Jobber's schema doesn't have them. */
+async function contactFields(gql: Gql): Promise<string[]> {
+  const c = await gql<{ client: { fields: { name: string; type: Leaf }[] | null } | null }>(
+    `{ client: __type(name: "Client") { fields { name type { name ofType { name ofType { name ofType { name } } } } } } }`
+  );
+  const out: string[] = [];
+  for (const [field, value] of [["emails", "address"], ["phones", "number"]] as const) {
+    const type = leaf(c.client?.fields?.find((f) => f.name === field)?.type);
+    if (!type) continue;
+    const t = await gql<{ t: TypeInfo }>("query($n: String!) { t: __type(name: $n) { fields { name } } }", { n: type });
+    if (t.t?.fields?.some((f) => f.name === value)) out.push(`${field} { ${value} }`);
+  }
+  return out;
+}
+
+type Reached = Quote & { quoteNumber: string | number; client?: { name?: string | null; emails?: { address?: string | null }[] | null; phones?: { number?: string | null }[] | null } | null };
+
+/**
+ * Quotes with who they were for, to match against leads. Emails and phone numbers
+ * are for that comparison only: never save this. `contacts` is false when Jobber
+ * gave names alone.
+ */
+export async function pullJobberForMatching(token: (force: boolean) => Promise<string>, deadline: number, now = Date.now()): Promise<{ quotes: JobberQuote[]; contacts: boolean }> {
+  const gql = client(token, deadline);
+  const filterFor = await plan(gql);
+  const reach = await contactFields(gql);
+  const since = monthStart(windowMonths(now)[0]);
+  const read = (extra: string[]) =>
+    list<Reached>(gql, "quotes", `id quoteNumber quoteStatus createdAt amounts { total } client { ${["name", ...extra].join(" ")} }`, filterFor("quotes"), since);
+  let contacts = reach.length > 0;
+  let rows: Reached[];
+  try {
+    rows = await read(reach);
+  } catch (e) {
+    if (!contacts || !(e instanceof QueryRefused)) throw e;
+    contacts = false;
+    rows = await read([]);
+  }
+  const quotes = rows.flatMap((q): JobberQuote[] => {
+    const raw = q.quoteStatus.toLowerCase();
+    if (NOT_COUNTED.has(raw)) return [];
+    const status = WON.has(raw) ? "won" : WAITING.has(raw) ? "waiting" : LOST.has(raw) ? "lost" : null;
+    if (!status) throw new OperatingError(`Jobber sent a quote status this portal doesn't know: ${raw.slice(0, 40)}.`);
+    return [{
+      number: String(q.quoteNumber),
+      status,
+      total: Number(q.amounts?.total) || 0,
+      created: phoenixDate(q.createdAt),
+      name: text(q.client?.name),
+      emails: (q.client?.emails ?? []).flatMap((e) => (e?.address ? [e.address] : [])),
+      phones: (q.client?.phones ?? []).flatMap((p) => (p?.number ? [p.number] : [])),
+    }];
+  });
+  return { quotes, contacts };
 }
 
 /** The Jobber account's name, to show which one is connected. Never worth failing a connection over. */

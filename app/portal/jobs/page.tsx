@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ListTable as List } from "@/components/portal/list-table";
 import { ScoreTiles } from "@/components/portal/score-tiles";
 import { EmptyState, NoClientState, PortalHeader, PortalShell } from "@/components/portal/ui";
 import { getActiveClient, requireCapability, sessionCan } from "@/lib/auth";
@@ -20,8 +20,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const session = await requireCapability(client.id, "financials");
   const canManage = sessionCan(session, client.id, "manage_users");
 
-  const state = await listsState(client.id);
-  const lists = state?.on ? await readLists(client.id) : null;
+  const state = await listsState(client.id, "jobber");
+  const lists = state?.on ? await readLists(client.id, "jobber") : null;
   const view = lists ? jobListsView(lists) : null;
   const today = phoenixDate(Date.now());
   const readAt = state?.readAt ? new Date(state.readAt).toLocaleString("en-US", { timeZone: "America/Phoenix", dateStyle: "medium", timeStyle: "short" }) : null;
@@ -108,36 +108,5 @@ function Who({ name, title }: { name: string | null; title: string | null }) {
       <span className="block text-ink">{name ?? "—"}</span>
       {title ? <span className="block text-xs text-caption">{title}</span> : null}
     </>
-  );
-}
-
-/** `right` is how many columns at the end hold numbers. */
-function List({ title, note, head, rows, right, empty }: { title: string; note: string; head: string[]; rows: ReactNode[][]; right: number; empty: string }) {
-  const side = (i: number) => (i >= head.length - right ? "text-right tabular-nums" : "text-left");
-  return (
-    <section aria-label={title} className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <h2 className="text-base font-bold text-ink">{title}</h2>
-      <p className="mt-1 max-w-2xl text-sm text-muted">{note}</p>
-      {rows.length ? (
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[44rem] text-sm">
-            <thead>
-              <tr className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">
-                {head.map((h, i) => <th key={h} scope="col" className={`pb-2 pr-4 last:pr-0 ${side(i)}`}>{h}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, i) => (
-                <tr key={i} className="border-t border-line align-top text-ink">
-                  {r.map((c, j) => <td key={j} className={`py-2 pr-4 last:pr-0 ${side(j)}`}>{c}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p className="mt-4 text-sm text-muted">{empty}</p>
-      )}
-    </section>
   );
 }
