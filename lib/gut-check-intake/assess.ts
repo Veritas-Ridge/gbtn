@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { generate } from "@/lib/ai/anthropic";
-import { readConnected } from "@/lib/briefing/sources";
+import { CRM_APP_AI, readConnected } from "@/lib/briefing/sources";
 import {
   ACCOUNTING_SYSTEMS, BOOKKEEPERS, DELIVERY_HEADACHES, OWNER_GOALS, REVENUE_BANDS, labelOf,
 } from "@/lib/gut-check";
@@ -95,7 +95,7 @@ async function readSystems(clientId: string, readout: Readout | null, deadline: 
       ? after.map((s): SourceLine => ({
           name: PROVIDER_NAME[s.provider],
           state: s.lastError || !s.read ? "problem" : "read",
-          detail: s.lastError ?? (s.read ? `${s.read.records.toLocaleString("en-US")} records, kept as monthly totals.` : "Nothing came back."),
+          detail: s.lastError ?? (s.read && s.via === "app" && !CRM_APP_AI ? "Connected. Its numbers are left out of the AI write up." : s.read ? `${s.read.records.toLocaleString("en-US")} records, kept as monthly totals.` : "Nothing came back."),
         }))
       : [{ name: "Job system or CRM", state: "missing" as const, detail: "Nothing connected." }],
   };

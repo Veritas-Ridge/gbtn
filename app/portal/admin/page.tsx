@@ -8,6 +8,7 @@ import { CreateClientForm, InviteUserForm, InviteStaffForm } from "@/components/
 import { AdminUsers, type AdminUser } from "@/components/portal/admin-users";
 import { AdminAnalytics, type ActivityEvent } from "@/components/portal/admin-analytics";
 import { Integrations } from "@/components/portal/admin/integrations";
+import { CRM_CALLBACK, CRM_SCOPES, CRM_WEBHOOK } from "@/lib/operating/crm-app";
 import { JOBBER_CALLBACK } from "@/lib/operating/jobber";
 import { platformIntegrationInfo } from "@/lib/integrations/platform-secrets";
 import { normalizeRole, type ClientRole } from "@/lib/permissions";
@@ -225,6 +226,7 @@ export default async function AdminPage() {
           anthropic={await platformIntegrationInfo("anthropic")}
           razzle={await platformIntegrationInfo("razzle")}
           jobber={{ ...(await platformIntegrationInfo("jobber")), callback: JOBBER_CALLBACK }}
+          crm={{ ...(await platformIntegrationInfo("crm_app")), callback: CRM_CALLBACK, webhook: CRM_WEBHOOK, scopes: CRM_SCOPES }}
         />
       </div>
 

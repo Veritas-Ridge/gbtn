@@ -6,6 +6,8 @@ import { HistoryPanel } from "@/components/portal/vantage/history-panel";
 import { ReadoutView } from "@/components/portal/vantage/readout";
 import { PublishPanel } from "@/components/portal/vantage/publish-panel";
 import { OperatingPanel } from "@/components/portal/vantage/operating-panel";
+import { crmAppReady } from "@/lib/operating/crm-app";
+import { CRM_NOTICES } from "@/lib/operating/crm-notices";
 import { listOperating } from "@/lib/operating/service";
 import { getPublication } from "@/lib/vantage/publish";
 import { findingKey } from "@/lib/vantage/analysis";
@@ -48,7 +50,7 @@ const JOBBER_NOTICES: Record<string, { tone: "ok" | "warn"; text: string }> = {
 export default async function VantagePage({
   searchParams,
 }: {
-  searchParams: Promise<{ client?: string; qbo?: string; jobber?: string; message?: string }>;
+  searchParams: Promise<{ client?: string; qbo?: string; jobber?: string; crm?: string; message?: string }>;
 }) {
   const sp = await searchParams;
   // getActiveClient falls back to the first accessible client when ?client=
@@ -63,15 +65,17 @@ export default async function VantagePage({
   }
   const session = await requireCapability(client.id, "manage_users");
 
-  const [connection, rows, readout, publication, operating] = await Promise.all([
+  const [connection, rows, readout, publication, operating, crmApp] = await Promise.all([
     getConnectionSummary(client.id),
     session.isAdmin ? listMappings(client.id) : Promise.resolve([]),
     session.isAdmin ? getReadout(client.id) : Promise.resolve(null),
     session.isAdmin ? getPublication(client.id) : Promise.resolve(null),
-    listOperating(client.id),
+    listOperating(client.id, true),
+    crmAppReady(),
   ]);
   const awaitingApproval = rows.filter((r) => r.status !== "approved").length;
-  const notice = sp.qbo ? NOTICES[sp.qbo] : sp.jobber ? JOBBER_NOTICES[sp.jobber] : undefined;
+  const crm = sp.crm ? CRM_NOTICES[sp.crm] : undefined;
+  const notice = sp.qbo ? NOTICES[sp.qbo] : sp.jobber ? JOBBER_NOTICES[sp.jobber] : crm ? { tone: crm.ok ? ("ok" as const) : ("warn" as const), text: crm.text } : undefined;
 
   return (
     <PortalShell>
@@ -114,6 +118,7 @@ export default async function VantagePage({
           <OperatingPanel
             clientId={client.id}
             clientName={client.name}
+            crmApp={crmApp}
             connections={operating.map((o) => ({
               provider: o.provider,
               accountName: o.accountName,
@@ -121,6 +126,8 @@ export default async function VantagePage({
                 ? new Date(o.readAt).toLocaleString("en-US", { timeZone: "America/Phoenix", dateStyle: "medium", timeStyle: "short" })
                 : null,
               lastError: o.lastError,
+              via: o.via,
+              disconnected: Boolean(o.disconnectedAt),
             }))}
           />
         ) : null}

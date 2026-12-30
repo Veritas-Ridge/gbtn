@@ -9,9 +9,10 @@ import {
   syncOperatingAction,
 } from "@/app/portal/vantage/operating-actions";
 import { useAsk } from "@/components/portal/ask";
+import { useIsAdmin } from "@/components/portal/staff-context";
 import type { VantageActionState } from "@/app/portal/vantage/actions";
 
-const NAMES = { clockify: "Clockify", jobber: "Jobber", housecallpro: "Housecall Pro", gohighlevel: "GoHighLevel" } as const;
+const NAMES = { clockify: "Clockify", jobber: "Jobber", housecallpro: "Housecall Pro", gohighlevel: "CRM" } as const;
 
 export type OperatingView = {
   provider: keyof typeof NAMES;
@@ -19,11 +20,16 @@ export type OperatingView = {
   /** Already written out in Phoenix time by the server. */
   readAt: string | null;
   lastError: string | null;
+  via: "key" | "app";
+  /** Uninstalled on the other side: nothing is read until it is connected again. */
+  disconnected: boolean;
 };
 
 /** The system a client runs its work in, for the CFO Briefing. */
-export function OperatingPanel({ clientId, clientName, connections }: { clientId: string; clientName: string; connections: OperatingView[] }) {
+/** `crmApp` is true once GBTN's Marketplace app is saved, so a HighLevel account can be connected by signing in. */
+export function OperatingPanel({ clientId, clientName, connections, crmApp }: { clientId: string; clientName: string; connections: OperatingView[]; crmApp: boolean }) {
   const ask = useAsk();
+  const isAdmin = useIsAdmin();
   const [pending, start] = useTransition();
   const [result, setResult] = useState<VantageActionState>({});
   const [key, setKey] = useState("");
@@ -46,7 +52,8 @@ export function OperatingPanel({ clientId, clientName, connections }: { clientId
         setResult({ error: "That didn't reach the server. Check your connection and retry." });
       }
     });
-  const has = (p: OperatingView["provider"]) => connections.some((c) => c.provider === p);
+  const has = (p: OperatingView["provider"]) => connections.some((c) => c.provider === p && !c.disconnected);
+  const crmHref = `/api/operating/crm/connect?client=${encodeURIComponent(clientId)}`;
 
   return (
     <section aria-label="Operating system" className="rounded-2xl border border-line bg-white p-5 ring-soft">
@@ -63,13 +70,25 @@ export function OperatingPanel({ clientId, clientName, connections }: { clientId
               {NAMES[c.provider]}
               {c.accountName ? <span className="font-normal text-muted">, {c.accountName}</span> : null}
             </p>
-            <p className="mt-0.5 text-xs text-caption">{c.readAt ? `Last read ${c.readAt}.` : "Not read yet."}</p>
+            <p className="mt-0.5 text-xs text-caption">{c.disconnected ? "Uninstalled from your CRM. Its sign-in and totals are deleted here." : c.readAt ? `Last read ${c.readAt}.` : "Not read yet."}</p>
             {c.lastError ? <p className="mt-1 text-sm text-watch">Last refresh failed: {c.lastError}</p> : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-secondary" disabled={pending} onClick={() => run(() => syncOperatingAction(clientId, c.provider))}>
-              {pending ? "Working…" : "Refresh now"}
-            </button>
+            {c.provider === "gohighlevel" && !c.disconnected ? (
+              <a href={`/portal/pipeline?client=${encodeURIComponent(clientId)}`} className="btn btn-secondary">
+                See pipeline
+              </a>
+            ) : null}
+            {c.disconnected ? null : (
+              <button type="button" className="btn btn-secondary" disabled={pending} onClick={() => run(() => syncOperatingAction(clientId, c.provider))}>
+                {pending ? "Working…" : "Refresh now"}
+              </button>
+            )}
+            {c.via === "app" && crmApp && c.lastError ? (
+              <a href={crmHref} className="btn btn-secondary">
+                Reconnect
+              </a>
+            ) : null}
             {c.provider === "jobber" && c.lastError ? (
               <a href={`/api/operating/jobber/connect?client=${encodeURIComponent(clientId)}`} className="btn btn-secondary">
                 Reconnect
@@ -80,10 +99,10 @@ export function OperatingPanel({ clientId, clientName, connections }: { clientId
               className="btn btn-danger"
               disabled={pending}
               onClick={async () => {
-                if (await ask.confirm({ title: `Disconnect ${NAMES[c.provider]}?`, body: "Its saved sign-in and totals are deleted, and the briefing stops showing it.", action: "Disconnect", danger: true })) run(() => disconnectOperatingAction(clientId, c.provider));
+                if (await ask.confirm({ title: `${c.disconnected ? "Remove" : "Disconnect"} ${NAMES[c.provider]}?`, body: `Its saved sign-in and totals are deleted, and the briefing stops showing it.${c.via === "app" && !c.disconnected ? " The app is also uninstalled from your CRM." : ""}`, action: c.disconnected ? "Remove" : "Disconnect", danger: true })) run(() => disconnectOperatingAction(clientId, c.provider));
               }}
             >
-              Disconnect
+              {c.disconnected ? "Remove" : "Disconnect"}
             </button>
           </div>
         </div>
@@ -123,7 +142,20 @@ export function OperatingPanel({ clientId, clientName, connections }: { clientId
         </form>
       ) : null}
 
-      {!has("gohighlevel") ? (
+      {!has("gohighlevel") && crmApp ? (
+        <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-sm">
+            <p className="font-semibold text-ink">Your CRM</p>
+            <p className="mt-0.5 text-muted">Opportunities in, won and lost, for CRMs that run on LeadConnector. Sign in and choose one account.</p>
+          </div>
+          <a href={crmHref} className="btn btn-secondary">
+            Connect your CRM
+          </a>
+        </div>
+      ) : null}
+
+      {/* Once the app is saved only GBTN sees this: a whitelabel app can't show the real name to anyone else. */}
+      {!has("gohighlevel") && (!crmApp || isAdmin) ? (
         <form
           className="mt-4 border-t border-line pt-4 text-sm"
           onSubmit={(e) => {
@@ -131,9 +163,9 @@ export function OperatingPanel({ clientId, clientName, connections }: { clientId
             run(() => connectGhlAction(clientId, ghl, location));
           }}
         >
-          <p className="font-semibold text-ink">GoHighLevel</p>
+          <p className="font-semibold text-ink">{crmApp ? "GoHighLevel, with a token instead (GBTN only)" : "GoHighLevel"}</p>
           <p className="mt-0.5 text-muted">
-            Opportunities in, won and lost. In your own location, open Settings, Private Integrations, and make one that
+            {crmApp ? "Only if signing in above doesn't work. " : "Opportunities in, won and lost. "}In your own location, open Settings, Private Integrations, and make one that
             can only view opportunities and locations. Paste its token and your location ID.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">

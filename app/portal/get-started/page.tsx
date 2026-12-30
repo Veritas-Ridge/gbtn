@@ -7,6 +7,8 @@ import { OperatingPanel } from "@/components/portal/vantage/operating-panel";
 import { GUT_CHECK } from "@/lib/gut-check";
 import { callTime, FILE_KINDS } from "@/lib/gut-check-intake/model";
 import { openIntake } from "@/lib/gut-check-intake/service";
+import { crmAppReady } from "@/lib/operating/crm-app";
+import { CRM_NOTICES } from "@/lib/operating/crm-notices";
 import { listOperating } from "@/lib/operating/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loaded } from "@/lib/supabase/read";
@@ -37,7 +39,7 @@ const NOTICES: Record<string, { ok: boolean; text: string }> = {
   "jobber:error": { ok: false, text: "Jobber didn't connect. Try again." },
 };
 
-export default async function GetStartedPage({ searchParams }: { searchParams: Promise<{ client?: string; qbo?: string; jobber?: string }> }) {
+export default async function GetStartedPage({ searchParams }: { searchParams: Promise<{ client?: string; qbo?: string; jobber?: string; crm?: string }> }) {
   const sp = await searchParams;
   const client = await getActiveClient(sp.client);
   if (!client) redirect("/portal");
@@ -45,13 +47,14 @@ export default async function GetStartedPage({ searchParams }: { searchParams: P
   const intake = await openIntake(client.id);
   if (!intake) redirect(`/portal?client=${client.id}`);
 
-  const [qbo, operating, files] = await Promise.all([
+  const [qbo, operating, files, crmApp] = await Promise.all([
     getConnectionSummary(client.id),
     listOperating(client.id),
     createAdminClient().from("documents").select("id, file_name, title").eq("client_id", client.id).order("created_at", { ascending: false }).limit(50),
+    crmAppReady(),
   ]);
   const uploads = (loaded("files", files).data ?? []) as { id: string; file_name: string; title: string | null }[];
-  const notice = NOTICES[sp.qbo ? `qbo:${sp.qbo}` : `jobber:${sp.jobber}`];
+  const notice = sp.crm ? CRM_NOTICES[sp.crm] : NOTICES[sp.qbo ? `qbo:${sp.qbo}` : `jobber:${sp.jobber}`];
   const anything = Boolean(qbo?.connected || operating?.length || uploads.length);
 
   return (
@@ -94,11 +97,14 @@ export default async function GetStartedPage({ searchParams }: { searchParams: P
             <OperatingPanel
               clientId={client.id}
               clientName={client.name}
+              crmApp={crmApp}
               connections={operating.map((o) => ({
                 provider: o.provider,
                 accountName: o.accountName,
                 readAt: o.readAt ? new Date(o.readAt).toLocaleString("en-US", { timeZone: "America/Phoenix", dateStyle: "medium", timeStyle: "short" }) : null,
                 lastError: o.lastError,
+                via: o.via,
+                disconnected: Boolean(o.disconnectedAt),
               }))}
             />
             <p className="mt-2 text-sm text-muted">On ServiceTitan or something else? Export a job or sales report and upload it below.</p>

@@ -41,6 +41,7 @@ const pct = (v: number | null | undefined) => (v == null ? "not available" : per
 const list = (lines: string[]) => lines.map((l) => `  - ${l}`).join("\n");
 
 export function buildAssessmentPrompt(a: Pick<Assessment, "sources" | "answers" | "readout" | "unreviewed" | "operating" | "files">): string {
+  const operating = a.operating.filter((o) => !o.noAi);
   const r = a.readout;
   const sc = r?.scorecard;
   const last = r?.months.at(-1);
@@ -72,7 +73,7 @@ The books, measured from QuickBooks:
 ${books}
 
 Connected systems, measured:
-${a.operating.length ? a.operating.map((o) => `From ${o.source}:\n${list(o.facts)}`).join("\n") : "  (none connected)"}
+${operating.length ? operating.map((o) => `From ${o.source}:\n${list(o.facts)}`).join("\n") : "  (none connected)"}
 
 Uploaded files, read by keyword and unchecked:
 ${a.files.length ? a.files.map((f) => `${f.kind === "pl" ? "A profit and loss" : "A balance sheet"}, column "${f.column}":\n${list(f.facts)}`).join("\n") : "  (none that could be read)"}
