@@ -9,7 +9,9 @@ export function safeNext(next: string | null | undefined, fallback = "/portal"):
   if (!next?.startsWith("/")) return fallback;
   try {
     const url = new URL(next, HERE);
-    return url.origin === HERE ? `${url.pathname}${url.search}${url.hash}` : fallback;
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    // Checked again after tidying: "/.//evil.com" stays here, then becomes "//evil.com".
+    return url.origin === HERE && !path.startsWith("//") ? path : fallback;
   } catch {
     return fallback;
   }
