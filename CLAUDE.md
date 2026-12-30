@@ -109,6 +109,10 @@ QBO OAuth tokens are the exception to both Vault patterns — AES-256-GCM cipher
   - Client minutes count every person. Prospects start at none, because anyone can become one through the website.
   - A meeting's code is the way in. Keep `/meet/` out of analytics (`components/analytics.tsx`) and logs.
   - A Calendly booking becomes a meeting only when its location is the host's own `/meet/` link.
+- **The Vantage board** (`/portal/os`, `lib/vantage/flow.ts`, `components/portal/os/`). One month as a flow (leads, booked, sold, finished), the four pillars, then levers. It follows the Pillars page in Razzle, which is what Tyler means by Vantage. Don't turn it back into cost totals; those live on `/portal/pillars`.
+  - Leads come from the CRM, quotes and jobs from Jobber or Housecall Pro, dollars from QuickBooks. Floor Daddy's come from the Razzle scorecard. A client with no counts gets its published Gut Check's year.
+  - An uncounted number stays null and the board says so. Never show it as zero. A system counts from its first month with anything in it.
+  - `flow.ts` is pure and the levers run it in the browser, so never add `server-only` to it.
 - **HighLevel Marketplace app** (`lib/operating/crm-app.ts` and `crm-install.ts`, migration 0053). Anyone can install it, sign in to Vantage and see `/portal/pipeline`. It feeds the same `gohighlevel` provider and `pullGhl()` as a pasted token; `operating_connections.via` says which it is.
   - It has never run on a live account. Addresses say `crm` because HighLevel refuses a redirect with its own name in it.
   - An install with no signed in owner waits in `crm_pending_installs` for one hour. Finishing takes the claim cookie **and** a signed in admin of the workspace. Never match by company, location name or an email HighLevel sends.
