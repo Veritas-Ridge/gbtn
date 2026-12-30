@@ -13,6 +13,7 @@ const TABS = [
   // Prospects' own numbers: platform admins only.
   { label: "Gut Checks", href: "/portal/crm/gut-checks", adminOnly: true },
   { label: "Agreements", href: "/portal/crm/agreements", adminOnly: false },
+  { label: "Meetings", href: "/portal/crm/meetings", adminOnly: false },
   { label: "Tasks", href: "/portal/crm/tasks", adminOnly: false },
   { label: "Cases", href: "/portal/crm/cases", adminOnly: false },
   { label: "Campaigns", href: "/portal/crm/campaigns", adminOnly: false },

@@ -52,7 +52,7 @@ const delivery = z.object({
       start_time: z.string(),
       end_time: text,
       event_type: text,
-      location: z.object({ join_url: text }).nullish().catch(null),
+      location: z.object({ join_url: text, location: text }).nullish().catch(null),
     }),
   }),
 });
@@ -68,6 +68,12 @@ export function parseDelivery(raw: string): CalendlyDelivery | null {
   } catch {
     return null;
   }
+}
+
+/** Zoom and the like send join_url. A link typed in as a custom location comes as text. */
+export function joinLink(d: CalendlyDelivery): string {
+  const l = d.payload.scheduled_event.location;
+  return trimmed(l?.join_url, 500) || trimmed(l?.location, 500);
 }
 
 /** Shapes a delivery into what crm_ingest_booking() takes. */
@@ -91,7 +97,7 @@ export function toBooking(d: CalendlyDelivery, opts: { connectedAt: string; owne
   const reason = trimmed(p.cancellation?.reason, 1000);
   const when = phoenixTime(ev.start_time);
   const what = oneLine(ev.name, 200) || "Calendly call";
-  const join = p.scheduled_event.location?.join_url;
+  const join = joinLink(d);
 
   const lines = [
     `When: ${when}`,

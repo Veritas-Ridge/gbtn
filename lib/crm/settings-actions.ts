@@ -25,6 +25,13 @@ export async function saveTwilioConfig(input: Partial<TwilioConfig>): Promise<Ac
     if (!merged.accountSid || !merged.authToken) {
       return { ok: false, error: "Account SID and Auth Token are required." };
     }
+    // The key pair runs GBTN Meetings. Half a pair would only fail in a call.
+    if (Boolean(merged.apiKeySid) !== Boolean(merged.apiKeySecret)) {
+      return { ok: false, error: "Enter the API key SID and its secret together." };
+    }
+    if (merged.apiKeySid && !/^SK[0-9a-f]{32}$/i.test(merged.apiKeySid)) {
+      return { ok: false, error: "The API key SID starts with SK and is 34 characters." };
+    }
     await storePlatformJson("twilio", merged);
     revalidatePath("/portal/crm/settings");
     return { ok: true };

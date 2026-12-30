@@ -1,7 +1,8 @@
 import { after, NextResponse } from "next/server";
 import { readCalendlyConfig } from "@/lib/crm/calendly";
-import { parseDelivery, toBooking, verifyCalendlySignature } from "@/lib/crm/calendly-booking";
+import { joinLink, parseDelivery, toBooking, verifyCalendlySignature } from "@/lib/crm/calendly-booking";
 import { intakeAfterBooking } from "@/lib/gut-check-intake/service";
+import { meetingAfterBooking } from "@/lib/meetings/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -41,14 +42,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, result: "ignored" });
   }
 
-  const { data, error } = await createAdminClient().rpc("crm_ingest_booking", {
-    p: toBooking(delivery, { connectedAt: config.connectedAt, owner: config.owner || null }),
-  });
+  const booking = toBooking(delivery, { connectedAt: config.connectedAt, owner: config.owner || null });
+  const { data, error } = await createAdminClient().rpc("crm_ingest_booking", { p: booking });
   if (error) {
     console.error("calendly webhook: could not save a booking:", error.code, error.message);
     return NextResponse.json({ error: "try again" }, { status: 500 });
   }
   // The booking is saved, so nothing after this may change the answer.
   after(intakeAfterBooking);
+  after(() =>
+    meetingAfterBooking({
+      ...booking,
+      link: joinLink(delivery),
+      title: `${delivery.payload.scheduled_event.name?.trim() || "Call"} with ${`${booking.first_name} ${booking.last_name}`.trim() || booking.email}`,
+    })
+  );
   return NextResponse.json({ ok: true, result: data });
 }

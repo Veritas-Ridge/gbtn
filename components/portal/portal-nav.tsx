@@ -26,6 +26,7 @@ const icons = {
     "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
   admin:
     "M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z",
+  meetings: "M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM16 10.5l5-3v9l-5-3",
   vantage: "M3 12h4l3-8 4 16 3-8h4",
   cashForecast: "M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01",
   pillars: "M4 20h16M6 20V9M10 20V9M14 20V9M18 20V9M3 9l9-5 9 5",
@@ -93,6 +94,7 @@ export function PortalNav({
     clientItems.push({ label: "Pricing", href: "/portal/pricing", icon: "pricing", key: "pricing" });
   }
   clientItems.push({ label: "Documents", href: "/portal/documents", icon: "documents", key: "documents" });
+  clientItems.push({ label: "Meetings", href: "/portal/meetings", icon: "meetings", key: "meetings" });
 
   // Acquire (the CRM) and the Ops Board are GBTN-internal — staff only
   // (admins + employees). Not tied to the Floor Daddy client slug.

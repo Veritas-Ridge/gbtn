@@ -82,7 +82,7 @@ export function normalizeRole(v: unknown): ClientRole {
 export type NavKey =
   | "overview" | "documents" | "financials" | "fpa" | "briefing" | "marketing"
   | "opsReports" | "levers" | "pricing" | "crm" | "opsBoard" | "settings" | "account" | "admin"
-  | "vantage" | "pillars" | "cashForecast";
+  | "vantage" | "pillars" | "meetings" | "cashForecast";
 
 /** null = always visible to anyone with access to the client. */
 export const NAV_CAPABILITY: Record<NavKey, Capability | null> = {
@@ -105,6 +105,9 @@ export const NAV_CAPABILITY: Record<NavKey, Capability | null> = {
   opsBoard: null,
   settings: "marketing", // configures the marketing/CallRail connections
   account: null,
+  // Anyone at the client may host. Whose meetings they see is decided in
+  // lib/meetings/service.ts: their own, or all of them for a client admin.
+  meetings: null,
   admin: "manage_users",
   // Vantage: connecting QuickBooks is the client admin's call (same gate as
   // /portal/vantage and /api/vantage/qbo/*). The mapping queue on that page

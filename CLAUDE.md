@@ -94,6 +94,14 @@ QBO OAuth tokens are the exception to both Vault patterns — AES-256-GCM cipher
   - Jobber's field names came from public guides, not a live account. `plan()` checks Jobber's own schema before each pull and stops if a name is gone. `API_VERSION` in `jobber.ts` lasts at least 12 months.
   - Secrets are sealed with `QBO_TOKEN_ENC_KEY`, so rotating it disconnects these too. GBTN's Jobber app ID and secret are the platform secret `jobber`.
   - Until 0049 is run, the panel is hidden and the briefing reads the books alone.
+- **Meetings** (`lib/meetings/`, `components/meet/`, `/meet/<code>`, migration 0052). GBTN's own video calls on Twilio Video. Staff host from Acquire, client users from `/portal/meetings`, guests join by link.
+  - Only `lib/meetings/video.ts` (server) and `components/meet/use-room.ts` with `use-devices.ts` (browser) know about Twilio. Keep it that way, so the provider can change.
+  - The tables have RLS on and no policies. `canHost()` and `canReadTranscript()` in `service.ts` are the boundary. A guest holds a pass (person id and secret) and gets a room token only after a host lets them in.
+  - The transcript runs only while everyone let in has agreed. A no is final for that meeting, and `decline()` must confirm Twilio stopped before that person comes in (every change of `transcription` names the state it leaves, through `moveTranscript()`). Never set `TranscribeParticipantsOnConnect`.
+  - Twilio hands the words to browsers only, so a host's browser posts them. With no host in the room, nothing is saved.
+  - Client minutes count every person. Prospects start at none, because anyone can become one through the website.
+  - A meeting's code is the way in. Keep `/meet/` out of analytics (`components/analytics.tsx`) and logs.
+  - A Calendly booking becomes a meeting only when its location is the host's own `/meet/` link.
 - **Gut Check intake** (`lib/gut-check-intake/`, migrations 0050 and 0051). Form, then a booked review, then a prospect workspace and portal invite, then an assessment waiting under Acquire, Gut Checks (platform admins only).
   - `reconcile()` works everything out again from `crm_bookings` and `gut_check_submissions`, so repeated or late Calendly deliveries are safe. The webhook runs it in `after()`, and `/api/cron/gut-check` runs it every five minutes.
   - A prospect always gets a new workspace. Never reuse one because the company name matches, and never add a workspace to an email that already has a login: both stop for a person (`needs_person`).

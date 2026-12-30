@@ -18,7 +18,7 @@ export function TwilioForm({ configured }: { configured: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
-  const [f, setF] = useState({ accountSid: "", authToken: "", fromNumber: "", messagingServiceSid: "" });
+  const [f, setF] = useState({ accountSid: "", authToken: "", fromNumber: "", messagingServiceSid: "", apiKeySid: "", apiKeySecret: "" });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
 
   function submit() {
@@ -28,7 +28,7 @@ export function TwilioForm({ configured }: { configured: boolean }) {
       const res = await saveTwilioConfig(f);
       if (!res.ok) return setError(res.error);
       setMsg("Twilio credentials saved.");
-      setF({ accountSid: "", authToken: "", fromNumber: "", messagingServiceSid: "" });
+      setF({ accountSid: "", authToken: "", fromNumber: "", messagingServiceSid: "", apiKeySid: "", apiKeySecret: "" });
       router.refresh();
     });
   }
@@ -36,7 +36,7 @@ export function TwilioForm({ configured }: { configured: boolean }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold text-ink">Twilio (SMS & Voice)</h2>
+        <h2 className="text-base font-bold text-ink">Twilio (SMS, Voice & Video)</h2>
         <Badge tone={configured ? "green" : "neutral"}>{configured ? "Connected" : "Not configured"}</Badge>
       </div>
       <p className="mt-1 mb-4 text-sm text-muted">
@@ -55,6 +55,14 @@ export function TwilioForm({ configured }: { configured: boolean }) {
           </Field>
           <Field label="Messaging Service SID" hint="optional; preferred over From">
             <TextInput value={f.messagingServiceSid} onChange={set("messagingServiceSid")} placeholder="MG…" />
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="API key SID" hint="Runs video meetings. Make it in the US1 region.">
+            <TextInput value={f.apiKeySid} onChange={set("apiKeySid")} placeholder="SK…" />
+          </Field>
+          <Field label="API key secret" hint="Twilio shows it once, when you make the key.">
+            <TextInput type="password" value={f.apiKeySecret} onChange={set("apiKeySecret")} placeholder="••••••••" />
           </Field>
         </div>
         <ErrorText>{error}</ErrorText>
