@@ -3,10 +3,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { seal, unseal } from "@/lib/vantage/qbo/crypto";
 import { findWorkspace, OperatingError, pullClockify } from "./clockify";
 import { refreshCrm, uninstallCrm, type CrmTokens } from "./crm-app";
-import { ghlLocation, GhlRefused, pullGhl } from "./gohighlevel";
+import { ghlLocation, GhlRefused, pullGhl, pullGhlLeads } from "./gohighlevel";
 import { housecallCompany, pullHousecall } from "./housecallpro";
 import { exchangeJobberCode, jobberAccount, pullJobber, refreshJobber, type JobberTokens } from "./jobber";
-import { syncLists, turnOffLists } from "./lists";
+import { syncLeadLists, syncLists, turnOffLists } from "./lists";
 import { refusal, type Snapshot } from "./snapshots";
 
 // One client's connection to the system it runs its work in (migration 0049).
@@ -102,6 +102,7 @@ export async function connectHousecall(clientId: string, key: string, userId: st
 export async function connectGhl(clientId: string, token: string, locationId: string, userId: string): Promise<void> {
   const loc = await ghlLocation(token, locationId);
   const keep = await sameAccount(clientId, "gohighlevel", loc.id);
+  if (!keep) await turnOffLists(clientId, "gohighlevel");
   await save(clientId, "gohighlevel", {
     account_id: loc.id,
     account_name: loc.name,
@@ -116,7 +117,7 @@ export async function connectJobber(clientId: string, code: string, userId: stri
   const account = await jobberAccount(t.access);
   const keep = await sameAccount(clientId, "jobber", account.id);
   // Permission to keep names was for the last account, not this one.
-  if (!keep) await turnOffLists(clientId);
+  if (!keep) await turnOffLists(clientId, "jobber");
   await save(clientId, "jobber", {
     account_id: account.id,
     account_name: account.name,
@@ -143,6 +144,7 @@ export async function connectCrm(clientId: string, c: CrmConnection, userId: str
     throw new OperatingError("This workspace already has a different account connected. Disconnect that one in Vantage first.");
   }
   const keep = Boolean(have && !have.disconnected_at);
+  if (!keep) await turnOffLists(clientId, "gohighlevel");
   await save(clientId, "gohighlevel", {
     via: "app",
     account_id: c.locationId,
@@ -172,6 +174,8 @@ export async function crmUninstalled(u: { locationId: string | null; companyId: 
   if (u.at) q = q.lte("connected_at", u.at);
   const { data, error } = await q.select("client_id");
   if (error) throw new Error(`${TABLE}: ${error.message}`);
+  // The row stays, so the foreign key won't do this.
+  for (const r of data) await turnOffLists(r.client_id, "gohighlevel");
   return data.length;
 }
 
@@ -187,6 +191,8 @@ export async function disconnectOperating(clientId: string, provider: OperatingP
       removed = await rotatingToken(clientId, "gohighlevel")(false).then((t) => uninstallCrm(t, data.account_id), () => false);
     }
   }
+  // Before the row goes: this also clears what the lead lists took from Jobber.
+  if (provider === "jobber" || provider === "gohighlevel") await turnOffLists(clientId, provider);
   const { error } = await table().delete().eq("client_id", clientId).eq("provider", provider);
   if (error) throw new OperatingError("The connection could not be removed.");
   return removed;
@@ -257,15 +263,15 @@ function rotatingToken(clientId: string, provider: keyof typeof REFRESH) {
 }
 
 /** The app's token, with one refresh if HighLevel turns the first one away. */
-async function pullCrm(clientId: string, locationId: string, deadline: number): Promise<Snapshot> {
+async function withCrm<T>(clientId: string, read: (token: string) => Promise<T>): Promise<T> {
   const token = rotatingToken(clientId, "gohighlevel");
   try {
-    return await pullGhl(await token(false), locationId, deadline);
+    return await read(await token(false));
   } catch (e) {
     if (!(e instanceof GhlRefused)) throw e;
   }
   try {
-    return await pullGhl(await token(true), locationId, deadline);
+    return await read(await token(true));
   } catch (e) {
     if (e instanceof GhlRefused) throw new OperatingError("Your CRM no longer accepts this connection. Connect it again.");
     throw e;
@@ -273,6 +279,9 @@ async function pullCrm(clientId: string, locationId: string, deadline: number): 
 }
 
 type Row = { account_id: string | null; secret: string; via: "key" | "app" };
+
+const readCrm = <T,>(clientId: string, row: Row, read: (token: string) => Promise<T>): Promise<T> =>
+  row.via === "app" ? withCrm(clientId, read) : read(unseal(row.secret));
 
 function pull(clientId: string, provider: OperatingProvider, row: Row, deadline: number): Promise<Snapshot> {
   switch (provider) {
@@ -283,7 +292,7 @@ function pull(clientId: string, provider: OperatingProvider, row: Row, deadline:
     case "housecallpro":
       return pullHousecall(unseal(row.secret), deadline);
     case "gohighlevel":
-      return row.via === "app" ? pullCrm(clientId, row.account_id ?? "", deadline) : pullGhl(unseal(row.secret), row.account_id ?? "", deadline);
+      return readCrm(clientId, row, (token) => pullGhl(token, row.account_id ?? "", deadline));
   }
 }
 
@@ -321,6 +330,15 @@ export async function syncOperating(clientId: string, provider: OperatingProvide
   if (saveError) return { ok: false, message: "The refresh ran but could not be saved." };
   if (provider === "jobber" && result.ok) {
     const lists = await syncLists(clientId, rotatingToken(clientId, "jobber"), (update.read as Snapshot).records, deadline);
+    if (lists) return { ok: true, message: `${result.message} ${lists}` };
+  }
+  if (provider === "gohighlevel" && result.ok) {
+    const lists = await syncLeadLists(
+      clientId,
+      () => readCrm(clientId, row, (token) => pullGhlLeads(token, row.account_id ?? "", deadline)),
+      rotatingToken(clientId, "jobber"),
+      deadline
+    );
     if (lists) return { ok: true, message: `${result.message} ${lists}` };
   }
   return result;

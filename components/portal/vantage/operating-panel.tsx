@@ -6,7 +6,7 @@ import {
   connectGhlAction,
   connectHousecallAction,
   disconnectOperatingAction,
-  setJobListsAction,
+  setListsAction,
   syncOperatingAction,
 } from "@/app/portal/vantage/operating-actions";
 import { useAsk } from "@/components/portal/ask";
@@ -26,10 +26,13 @@ export type OperatingView = {
   disconnected: boolean;
 };
 
+type ListsProvider = "jobber" | "gohighlevel";
+type ListsSwitchState = { on: boolean; lastError: string | null };
+
 /** The system a client runs its work in, for the CFO Briefing. */
 /** `crmApp` is true once GBTN's Marketplace app is saved, so a HighLevel account can be connected by signing in. */
-/** `jobLists` is Jobber's quote and job lists: null when they can't be offered. */
-export function OperatingPanel({ clientId, clientName, connections, crmApp, jobLists }: { clientId: string; clientName: string; connections: OperatingView[]; crmApp: boolean; jobLists: { on: boolean; lastError: string | null } | null }) {
+/** `lists` is the switches for the lists that hold names: null when they can't be offered. */
+export function OperatingPanel({ clientId, clientName, connections, crmApp, lists }: { clientId: string; clientName: string; connections: OperatingView[]; crmApp: boolean; lists: Record<ListsProvider, ListsSwitchState> | null }) {
   const ask = useAsk();
   const isAdmin = useIsAdmin();
   const [pending, start] = useTransition();
@@ -63,7 +66,7 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp, jobL
       <p className="mt-1 max-w-2xl text-sm text-muted">
         Connect the systems {clientName} runs its work in and the CFO Briefing reads them beside the books. Access is read
         only and it refreshes every night. Only monthly totals are kept, with no customer, project or staff names
-        {jobLists ? ", unless an admin turns on the quote and job lists under Jobber" : ""}.
+        {lists ? ", unless an admin turns on the lists under Jobber or the CRM" : ""}.
       </p>
 
       {connections.map((c) => (
@@ -75,36 +78,8 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp, jobL
             </p>
             <p className="mt-0.5 text-xs text-caption">{c.disconnected ? "Uninstalled from your CRM. Its sign-in and totals are deleted here." : c.readAt ? `Last read ${c.readAt}.` : "Not read yet."}</p>
             {c.lastError ? <p className="mt-1 text-sm text-watch">Last refresh failed: {c.lastError}</p> : null}
-            {c.provider === "jobber" && jobLists ? (
-              <div className="mt-3 max-w-xl">
-                <p className="font-semibold text-ink">Quote and job lists: {jobLists.on ? "on" : "off"}</p>
-                <p className="mt-0.5 text-muted">
-                  Which quotes to chase, which jobs to schedule and bill, and who is closing. Keeps customer and salesperson
-                  names, quote and job titles, and amounts. Only GBTN and people here who can see financials can open them.
-                </p>
-                {jobLists.lastError ? <p className="mt-1 text-watch">Last list read failed: {jobLists.lastError}</p> : null}
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {jobLists.on ? (
-                    <a href={`/portal/jobs?client=${encodeURIComponent(clientId)}`} className="btn btn-secondary">See lists</a>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    disabled={pending}
-                    onClick={async () => {
-                      const on = !jobLists.on;
-                      const yes = await ask.confirm(
-                        on
-                          ? { title: "Turn on quote and job lists?", body: `GBTN will keep ${clientName}'s customer and salesperson names from Jobber, with quote and job titles and amounts. No phone numbers, emails or addresses. Turn this on only if ${clientName} has agreed. Turning it off deletes the lists.`, action: "Turn on" }
-                          : { title: "Turn off quote and job lists?", body: "The saved lists are deleted. Monthly totals stay.", action: "Turn off", danger: true }
-                      );
-                      if (yes) run(() => setJobListsAction(clientId, on));
-                    }}
-                  >
-                    {pending ? "Working…" : jobLists.on ? "Turn off" : "Turn on"}
-                  </button>
-                </div>
-              </div>
+            {lists && !c.disconnected && (c.provider === "jobber" || c.provider === "gohighlevel") ? (
+              <ListsSwitch clientId={clientId} clientName={clientName} provider={c.provider} state={lists[c.provider]} pending={pending} run={run} />
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -252,5 +227,53 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp, jobL
       {result.error ? <p className="mt-3 text-sm text-loss">{result.error}</p> : null}
       {result.message ? <p className="mt-3 text-sm text-profit">{result.message}</p> : null}
     </section>
+  );
+}
+
+const LISTS = {
+  jobber: {
+    name: "Quote and job lists",
+    href: "/portal/jobs",
+    what: "Which quotes to chase, which jobs to schedule and bill, and who is closing. Keeps customer and salesperson names, quote and job titles, and amounts.",
+    keeps: (client: string) => `GBTN will keep ${client}'s customer and salesperson names from Jobber, with quote and job titles and amounts. No phone numbers, emails or addresses.`,
+    off: "The saved lists are deleted, and so is anything the lead lists took from Jobber. Monthly totals stay.",
+  },
+  gohighlevel: {
+    name: "Lead lists",
+    href: "/portal/leads",
+    what: "Where leads come from, where they stall, and which became Jobber quotes. Keeps the names of recent leads with no quote and of won customers, with sources, stages, dates and amounts.",
+    keeps: (client: string) => `GBTN will keep names of ${client}'s leads from the CRM, with their source, stage and dates. Emails and phone numbers are compared with Jobber to match people, and never saved.`,
+    off: "The saved lists are deleted. Monthly totals stay.",
+  },
+} as const;
+
+function ListsSwitch({ clientId, clientName, provider, state, pending, run }: { clientId: string; clientName: string; provider: ListsProvider; state: ListsSwitchState; pending: boolean; run: (fn: () => Promise<VantageActionState>) => void }) {
+  const ask = useAsk();
+  const text = LISTS[provider];
+  return (
+    <div className="mt-3 max-w-xl">
+      <p className="font-semibold text-ink">{text.name}: {state.on ? "on" : "off"}</p>
+      <p className="mt-0.5 text-muted">{text.what} Only GBTN and people here who can see financials can open them.</p>
+      {state.lastError ? <p className="mt-1 text-watch">Last list read failed: {state.lastError}</p> : null}
+      <div className="mt-2 flex flex-wrap gap-2">
+        {state.on ? <a href={`${text.href}?client=${encodeURIComponent(clientId)}`} className="btn btn-secondary">See lists</a> : null}
+        <button
+          type="button"
+          className="btn btn-secondary"
+          disabled={pending}
+          onClick={async () => {
+            const on = !state.on;
+            const yes = await ask.confirm(
+              on
+                ? { title: `Turn on ${text.name.toLowerCase()}?`, body: `${text.keeps(clientName)} Turn this on only if ${clientName} has agreed. Turning it off deletes the lists.`, action: "Turn on" }
+                : { title: `Turn off ${text.name.toLowerCase()}?`, body: text.off, action: "Turn off", danger: true }
+            );
+            if (yes) run(() => setListsAction(clientId, provider, on));
+          }}
+        >
+          {pending ? "Working…" : state.on ? "Turn off" : "Turn on"}
+        </button>
+      </div>
+    </div>
   );
 }

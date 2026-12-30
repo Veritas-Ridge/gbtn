@@ -86,8 +86,10 @@ export default function PrivacyPage() {
               connected systems, such as your CRM, phone system, or ad accounts, contain personal
               information about your own customers. We use it to calculate business totals such as lead
               counts, booking rates, and close rates. With some systems you can also choose to have us
-              keep working lists, such as open quotes and jobs with customer and salesperson names, so
-              the work can be followed up. Those lists are off until they are turned on for your
+              keep working lists, such as leads, open quotes and jobs with customer and salesperson
+              names, so the work can be followed up. When you connect both a CRM and a job system, we
+              may compare email addresses and phone numbers between them to match the same customer,
+              and we do not keep those in the lists. Those lists are off until they are turned on for your
               company, and turning them off deletes them. We never contact your customers, and we never
               show this information publicly.
             </p>

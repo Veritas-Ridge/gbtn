@@ -1,13 +1,14 @@
 import "server-only";
 import { OperatingError } from "./clockify";
+import type { LeadRecord, Pipeline } from "./lead-lists";
 import { monthStart, phoenixMonth, windowMonths, type LeadsSnapshot } from "./snapshots";
 
 // GoHighLevel, read only: every call here is a GET. The token is either one the
 // owner made in a Private Integration and pasted, or one from GBTN's Marketplace
 // app (crm-app.ts). Both are read here, the same way.
 //
-// Written from HighLevel's published API spec and NOT YET RUN AGAINST A LIVE
-// ACCOUNT. The spec marks this opportunities search as retired in its next
+// Written from HighLevel's published API spec. The monthly totals first read a live
+// account on 2026-12-30; the lead lists have not yet. The spec marks this opportunities search as retired in its next
 // version, so the Version header below has to stay until that is moved.
 //
 // This is not the old GHL sync (removed) and never touches the ghl_* tables.
@@ -56,7 +57,14 @@ export async function ghlLocation(token: string, locationId: string): Promise<{ 
   return { id: d.location.id, name: d.location.name ?? null };
 }
 
-export type Opportunity = { id: string; status: string; monetaryValue?: number | null; createdAt: string };
+export type Opportunity = {
+  id: string; status: string; monetaryValue?: number | null; createdAt: string;
+  // Only the lead lists use the rest.
+  contactId?: string | null; source?: string | null; pipelineId?: string | null; pipelineStageId?: string | null; assignedTo?: string | null;
+  lastStatusChangeAt?: string | null; lastStageChangeAt?: string | null; lastActionDate?: string | null;
+  contact?: { id?: string | null; name?: string | null; email?: string | null; phone?: string | null } | null;
+  attributions?: { utmSessionSource?: string | null }[] | null;
+};
 type Page = { opportunities?: Opportunity[]; meta?: { startAfter?: number | string | null; startAfterId?: string | null } };
 
 const LOST = new Set(["lost", "abandoned"]);
@@ -90,6 +98,10 @@ export function summarizeLeads(all: Opportunity[], now: number): LeadsSnapshot {
 }
 
 export async function pullGhl(token: string, locationId: string, deadline: number, now = Date.now()): Promise<LeadsSnapshot> {
+  return summarizeLeads(await opportunities(token, locationId, deadline, now), now);
+}
+
+async function opportunities(token: string, locationId: string, deadline: number, now: number): Promise<Opportunity[]> {
   const since = Date.parse(monthStart(windowMonths(now)[0]));
   const seen = new Map<string, Opportunity>();
   let cursor = "";
@@ -103,11 +115,53 @@ export async function pullGhl(token: string, locationId: string, deadline: numbe
     }
     const oldest = d.opportunities.at(-1);
     // Newest first, so once a page reaches past the window the rest is older still.
-    if (d.opportunities.length < PAGE || !oldest || Date.parse(oldest.createdAt) < since) return summarizeLeads([...seen.values()], now);
+    if (d.opportunities.length < PAGE || !oldest || Date.parse(oldest.createdAt) < since) return [...seen.values()];
     const { startAfter, startAfterId } = d.meta ?? {};
     if (startAfter == null || !startAfterId || seen.size === before) break;
     cursor = `&startAfter=${encodeURIComponent(String(startAfter))}&startAfterId=${encodeURIComponent(startAfterId)}`;
   }
   // Part of the list would read as a smaller pipeline.
   throw new OperatingError("Your CRM's opportunities couldn't be read all the way back, so nothing was saved.");
+}
+
+const LEAD_STATUS: Record<string, LeadRecord["status"]> = { open: "open", won: "won", lost: "lost", abandoned: "lost" };
+const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim().slice(0, 120) : null);
+const instant = (v: unknown): number | null => {
+  const t = typeof v === "string" || typeof v === "number" ? new Date(v).getTime() : NaN;
+  return Number.isNaN(t) ? null : t;
+};
+
+/** Pure: one opportunity as the lead lists read it. */
+export function toLead(o: Opportunity): LeadRecord {
+  const status = LEAD_STATUS[String(o.status).toLowerCase()];
+  if (!status) throw new OperatingError(`Your CRM sent an opportunity status this portal doesn't know: ${String(o.status).slice(0, 40)}.`);
+  const stage = instant(o.lastStageChangeAt);
+  const times = [instant(o.createdAt), instant(o.lastActionDate), instant(o.lastStatusChangeAt), stage].filter((t): t is number => t !== null);
+  return {
+    id: o.id,
+    contactId: text(o.contactId) ?? text(o.contact?.id),
+    name: text(o.contact?.name),
+    email: text(o.contact?.email),
+    phone: text(o.contact?.phone),
+    source: text(o.source) ?? (Array.isArray(o.attributions) ? text(o.attributions[0]?.utmSessionSource) : null),
+    pipelineId: text(o.pipelineId),
+    stageId: text(o.pipelineStageId),
+    assigned: Boolean(text(o.assignedTo)),
+    status,
+    value: Number(o.monetaryValue) || 0,
+    createdAt: new Date(o.createdAt).toISOString(),
+    activeAt: new Date(Math.max(...times)).toISOString(),
+    stageAt: stage === null ? null : new Date(stage).toISOString(),
+  };
+}
+
+/** Every lead in the window with its person, stage and source. Emails and phone numbers are for matching only: never save this. */
+export async function pullGhlLeads(token: string, locationId: string, deadline: number, now = Date.now()): Promise<{ leads: LeadRecord[]; pipelines: Pipeline[] }> {
+  const d = await get<{ pipelines?: { id?: string; name?: string; stages?: { id?: string; name?: string }[] }[] }>(token, `/opportunities/pipelines?locationId=${encodeURIComponent(locationId)}`, deadline);
+  const pipelines = (d.pipelines ?? []).map((p) => ({
+    id: String(p.id ?? ""),
+    name: text(p.name) ?? "Pipeline",
+    stages: (p.stages ?? []).map((s) => ({ id: String(s.id ?? ""), name: text(s.name) ?? "Stage" })),
+  }));
+  return { leads: (await opportunities(token, locationId, deadline, now)).map(toLead), pipelines };
 }

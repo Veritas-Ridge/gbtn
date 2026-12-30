@@ -46,7 +46,8 @@ export default async function ConnectCrmPage({ searchParams }: { searchParams: P
         <Title>See your pipeline beside your books</Title>
         <Text>
           Connect your CRM and Vantage shows new opportunities, win rate and open pipeline by month. We can&apos;t change
-          your opportunities or contacts, and only monthly totals are kept: never the names of your customers or staff.
+          your opportunities or contacts. Only monthly totals are kept, with no names, unless your company&apos;s admin
+          turns on lead lists. Those keep lead names so someone can follow up, and turning them off deletes them.
         </Text>
         {problem && Object.hasOwn(PROBLEMS, problem) ? <p role="status" className="mt-4 rounded-xl border border-watch/30 bg-watch-tint px-4 py-3 text-sm text-watch">{PROBLEMS[problem]}</p> : null}
         {ready ? <a href="/api/operating/crm/connect" className="btn btn-primary mt-6 w-full">Connect your CRM</a> : problem ? null : <Text>{PROBLEMS.not_ready}</Text>}

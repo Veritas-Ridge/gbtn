@@ -66,14 +66,15 @@ export default async function VantagePage({
   }
   const session = await requireCapability(client.id, "manage_users");
 
-  const [connection, rows, readout, publication, operating, crmApp, jobLists] = await Promise.all([
+  const [connection, rows, readout, publication, operating, crmApp, jobLists, leadLists] = await Promise.all([
     getConnectionSummary(client.id),
     session.isAdmin ? listMappings(client.id) : Promise.resolve([]),
     session.isAdmin ? getReadout(client.id) : Promise.resolve(null),
     session.isAdmin ? getPublication(client.id) : Promise.resolve(null),
     listOperating(client.id, true),
     crmAppReady(),
-    listsState(client.id),
+    listsState(client.id, "jobber"),
+    listsState(client.id, "gohighlevel"),
   ]);
   const awaitingApproval = rows.filter((r) => r.status !== "approved").length;
   const crm = sp.crm ? CRM_NOTICES[sp.crm] : undefined;
@@ -121,7 +122,7 @@ export default async function VantagePage({
             clientId={client.id}
             clientName={client.name}
             crmApp={crmApp}
-            jobLists={jobLists ? { on: jobLists.on, lastError: jobLists.lastError } : null}
+            lists={jobLists && leadLists ? { jobber: { on: jobLists.on, lastError: jobLists.lastError }, gohighlevel: { on: leadLists.on, lastError: leadLists.lastError } } : null}
             connections={operating.map((o) => ({
               provider: o.provider,
               accountName: o.accountName,
