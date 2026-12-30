@@ -6,6 +6,7 @@ import {
   connectGhlAction,
   connectHousecallAction,
   disconnectOperatingAction,
+  setJobListsAction,
   syncOperatingAction,
 } from "@/app/portal/vantage/operating-actions";
 import { useAsk } from "@/components/portal/ask";
@@ -27,7 +28,8 @@ export type OperatingView = {
 
 /** The system a client runs its work in, for the CFO Briefing. */
 /** `crmApp` is true once GBTN's Marketplace app is saved, so a HighLevel account can be connected by signing in. */
-export function OperatingPanel({ clientId, clientName, connections, crmApp }: { clientId: string; clientName: string; connections: OperatingView[]; crmApp: boolean }) {
+/** `jobLists` is Jobber's quote and job lists: null when they can't be offered. */
+export function OperatingPanel({ clientId, clientName, connections, crmApp, jobLists }: { clientId: string; clientName: string; connections: OperatingView[]; crmApp: boolean; jobLists: { on: boolean; lastError: string | null } | null }) {
   const ask = useAsk();
   const isAdmin = useIsAdmin();
   const [pending, start] = useTransition();
@@ -60,7 +62,8 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp }: { 
       <p className="text-sm font-semibold text-ink">Where the work happens</p>
       <p className="mt-1 max-w-2xl text-sm text-muted">
         Connect the systems {clientName} runs its work in and the CFO Briefing reads them beside the books. Access is read
-        only, it refreshes every night, and only monthly totals are kept: no customer, project or staff names.
+        only and it refreshes every night. Only monthly totals are kept, with no customer, project or staff names
+        {jobLists ? ", unless an admin turns on the quote and job lists under Jobber" : ""}.
       </p>
 
       {connections.map((c) => (
@@ -72,6 +75,37 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp }: { 
             </p>
             <p className="mt-0.5 text-xs text-caption">{c.disconnected ? "Uninstalled from your CRM. Its sign-in and totals are deleted here." : c.readAt ? `Last read ${c.readAt}.` : "Not read yet."}</p>
             {c.lastError ? <p className="mt-1 text-sm text-watch">Last refresh failed: {c.lastError}</p> : null}
+            {c.provider === "jobber" && jobLists ? (
+              <div className="mt-3 max-w-xl">
+                <p className="font-semibold text-ink">Quote and job lists: {jobLists.on ? "on" : "off"}</p>
+                <p className="mt-0.5 text-muted">
+                  Which quotes to chase, which jobs to schedule and bill, and who is closing. Keeps customer and salesperson
+                  names, quote and job titles, and amounts. Only GBTN and people here who can see financials can open them.
+                </p>
+                {jobLists.lastError ? <p className="mt-1 text-watch">Last list read failed: {jobLists.lastError}</p> : null}
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {jobLists.on ? (
+                    <a href={`/portal/jobs?client=${encodeURIComponent(clientId)}`} className="btn btn-secondary">See lists</a>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={pending}
+                    onClick={async () => {
+                      const on = !jobLists.on;
+                      const yes = await ask.confirm(
+                        on
+                          ? { title: "Turn on quote and job lists?", body: `GBTN will keep ${clientName}'s customer and salesperson names from Jobber, with quote and job titles and amounts. No phone numbers, emails or addresses. Turn this on only if ${clientName} has agreed. Turning it off deletes the lists.`, action: "Turn on" }
+                          : { title: "Turn off quote and job lists?", body: "The saved lists are deleted. Monthly totals stay.", action: "Turn off", danger: true }
+                      );
+                      if (yes) run(() => setJobListsAction(clientId, on));
+                    }}
+                  >
+                    {pending ? "Working…" : jobLists.on ? "Turn off" : "Turn on"}
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
             {c.provider === "gohighlevel" && !c.disconnected ? (
@@ -99,7 +133,7 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp }: { 
               className="btn btn-danger"
               disabled={pending}
               onClick={async () => {
-                if (await ask.confirm({ title: `${c.disconnected ? "Remove" : "Disconnect"} ${NAMES[c.provider]}?`, body: `Its saved sign-in and totals are deleted, and the briefing stops showing it.${c.via === "app" && !c.disconnected ? " The app is also uninstalled from your CRM." : ""}`, action: c.disconnected ? "Remove" : "Disconnect", danger: true })) run(() => disconnectOperatingAction(clientId, c.provider));
+                if (await ask.confirm({ title: `${c.disconnected ? "Remove" : "Disconnect"} ${NAMES[c.provider]}?`, body: `Its saved sign-in, totals and any lists are deleted, and the briefing stops showing it.${c.via === "app" && !c.disconnected ? " The app is also uninstalled from your CRM." : ""}`, action: c.disconnected ? "Remove" : "Disconnect", danger: true })) run(() => disconnectOperatingAction(clientId, c.provider));
               }}
             >
               {c.disconnected ? "Remove" : "Disconnect"}

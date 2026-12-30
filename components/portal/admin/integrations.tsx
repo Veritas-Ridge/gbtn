@@ -191,8 +191,8 @@ function JobberCard({ info }: { info: KeyInfo & { callback: string } }) {
         </span>
       </div>
       <p className="mt-1 text-sm text-muted">
-        One Jobber app serves every client. Make it at developer.getjobber.com with read access to quotes and jobs only,
-        and give it this callback address:
+        One Jobber app serves every client. Make it at developer.getjobber.com with read access to quotes and jobs,
+        plus clients and users if any client wants quote and job lists with names, and give it this callback address:
       </p>
       <code className="mt-2 block select-all break-all text-xs text-ink">{info.callback}</code>
       <form action={action} className="mt-3 flex flex-wrap items-center gap-2">

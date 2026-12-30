@@ -3,6 +3,7 @@ import { getSession, getActiveClient, sessionCan } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell, NoClientState } from "@/components/portal/ui";
 import { openIntake } from "@/lib/gut-check-intake/service";
+import { listsState } from "@/lib/operating/lists";
 import { listOperating } from "@/lib/operating/service";
 import { loadFinancialItems, periodsFrom } from "@/lib/financials/source";
 import { buildScoreboard } from "@/lib/financials/scoreboard";
@@ -76,7 +77,7 @@ export default async function PortalHome({
   // Financials: live QuickBooks history when the client has it, else the
   // month-end uploads. Only loaded when this viewer can see financials (the
   // sessionCan check above is this page's inline gate).
-  const [finSrc, engagementHome, systems] =
+  const [finSrc, engagementHome, systems, jobLists] =
     await Promise.all([
       // Home has more on it than the numbers, so a failure here says so in place.
       canSeeFinancials
@@ -92,6 +93,7 @@ export default async function PortalHome({
         : Promise.resolve<PortalHomeEngagement>(EMPTY_HOME_ENGAGEMENT),
       // Only for the link to the pipeline page, so a failure just leaves it out.
       canSeeFinancials ? listOperating(activeClient.id).catch(() => null) : Promise.resolve(null),
+      canSeeFinancials ? listsState(activeClient.id).catch(() => null) : Promise.resolve(null),
     ]);
 
   const periods = finSrc ? periodsFrom(finSrc) : [];
@@ -132,6 +134,13 @@ export default async function PortalHome({
             title="Your pipeline"
             body="New opportunities, win rate and open pipeline by month, from your CRM."
             action={{ href: `/portal/pipeline${q}`, label: "See your pipeline" }}
+          />
+        ) : null}
+        {jobLists?.on ? (
+          <SoftNote
+            title="Quotes and jobs"
+            body="Which quotes to chase, which jobs to schedule and bill, and who is closing, from Jobber."
+            action={{ href: `/portal/jobs${q}`, label: "See the lists" }}
           />
         ) : null}
         {/* Financials capability only: periods is empty for everyone else. */}

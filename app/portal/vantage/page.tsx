@@ -8,6 +8,7 @@ import { PublishPanel } from "@/components/portal/vantage/publish-panel";
 import { OperatingPanel } from "@/components/portal/vantage/operating-panel";
 import { crmAppReady } from "@/lib/operating/crm-app";
 import { CRM_NOTICES } from "@/lib/operating/crm-notices";
+import { listsState } from "@/lib/operating/lists";
 import { listOperating } from "@/lib/operating/service";
 import { getPublication } from "@/lib/vantage/publish";
 import { findingKey } from "@/lib/vantage/analysis";
@@ -65,13 +66,14 @@ export default async function VantagePage({
   }
   const session = await requireCapability(client.id, "manage_users");
 
-  const [connection, rows, readout, publication, operating, crmApp] = await Promise.all([
+  const [connection, rows, readout, publication, operating, crmApp, jobLists] = await Promise.all([
     getConnectionSummary(client.id),
     session.isAdmin ? listMappings(client.id) : Promise.resolve([]),
     session.isAdmin ? getReadout(client.id) : Promise.resolve(null),
     session.isAdmin ? getPublication(client.id) : Promise.resolve(null),
     listOperating(client.id, true),
     crmAppReady(),
+    listsState(client.id),
   ]);
   const awaitingApproval = rows.filter((r) => r.status !== "approved").length;
   const crm = sp.crm ? CRM_NOTICES[sp.crm] : undefined;
@@ -119,6 +121,7 @@ export default async function VantagePage({
             clientId={client.id}
             clientName={client.name}
             crmApp={crmApp}
+            jobLists={jobLists ? { on: jobLists.on, lastError: jobLists.lastError } : null}
             connections={operating.map((o) => ({
               provider: o.provider,
               accountName: o.accountName,

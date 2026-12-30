@@ -6,6 +6,7 @@ import { refreshCrm, uninstallCrm, type CrmTokens } from "./crm-app";
 import { ghlLocation, GhlRefused, pullGhl } from "./gohighlevel";
 import { housecallCompany, pullHousecall } from "./housecallpro";
 import { exchangeJobberCode, jobberAccount, pullJobber, refreshJobber, type JobberTokens } from "./jobber";
+import { syncLists, turnOffLists } from "./lists";
 import { refusal, type Snapshot } from "./snapshots";
 
 // One client's connection to the system it runs its work in (migration 0049).
@@ -114,6 +115,8 @@ export async function connectJobber(clientId: string, code: string, userId: stri
   const t = await exchangeJobberCode(code);
   const account = await jobberAccount(t.access);
   const keep = await sameAccount(clientId, "jobber", account.id);
+  // Permission to keep names was for the last account, not this one.
+  if (!keep) await turnOffLists(clientId);
   await save(clientId, "jobber", {
     account_id: account.id,
     account_name: account.name,
@@ -316,6 +319,10 @@ export async function syncOperating(clientId: string, provider: OperatingProvide
     .select("provider");
   if (!saveError && !saved.length) return { ok: false, message: `${PROVIDER_NAME[provider]} was disconnected during the refresh.` };
   if (saveError) return { ok: false, message: "The refresh ran but could not be saved." };
+  if (provider === "jobber" && result.ok) {
+    const lists = await syncLists(clientId, rotatingToken(clientId, "jobber"), (update.read as Snapshot).records, deadline);
+    if (lists) return { ok: true, message: `${result.message} ${lists}` };
+  }
   return result;
 }
 
