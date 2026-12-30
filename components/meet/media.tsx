@@ -3,11 +3,11 @@
 import { useEffect, useRef } from "react";
 import type { LocalVideoTrack, RemoteAudioTrack, RemoteVideoTrack } from "twilio-video";
 
-export function Video({ track, mirror = false, whole = false, label }: {
+/** Always the whole picture, with space around it. Filling the box cropped the
+ *  sides off, which looked like the camera had zoomed in. */
+export function Video({ track, mirror = false, label }: {
   track: LocalVideoTrack | RemoteVideoTrack;
   mirror?: boolean;
-  /** Show all of it, for a shared screen, instead of filling the box. */
-  whole?: boolean;
   label: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -24,7 +24,7 @@ export function Video({ track, mirror = false, whole = false, label }: {
       autoPlay
       playsInline
       muted
-      className={`absolute inset-0 h-full w-full ${whole ? "object-contain" : "object-cover"} ${mirror ? "-scale-x-100" : ""}`}
+      className={`absolute inset-0 h-full w-full object-contain ${mirror ? "-scale-x-100" : ""}`}
     />
   );
 }

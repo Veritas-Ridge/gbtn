@@ -163,7 +163,7 @@ export function MeetingRoom({ code, pass, state, devices, refresh, onLeave }: {
         <main className={`flex min-w-0 flex-1 gap-3 ${shared ? "flex-col lg:flex-row" : ""}`}>
           {shared ? (
             <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-ink">
-              <Video track={shared} whole label={sharer ? `${nameOf(sharer.id)}'s screen` : "Your screen"} />
+              <Video track={shared} label={sharer ? `${nameOf(sharer.id)}'s screen` : "Your screen"} />
               <Name>{sharer ? `${nameOf(sharer.id)}'s screen` : "You're sharing your screen"}</Name>
             </div>
           ) : null}
