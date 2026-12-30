@@ -21,7 +21,8 @@ export const PROVIDER_NAME: Record<OperatingProvider, string> = {
   clockify: "Clockify",
   jobber: "Jobber",
   housecallpro: "Housecall Pro",
-  gohighlevel: "GoHighLevel",
+  // Shown to people using the whitelabel app, so it can't be the real name.
+  gohighlevel: "CRM",
 };
 
 export type OperatingConnection = {
@@ -37,11 +38,11 @@ export type OperatingConnection = {
 };
 
 const TABLE = "operating_connections";
-/** The table isn't there (before 0049), or its newer columns aren't (before 0052). */
+/** The table isn't there (before 0049), or its newer columns aren't (before 0053). */
 const MISSING = new Set(["PGRST205", "42P01", "42703", "PGRST204"]);
 const table = () => createAdminClient().from(TABLE);
 
-/** Every system connected for a client, or null while migrations 0049 and 0052 haven't been run. `all` adds ones uninstalled from the other side. */
+/** Every system connected for a client, or null while migrations 0049 and 0053 haven't been run. `all` adds ones uninstalled from the other side. */
 export async function listOperating(clientId: string, all = false): Promise<OperatingConnection[] | null> {
   const query = table().select("provider, account_name, read, read_at, last_error, via, disconnected_at").eq("client_id", clientId).order("provider");
   const { data, error } = await (all ? query : query.is("disconnected_at", null));
@@ -63,8 +64,8 @@ async function save(clientId: string, provider: OperatingProvider, row: Record<s
   );
   // 23514: the provider list in the database is still 0049's.
   if (error?.code === "23514") throw new OperatingError(`${PROVIDER_NAME[provider]} isn't switched on yet: migration 0050 has to be run first.`);
-  if (error?.code === "23505") throw new LocationTaken("That location is already connected to another workspace, so nothing was changed.");
-  if (error) throw new OperatingError(MISSING.has(error.code) ? "The database isn't ready for this yet: migrations 0049 and 0052 have to be run first." : "The connection could not be saved.");
+  if (error?.code === "23505") throw new LocationTaken("That account is already connected to another workspace, so nothing was changed.");
+  if (error) throw new OperatingError(MISSING.has(error.code) ? "The database isn't ready for this yet: migrations 0049 and 0053 have to be run first." : "The connection could not be saved.");
 }
 
 /** A different account's history must never sit under this one's name. */
@@ -134,9 +135,9 @@ export type CrmConnection = { locationId: string; locationName: string | null; c
 /** Attach a location that signed in through the Marketplace app. The tokens arrive already sealed. */
 export async function connectCrm(clientId: string, c: CrmConnection, userId: string): Promise<void> {
   const { data: have, error } = await table().select("account_id, disconnected_at").eq("client_id", clientId).eq("provider", "gohighlevel").maybeSingle();
-  if (error) throw new OperatingError(MISSING.has(error.code) ? "The database isn't ready for this yet: migration 0052 has to be run first." : "The connection could not be checked.");
+  if (error) throw new OperatingError(MISSING.has(error.code) ? "The database isn't ready for this yet: migration 0053 has to be run first." : "The connection could not be checked.");
   if (have && !have.disconnected_at && have.account_id !== c.locationId) {
-    throw new OperatingError("This workspace already has a different location connected. Disconnect that one in Vantage first.");
+    throw new OperatingError("This workspace already has a different account connected. Disconnect that one in Vantage first.");
   }
   const keep = Boolean(have && !have.disconnected_at);
   await save(clientId, "gohighlevel", {
@@ -263,7 +264,7 @@ async function pullCrm(clientId: string, locationId: string, deadline: number): 
   try {
     return await pullGhl(await token(true), locationId, deadline);
   } catch (e) {
-    if (e instanceof GhlRefused) throw new OperatingError("HighLevel no longer accepts this connection. Connect it again.");
+    if (e instanceof GhlRefused) throw new OperatingError("Your CRM no longer accepts this connection. Connect it again.");
     throw e;
   }
 }

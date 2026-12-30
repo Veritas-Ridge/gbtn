@@ -130,7 +130,7 @@ export default async function PortalHome({
         {systems?.some((s) => s.provider === "gohighlevel") ? (
           <SoftNote
             title="Your pipeline"
-            body="New opportunities, win rate and open pipeline by month, from HighLevel."
+            body="New opportunities, win rate and open pipeline by month, from your CRM."
             action={{ href: `/portal/pipeline${q}`, label: "See your pipeline" }}
           />
         ) : null}

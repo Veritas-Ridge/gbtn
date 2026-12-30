@@ -17,7 +17,7 @@
 --
 -- RUN THIS BEFORE THE CODE THAT USES IT GOES LIVE. It is additive, the code
 -- before it keeps working, and it is safe to run again. Needs 0049 and 0050.
---   node scripts/migrate.mjs supabase/migrations/0052_crm_app_installs.sql
+--   node scripts/migrate.mjs supabase/migrations/0053_crm_app_installs.sql
 
 do $$
 begin

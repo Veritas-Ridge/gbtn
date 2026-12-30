@@ -16,6 +16,13 @@ import { readSnapshot } from "./operating-reads";
 // NOT a gate: these read with the service role, so callers must have passed the
 // financials capability first (the page) or requireAdmin (the generator).
 
+/**
+ * Whether AI may read totals from the HighLevel Marketplace app. Tyler allowed it
+ * on 2026-12-30, before their developer terms on AI had been read. False takes
+ * them out of every prompt; change the privacy policy and /connect/crm with it.
+ */
+export const CRM_APP_AI = true;
+
 type Adapter = (clientId: string, fin: FpaRawItem[]) => Promise<OperatingRead[]>;
 
 const orders: Adapter = async (clientId, fin) => {
@@ -33,9 +40,7 @@ export async function readConnected(clientId: string, revenue: Map<string, numbe
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Phoenix" }).format(new Date(s.readAt));
     // "Full month" is judged on the day it was read, not today.
     const read = readSnapshot(PROVIDER_NAME[s.provider], s.read, fmtDate(day), revenue, phoenixMonth(s.readAt));
-    // HighLevel's developer terms on AI haven't been read yet, so what comes
-    // through its Marketplace app stays out of every prompt until they have.
-    return read ? [{ ...read, noAi: s.via === "app" }] : [];
+    return read ? [{ ...read, noAi: s.via === "app" && !CRM_APP_AI }] : [];
   });
 }
 

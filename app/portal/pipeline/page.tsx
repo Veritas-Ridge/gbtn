@@ -33,19 +33,19 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
     <PortalShell>
       <PortalHeader
         title="Pipeline"
-        subtitle={crm ? `${crm.accountName ?? client.name}, from HighLevel${readAt ? `. Last read ${readAt} Arizona time` : ""}.` : client.name}
+        subtitle={crm ? `${crm.accountName ?? client.name}, from your CRM${readAt ? `. Last read ${readAt} Arizona time` : ""}.` : client.name}
         actions={crm && canConnect ? <Link href={`/portal/vantage${q}`} className="btn btn-secondary">Manage connection</Link> : null}
       />
       <div className="mt-6 space-y-6">
         {notice && !crm?.lastError ? <p role="status" className="rounded-xl border border-profit/30 bg-profit-tint px-4 py-3 text-sm text-profit">{notice.text}</p> : null}
         {crm?.lastError ? (
           <p role="status" className="rounded-xl border border-watch/30 bg-watch-tint px-4 py-3 text-sm text-watch">
-            {crm.readAt ? "The last refresh failed, so these are the last good numbers. " : "HighLevel is connected, but the first read failed. We'll try again tonight. "}{crm.lastError}
+            {crm.readAt ? "The last refresh failed, so these are the last good numbers. " : "Your CRM is connected, but the first read failed. We'll try again tonight. "}{crm.lastError}
           </p>
         ) : null}
 
         {!crm ? (
-          <EmptyState title="No CRM connected" body={canConnect ? "Connect HighLevel on the Vantage page to see opportunities, win rate and open pipeline." : "Ask your company's admin to connect HighLevel in Vantage."} />
+          <EmptyState title="No CRM connected" body={canConnect ? "Connect your CRM on the Vantage page to see opportunities, win rate and open pipeline." : "Ask your company's admin to connect your CRM in Vantage."} />
         ) : view ? (
           <>
             <ScoreTiles tiles={view.tiles} columns={3} />
@@ -53,7 +53,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
             <OperatingChart chart={view.chart} />
           </>
         ) : crm.read ? (
-          <EmptyState title="Connected, and nothing in the pipeline yet" body="This location has no opportunities from the last 13 months. They'll show here the night after the first one is added." />
+          <EmptyState title="Connected, and nothing in the pipeline yet" body="This account has no opportunities from the last 13 months. They'll show here the night after the first one is added." />
         ) : null}
 
         {crm ? (

@@ -215,7 +215,7 @@ function CrmCard({ info }: { info: KeyInfo & { callback: string; webhook: string
   return (
     <div className="mt-4 rounded-xl border border-line p-4">
       <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold text-ink">HighLevel (Marketplace app)</span>
+        <span className="text-sm font-semibold text-ink">HighLevel (whitelabel Marketplace app)</span>
         <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-muted">
           {saved ? "App saved" : "No app yet"}
         </span>
@@ -236,7 +236,7 @@ function CrmCard({ info }: { info: KeyInfo & { callback: string; webhook: string
         <input aria-label="HighLevel app ID" name="appId" autoComplete="off" placeholder="App ID" className="field w-60 max-w-full" />
         <input aria-label="HighLevel client ID" name="clientId" autoComplete="off" placeholder="Client ID" className="field w-60 max-w-full" />
         <input aria-label="HighLevel client secret" type="password" name="clientSecret" autoComplete="off" placeholder="Client secret" className="field w-60 max-w-full" />
-        <input aria-label="HighLevel install link" name="installUrl" autoComplete="off" placeholder="Install link, from Advanced Settings, Auth" className="field w-full" />
+        <input aria-label="HighLevel install link" name="installUrl" autoComplete="off" placeholder="Whitelabel install link, from Advanced Settings, Auth" className="field w-full" />
         <button type="submit" disabled={pending} className="btn btn-secondary">
           {pending ? "Saving…" : saved ? "Replace app" : "Save app"}
         </button>

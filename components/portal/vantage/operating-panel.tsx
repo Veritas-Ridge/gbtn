@@ -9,9 +9,10 @@ import {
   syncOperatingAction,
 } from "@/app/portal/vantage/operating-actions";
 import { useAsk } from "@/components/portal/ask";
+import { useIsAdmin } from "@/components/portal/staff-context";
 import type { VantageActionState } from "@/app/portal/vantage/actions";
 
-const NAMES = { clockify: "Clockify", jobber: "Jobber", housecallpro: "Housecall Pro", gohighlevel: "GoHighLevel" } as const;
+const NAMES = { clockify: "Clockify", jobber: "Jobber", housecallpro: "Housecall Pro", gohighlevel: "CRM" } as const;
 
 export type OperatingView = {
   provider: keyof typeof NAMES;
@@ -25,9 +26,10 @@ export type OperatingView = {
 };
 
 /** The system a client runs its work in, for the CFO Briefing. */
-/** `crmApp` is true once GBTN's Marketplace app is saved, so HighLevel can be connected by signing in. */
+/** `crmApp` is true once GBTN's Marketplace app is saved, so a HighLevel account can be connected by signing in. */
 export function OperatingPanel({ clientId, clientName, connections, crmApp }: { clientId: string; clientName: string; connections: OperatingView[]; crmApp: boolean }) {
   const ask = useAsk();
+  const isAdmin = useIsAdmin();
   const [pending, start] = useTransition();
   const [result, setResult] = useState<VantageActionState>({});
   const [key, setKey] = useState("");
@@ -68,7 +70,7 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp }: { 
               {NAMES[c.provider]}
               {c.accountName ? <span className="font-normal text-muted">, {c.accountName}</span> : null}
             </p>
-            <p className="mt-0.5 text-xs text-caption">{c.disconnected ? "Uninstalled in HighLevel. Its sign-in and totals are deleted here." : c.readAt ? `Last read ${c.readAt}.` : "Not read yet."}</p>
+            <p className="mt-0.5 text-xs text-caption">{c.disconnected ? "Uninstalled from your CRM. Its sign-in and totals are deleted here." : c.readAt ? `Last read ${c.readAt}.` : "Not read yet."}</p>
             {c.lastError ? <p className="mt-1 text-sm text-watch">Last refresh failed: {c.lastError}</p> : null}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -97,7 +99,7 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp }: { 
               className="btn btn-danger"
               disabled={pending}
               onClick={async () => {
-                if (await ask.confirm({ title: `${c.disconnected ? "Remove" : "Disconnect"} ${NAMES[c.provider]}?`, body: `Its saved sign-in and totals are deleted, and the briefing stops showing it.${c.via === "app" && !c.disconnected ? " The app is also uninstalled from your HighLevel location." : ""}`, action: c.disconnected ? "Remove" : "Disconnect", danger: true })) run(() => disconnectOperatingAction(clientId, c.provider));
+                if (await ask.confirm({ title: `${c.disconnected ? "Remove" : "Disconnect"} ${NAMES[c.provider]}?`, body: `Its saved sign-in and totals are deleted, and the briefing stops showing it.${c.via === "app" && !c.disconnected ? " The app is also uninstalled from your CRM." : ""}`, action: c.disconnected ? "Remove" : "Disconnect", danger: true })) run(() => disconnectOperatingAction(clientId, c.provider));
               }}
             >
               {c.disconnected ? "Remove" : "Disconnect"}
@@ -143,16 +145,17 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp }: { 
       {!has("gohighlevel") && crmApp ? (
         <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-sm">
-            <p className="font-semibold text-ink">HighLevel</p>
-            <p className="mt-0.5 text-muted">Opportunities in, won and lost. Sign in and choose one location.</p>
+            <p className="font-semibold text-ink">Your CRM</p>
+            <p className="mt-0.5 text-muted">Opportunities in, won and lost, for CRMs that run on LeadConnector. Sign in and choose one account.</p>
           </div>
           <a href={crmHref} className="btn btn-secondary">
-            Connect HighLevel
+            Connect your CRM
           </a>
         </div>
       ) : null}
 
-      {!has("gohighlevel") ? (
+      {/* Once the app is saved only GBTN sees this: a whitelabel app can't show the real name to anyone else. */}
+      {!has("gohighlevel") && (!crmApp || isAdmin) ? (
         <form
           className="mt-4 border-t border-line pt-4 text-sm"
           onSubmit={(e) => {
@@ -160,9 +163,9 @@ export function OperatingPanel({ clientId, clientName, connections, crmApp }: { 
             run(() => connectGhlAction(clientId, ghl, location));
           }}
         >
-          <p className="font-semibold text-ink">{crmApp ? "HighLevel, with a token instead" : "GoHighLevel"}</p>
+          <p className="font-semibold text-ink">{crmApp ? "GoHighLevel, with a token instead (GBTN only)" : "GoHighLevel"}</p>
           <p className="mt-0.5 text-muted">
-            {crmApp ? "Only if you can't sign in above. " : "Opportunities in, won and lost. "}In your own location, open Settings, Private Integrations, and make one that
+            {crmApp ? "Only if signing in above doesn't work. " : "Opportunities in, won and lost. "}In your own location, open Settings, Private Integrations, and make one that
             can only view opportunities and locations. Paste its token and your location ID.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">

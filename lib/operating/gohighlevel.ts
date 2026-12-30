@@ -25,7 +25,7 @@ export class GhlRefused extends OperatingError {}
 
 async function get<T>(token: string, path: string, deadline: number): Promise<T> {
   for (let attempt = 0; ; attempt++) {
-    if (Date.now() > deadline) throw new OperatingError("GoHighLevel took too long. The next refresh will try again.");
+    if (Date.now() > deadline) throw new OperatingError("Your CRM took too long. The next refresh will try again.");
     let res: Response;
     try {
       res = await fetch(`${API}${path}`, {
@@ -35,16 +35,16 @@ async function get<T>(token: string, path: string, deadline: number): Promise<T>
       });
     } catch {
       if (attempt < 2) continue;
-      throw new OperatingError("GoHighLevel did not answer.");
+      throw new OperatingError("Your CRM did not answer.");
     }
     if ((res.status === 429 || res.status >= 500) && attempt < 4) {
       // The limit is 100 calls in a fixed 10 second window.
       await new Promise((r) => setTimeout(r, res.status === 429 ? 10_000 : 1000 * 2 ** attempt));
       continue;
     }
-    if (res.status === 401) throw new GhlRefused(`GoHighLevel refused the token. Make a new Private Integration with ${GHL_SCOPES.join(" and ")} and paste its token.`);
-    if (res.status === 403) throw new OperatingError(`That token can't open this location. Check the location ID and that it has ${GHL_SCOPES.join(" and ")}.`);
-    if (!res.ok) throw new OperatingError(`GoHighLevel answered with an error (${res.status}). Check the location ID.`);
+    if (res.status === 401) throw new GhlRefused(`The CRM refused the token. Make a new Private Integration with ${GHL_SCOPES.join(" and ")} and paste its token.`);
+    if (res.status === 403) throw new OperatingError(`That token can't open this account. Check the account ID and that it has ${GHL_SCOPES.join(" and ")}.`);
+    if (!res.ok) throw new OperatingError(`Your CRM answered with an error (${res.status}). Try again later.`);
     return (await res.json()) as T;
   }
 }
@@ -52,7 +52,7 @@ async function get<T>(token: string, path: string, deadline: number): Promise<T>
 /** The location a token opens, to show which one is connected. */
 export async function ghlLocation(token: string, locationId: string): Promise<{ id: string; name: string | null }> {
   const d = await get<{ location?: { id?: string; name?: string } }>(token, `/locations/${encodeURIComponent(locationId)}`, Date.now() + 40_000);
-  if (!d.location?.id) throw new OperatingError("GoHighLevel didn't recognize that location ID.");
+  if (!d.location?.id) throw new OperatingError("Your CRM didn't recognize that account ID.");
   return { id: d.location.id, name: d.location.name ?? null };
 }
 
@@ -83,7 +83,7 @@ export function summarizeLeads(all: Opportunity[], now: number): LeadsSnapshot {
       open.value += value;
     } else {
       // A status we don't know would quietly bend the win rate either way.
-      throw new OperatingError(`GoHighLevel sent an opportunity status this portal doesn't know: ${status.slice(0, 40)}.`);
+      throw new OperatingError(`Your CRM sent an opportunity status this portal doesn't know: ${status.slice(0, 40)}.`);
     }
   }
   return { kind: "leads", records, months: [...by.values()], open };
@@ -95,10 +95,10 @@ export async function pullGhl(token: string, locationId: string, deadline: numbe
   let cursor = "";
   for (let page = 0; page < MAX_PAGES; page++) {
     const d = await get<Page>(token, `/opportunities/search?location_id=${encodeURIComponent(locationId)}&limit=${PAGE}&order=added_desc${cursor}`, deadline);
-    if (!Array.isArray(d.opportunities)) throw new OperatingError("GoHighLevel answered in a shape this portal doesn't know.");
+    if (!Array.isArray(d.opportunities)) throw new OperatingError("Your CRM answered in a shape this portal doesn't know.");
     const before = seen.size;
     for (const o of d.opportunities) {
-      if (Number.isNaN(Date.parse(o.createdAt))) throw new OperatingError("GoHighLevel sent an opportunity with no date.");
+      if (Number.isNaN(Date.parse(o.createdAt))) throw new OperatingError("Your CRM sent an opportunity with no date.");
       seen.set(o.id, o);
     }
     const oldest = d.opportunities.at(-1);
@@ -109,5 +109,5 @@ export async function pullGhl(token: string, locationId: string, deadline: numbe
     cursor = `&startAfter=${encodeURIComponent(String(startAfter))}&startAfterId=${encodeURIComponent(startAfterId)}`;
   }
   // Part of the list would read as a smaller pipeline.
-  throw new OperatingError("GoHighLevel's opportunities couldn't be read all the way back, so nothing was saved.");
+  throw new OperatingError("Your CRM's opportunities couldn't be read all the way back, so nothing was saved.");
 }

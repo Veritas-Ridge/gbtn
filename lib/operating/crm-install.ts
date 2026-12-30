@@ -11,7 +11,7 @@ import { ghlLocation } from "./gohighlevel";
 import { connectCrm, LocationTaken, locationHolder, sealed, syncOperating } from "./service";
 
 // An install from the HighLevel Marketplace whose owner may not have a Vantage
-// login yet (migration 0052). The tokens wait here, sealed, for up to an hour.
+// login yet (migration 0053). The tokens wait here, sealed, for up to an hour.
 //
 //   callback  ->  pending install + a claim value in this browser's cookie
 //   new here  ->  an emailed link proves the address and makes the login
@@ -194,7 +194,7 @@ export type FinishResult = { ok: true; clientId: string } | { ok: false; error: 
  */
 export async function finishInstall(claim: string | undefined, session: SessionContext, target: { clientId: string } | { newName: string }): Promise<FinishResult> {
   // GBTN employees work the CRM and hold no client data.
-  if (session.isEmployee) return { ok: false, error: "Staff logins can't connect a location. Sign in as the client." };
+  if (session.isEmployee) return { ok: false, error: "Staff logins can't connect a CRM. Sign in as the client." };
   if ("clientId" in target && !sessionCan(session, target.clientId, "manage_users")) return { ok: false, error: "You need to be an admin of that workspace." };
   const p = await openPending(claim);
   if (!p) return { ok: false, error: TIMED_OUT };
@@ -202,7 +202,7 @@ export async function finishInstall(claim: string | undefined, session: SessionC
 
   const holder = await locationHolder(p.locationId);
   if (holder && !("clientId" in target && target.clientId === holder)) {
-    return { ok: false, error: sessionCan(session, holder, "manage_users") ? "This location is already connected to another of your workspaces. Choose that one, or disconnect it there first." : TAKEN };
+    return { ok: false, error: sessionCan(session, holder, "manage_users") ? "This account is already connected to another of your workspaces. Choose that one, or disconnect it there first." : TAKEN };
   }
 
   const take = table().update({ claimed_at: now(), user_id: session.user.id }).eq("id", p.id).is("claimed_at", null).gt("expires_at", now());
@@ -241,4 +241,4 @@ export async function finishInstall(claim: string | undefined, session: SessionC
   }
 }
 
-export const TAKEN = "This location is already connected to a workspace you can't open, so nothing was changed. Ask whoever set it up to add you, or to disconnect it.";
+export const TAKEN = "This account is already connected to a workspace you can't open, so nothing was changed. Ask whoever set it up to add you, or to disconnect it.";

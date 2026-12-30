@@ -17,6 +17,7 @@ import { OperatingError } from "./clockify";
 // Read only, with one exception Tyler approved: `uninstallCrm`, because their
 // review rules want Disconnect to remove the app on their side too.
 //
+// It is a whitelabel app, so nothing the people using it can see may say HighLevel.
 // Addresses say "crm": HighLevel refuses a redirect with its own name in it.
 
 const API = "https://services.leadconnectorhq.com";
@@ -33,13 +34,14 @@ export const CRM_STATE_PATH = "/api/operating/crm";
 /** Longer than Jobber's: someone may have to sign in to HighLevel and find the location. */
 export const CRM_STATE_TTL_MS = 20 * 60 * 1000;
 const STATE_LABEL = "gbtn-crm-state-v1";
-const INSTALL_HOSTS = new Set(["marketplace.gohighlevel.com", "marketplace.leadconnectorhq.com"]);
+/** The whitelabel one. The other shows HighLevel's name while someone installs. */
+const INSTALL_HOST = "marketplace.leadconnectorhq.com";
 
 export type CrmApp = { appId: string; clientId: string; clientSecret: string; installUrl: string };
 
 async function app(): Promise<CrmApp> {
   const a = await readPlatformJson<CrmApp>("crm_app");
-  if (!a?.clientId || !a.clientSecret || !a.appId || !a.installUrl) throw new OperatingError("The HighLevel app isn't saved yet. Add it in Admin, Integrations.");
+  if (!a?.clientId || !a.clientSecret || !a.appId || !a.installUrl) throw new OperatingError("The CRM app isn't saved yet. GBTN adds it in Admin, Integrations.");
   return a;
 }
 
@@ -56,7 +58,7 @@ export function installUrlProblem(raw: string, clientId: string): string | null 
   } catch {
     return "Paste the whole install link, starting with https.";
   }
-  if (url.protocol !== "https:" || !INSTALL_HOSTS.has(url.hostname)) return "That isn't a HighLevel install link. Copy it from the app's Advanced Settings, Auth.";
+  if (url.protocol !== "https:" || url.hostname !== INSTALL_HOST) return `Use the whitelabel install link. It starts with https://${INSTALL_HOST} and is in the app's Advanced Settings, Auth.`;
   if (url.searchParams.get("client_id") !== clientId) return "That install link belongs to a different client ID.";
   if (url.searchParams.get("redirect_uri") !== CRM_CALLBACK) return "That install link sends people to a different address. Set the redirect address below in the app, then copy the link again.";
   return null;
@@ -99,12 +101,12 @@ async function tokenRequest(body: Record<string, string>): Promise<{ tokens: Crm
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
-    throw new OperatingError("HighLevel did not answer.");
+    throw new OperatingError("Your CRM did not answer.");
   }
   const answer = (await res.json().catch(() => ({}))) as TokenAnswer;
   if (!res.ok || !answer.access_token || !answer.refresh_token) {
-    if (res.status >= 400 && res.status < 500) throw new OperatingError("HighLevel no longer accepts this connection. Connect it again.");
-    throw new OperatingError(`HighLevel sign in failed (${res.status}).`);
+    if (res.status >= 400 && res.status < 500) throw new OperatingError("Your CRM no longer accepts this connection. Connect it again.");
+    throw new OperatingError(`The CRM sign in failed (${res.status}).`);
   }
   return {
     tokens: { access: answer.access_token, refresh: answer.refresh_token, expiresAt: new Date(Date.now() + (answer.expires_in ?? 3600) * 1000).toISOString() },
@@ -114,7 +116,7 @@ async function tokenRequest(body: Record<string, string>): Promise<{ tokens: Crm
 
 export async function exchangeCrmCode(code: string): Promise<CrmInstall> {
   const { tokens, answer } = await tokenRequest({ grant_type: "authorization_code", code, redirect_uri: CRM_CALLBACK });
-  if (answer.userType === "Company" || !answer.locationId) throw new NotOneLocation("Choose one location, not the whole agency.");
+  if (answer.userType === "Company" || !answer.locationId) throw new NotOneLocation("Choose one account, not several.");
   return { ...tokens, locationId: answer.locationId, companyId: answer.companyId ?? null };
 }
 
@@ -163,7 +165,7 @@ async function keyFor(kid: string): Promise<string | null> {
   try {
     res = await fetch(`${API}/marketplace/webhook/verification-key/${kid}`, { headers: { accept: "application/json", Version: KEY_VERSION }, cache: "no-store", signal: AbortSignal.timeout(8_000) });
   } catch {
-    throw new KeyUnavailable("HighLevel did not answer.");
+    throw new KeyUnavailable("Your CRM did not answer.");
   }
   if (res.status === 404 || res.status === 422) return null;
   if (!res.ok) throw new KeyUnavailable(`Key lookup failed (${res.status}).`);

@@ -63,10 +63,10 @@ export async function connectGhlAction(clientId: string, token: string, location
     if (!/^[\x21-\x7e]{20,300}$/.test(t)) return { error: "Paste a GoHighLevel private integration token." };
     if (!/^[A-Za-z0-9]{10,40}$/.test(loc)) return { error: "Paste the location ID. It's in GoHighLevel under Settings, Business Profile." };
     // Replacing the app with a pasted token would leave the app installed and unused.
-    if ((await listOperating(clientId))?.some((c) => c.provider === "gohighlevel" && c.via === "app")) return { error: "HighLevel is already connected. Disconnect it first." };
+    if ((await listOperating(clientId))?.some((c) => c.provider === "gohighlevel" && c.via === "app")) return { error: "A CRM is already connected. Disconnect it first." };
     await connectGhl(clientId, t, loc, userId);
     const first = await syncOperating(clientId, "gohighlevel");
-    return first.ok ? { ok: true, message: `GoHighLevel connected. ${first.message}` } : { error: `Connected, but the first read failed. ${first.message}` };
+    return first.ok ? { ok: true, message: `CRM connected. ${first.message}` } : { error: `Connected, but the first read failed. ${first.message}` };
   });
 }
 
@@ -84,7 +84,7 @@ export async function disconnectOperatingAction(clientId: string, provider: Oper
     const removed = await disconnectOperating(clientId, provider);
     return {
       ok: true,
-      message: `Disconnected. The saved sign-in and totals are deleted.${removed ? "" : " HighLevel may still list the app, so remove it there too, under Installed Apps."}`,
+      message: `Disconnected. The saved sign-in and totals are deleted.${removed ? "" : " Your CRM may still list the app, so remove it there too, in its app marketplace."}`,
     };
   });
 }
