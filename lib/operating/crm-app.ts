@@ -18,7 +18,7 @@ import { OperatingError } from "./clockify";
 // Read only, with one exception Tyler approved: `uninstallCrm`, because their
 // review rules want Disconnect to remove the app on their side too.
 //
-// It is a whitelabel app, so nothing the people using it can see may say HighLevel.
+// It is a whitelabel app, so none of our own screens may say HighLevel.
 // Addresses say "crm": HighLevel refuses a redirect with its own name in it.
 
 const API = "https://services.leadconnectorhq.com";
@@ -36,8 +36,15 @@ export const CRM_STATE_PATH = "/api/operating/crm";
 /** Longer than Jobber's: someone may have to sign in to HighLevel and find the location. */
 export const CRM_STATE_TTL_MS = 20 * 60 * 1000;
 const STATE_LABEL = "gbtn-crm-state-v1";
-/** The whitelabel one. The other shows HighLevel's name while someone installs. */
-const INSTALL_HOST = "marketplace.leadconnectorhq.com";
+/** Either address of the same install page is fine to save in Admin. */
+const INSTALL_HOSTS = ["marketplace.gohighlevel.com", "marketplace.leadconnectorhq.com"];
+/**
+ * Where Connect sends people, whichever one was saved. The whitelabel address
+ * doesn't share a sign in with HighLevel, so a client who was already signed in
+ * met a login that turned them away (Tyler's call, 2026-12-30). It shows
+ * HighLevel's name, which their whitelabel rule may not allow in a public listing.
+ */
+const CONNECT_HOST = INSTALL_HOSTS[0];
 
 export type CrmApp = { appId: string; clientId: string; clientSecret: string; installUrl: string };
 
@@ -60,7 +67,7 @@ export function installUrlProblem(raw: string, clientId: string): string | null 
   } catch {
     return "Paste the whole install link, starting with https.";
   }
-  if (url.protocol !== "https:" || url.hostname !== INSTALL_HOST) return `Use the whitelabel install link. It starts with https://${INSTALL_HOST} and is in the app's Advanced Settings, Auth.`;
+  if (url.protocol !== "https:" || !INSTALL_HOSTS.includes(url.hostname)) return `Use the app's install link. It starts with https://${CONNECT_HOST}.`;
   if (url.searchParams.get("client_id") !== clientId) return "That install link belongs to a different client ID.";
   if (url.searchParams.get("redirect_uri") !== CRM_CALLBACK) return "That install link sends people to a different address. Set the redirect address below in the app, then copy the link again.";
   return null;
@@ -73,6 +80,7 @@ export async function startCrm(clientId: string | null, userId: string | null): 
   const { installUrl } = await app();
   const nonce = randomBytes(16).toString("base64url");
   const url = new URL(installUrl);
+  url.hostname = CONNECT_HOST;
   url.searchParams.set("state", sign({ c: clientId, u: userId, n: nonce, t: Date.now() } satisfies CrmState, STATE_LABEL));
   return { url: url.toString(), nonce };
 }
