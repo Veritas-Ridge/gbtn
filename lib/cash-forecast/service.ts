@@ -164,16 +164,6 @@ export async function unpublishForecast(clientId: string): Promise<void> {
   await save(clientId, { published: null, published_at: null, published_by: null });
 }
 
-/** Clients with a forecast in use, for the nightly refresh. Empty before migration 0046. */
-export async function clientsWithForecast(): Promise<Set<string>> {
-  const { data, error } = await createAdminClient().from("cash_forecasts").select("client_id").not("pull", "is", null);
-  if (error) {
-    if (MISSING_TABLE.has(error.code)) return new Set();
-    throw new Error(error.message);
-  }
-  return new Set((data ?? []).map((r) => r.client_id as string));
-}
-
 // ── Checking what the browser sent ──────────────────────────────────────────
 
 const MAX_AMOUNT = 1e9;
