@@ -45,9 +45,11 @@ export type LeadLists = {
   open: { count: number; unassigned: number; neverMoved: number | null; quiet: number; noValue: number };
   stages: StageRow[];
   sources: SourceRow[];
-  /** Open leads from the last 60 days with no quote found, newest first. */
+  /** People from the last 60 days with no quote found: those furthest along first, then newest. */
   chase: LeadLine[];
   chaseTotal: number;
+  /** People left out of `chase` because their stage says they're finished with. Missing on lists saved before this was added. */
+  chaseSkipped?: number;
   /** Null when there was no Jobber to match. `bridgeNote` says why. */
   bridge: { from: string; quotes: number; matched: number; by: { email: number; phone: number; name: number }; won: number; wonMatched: number; stillOpen: WonLine[]; stillOpenTotal: number; stillOpenValue: number } | null;
   bridgeNote: string | null;
@@ -60,6 +62,12 @@ const MAX_LINES = 100;
 const MAX_SOURCES = 15;
 const DAY = 86_400_000;
 const NO_SOURCE = "No source recorded";
+
+// Teams often park a lead in a stage like "Not qualified" and never close it, so
+// the stage has to be read by name. A name neither pattern knows stays on the list.
+const FINISHED = /\b(not|un|dis|non)[\s-]*qualified\b|\bnot (moving forward|interested|a fit)\b|\b(lost|dead|spam|junk|duplicate|won|signed|cancell?ed|do not (call|contact))\b|\b(project|service|job|work)s? completed?\b/i;
+/** Someone is waiting on a visit, a design or a price. */
+const WAITING = /\b(appointment|estimate|confirmation|design|quote|proposal|consultation)s?\b|\bcontract sent\b/i;
 
 const cleanEmail = (v: string | null) => (v && v.includes("@") ? v.trim().toLowerCase() : null);
 /** Ten digits, or null. Short and all-same-digit numbers belong to nobody. */
@@ -172,9 +180,16 @@ export function buildLeadLists(all: LeadRecord[], pipelines: Pipeline[], quotes:
   const rest = ranked.slice(MAX_SOURCES);
   if (rest.length) sources.push(sourceRow(`${rest.length} smaller sources`, rest.flatMap((s) => s.rows)));
 
-  const chase = open
-    .filter((l) => now - Date.parse(l.createdAt) <= CHASE_DAYS * DAY && !quotedPeople.has(personOf(l)))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const stageOf = (l: LeadRecord) => stageName.get(l.stageId ?? "")?.stage ?? "";
+  const recent = open.filter((l) => now - Date.parse(l.createdAt) <= CHASE_DAYS * DAY && !quotedPeople.has(personOf(l)));
+  const finished = new Set(recent.filter((l) => FINISHED.test(stageOf(l))).map(personOf));
+  // One line a person, though they can be in two pipelines. Finished in one means finished.
+  const people = new Map<string, LeadRecord>();
+  const first = (l: LeadRecord) => (WAITING.test(stageOf(l)) ? 0 : 1);
+  for (const l of recent.filter((l) => !finished.has(personOf(l))).sort((a, b) => first(a) - first(b) || b.createdAt.localeCompare(a.createdAt))) {
+    if (!people.has(personOf(l))) people.set(personOf(l), l);
+  }
+  const chase = [...people.values()];
   const stillOpen = open
     .flatMap((l) => quotesFor(l).filter((q) => q.status === "won").map((q): WonLine => ({ quote: q.number, name: q.name, total: q.total, stage: stageName.get(l.stageId ?? "")?.stage ?? null })))
     .sort((a, b) => b.total - a.total);
@@ -201,6 +216,7 @@ export function buildLeadLists(all: LeadRecord[], pipelines: Pipeline[], quotes:
     sources,
     chase: chase.slice(0, MAX_LINES).map((l) => ({ name: l.name, source: l.source, stage: stageName.get(l.stageId ?? "")?.stage ?? null, created: phoenixDate(l.createdAt), active: phoenixDate(l.activeAt), assigned: l.assigned })),
     chaseTotal: chase.length,
+    chaseSkipped: finished.size,
     bridge: real && m && from
       ? { from, quotes: real.length, matched: m.matched, by: m.by, won: won.length, wonMatched, stillOpen: stillOpen.slice(0, MAX_LINES), stillOpenTotal: stillOpen.length, stillOpenValue: stillOpen.reduce((t, q) => t + q.total, 0) }
       : null,
