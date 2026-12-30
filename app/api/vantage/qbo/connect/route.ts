@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession, sessionCan } from "@/lib/auth";
+import { connectHome } from "@/lib/gut-check-intake/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { qboConfigured } from "@/lib/vantage/qbo/config";
 import { FIRM, startAuthorization, STATE_COOKIE, STATE_COOKIE_PATH, STATE_TTL_MS } from "@/lib/vantage/qbo/oauth";
@@ -17,9 +18,6 @@ import { FIRM, startAuthorization, STATE_COOKIE, STATE_COOKIE_PATH, STATE_TTL_MS
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const clientId = url.searchParams.get("client") ?? "";
-  const back = (q: string) =>
-    NextResponse.redirect(new URL(`/portal/vantage${clientId ? `?client=${encodeURIComponent(clientId)}&` : "?"}${q}`, req.url));
-
   const session = await getSession();
   if (!session) return NextResponse.redirect(new URL("/login", req.url));
   if (clientId === FIRM) {
@@ -33,7 +31,7 @@ export async function GET(req: Request) {
   }
   const { data: client } = await createAdminClient().from("clients").select("id").eq("id", clientId).maybeSingle();
   if (!client) return NextResponse.redirect(new URL("/portal", req.url));
-  if (!qboConfigured()) return back("qbo=not_configured");
+  if (!qboConfigured()) return NextResponse.redirect(new URL(`${await connectHome(clientId, session.isAdmin)}?client=${encodeURIComponent(clientId)}&qbo=not_configured`, req.url));
 
   return withNonce(startAuthorization({ clientId, userId: session.user.id }));
 }

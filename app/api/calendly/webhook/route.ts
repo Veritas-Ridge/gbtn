@@ -1,10 +1,12 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { readCalendlyConfig } from "@/lib/crm/calendly";
 import { parseDelivery, toBooking, verifyCalendlySignature } from "@/lib/crm/calendly-booking";
+import { intakeAfterBooking } from "@/lib/gut-check-intake/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 // Bookings and cancellations from Calendly. The signature is the only gate.
 //
@@ -46,5 +48,7 @@ export async function POST(req: Request) {
     console.error("calendly webhook: could not save a booking:", error.code, error.message);
     return NextResponse.json({ error: "try again" }, { status: 500 });
   }
+  // The booking is saved, so nothing after this may change the answer.
+  after(intakeAfterBooking);
   return NextResponse.json({ ok: true, result: data });
 }

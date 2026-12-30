@@ -21,7 +21,7 @@ import { refreshCash } from "@/lib/cash-forecast/service";
  *      without anyone pressing a button. What the client was shown doesn't
  *      change.
  *
- * Then, for every connected operating system (Clockify, Jobber), read it again,
+ * Then, for every connected operating system (Clockify, Jobber, Housecall Pro, GoHighLevel), read it again,
  * whether or not that client has QuickBooks.
  *
  * Read only against QuickBooks. Using the refresh token nightly also keeps it
@@ -83,7 +83,7 @@ export async function runNightly(now = Date.now()): Promise<NightlyResult> {
     }
   }
 
-  // Clockify and Jobber. A failure keeps the last good read and lands in the email.
+  // Clockify, Jobber and the rest. A failure keeps the last good read and lands in the email.
   const systems = await allOperating().catch((e) => {
     console.error("[vantage/nightly] operating systems:", e);
     return [];

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession, sessionCan } from "@/lib/auth";
 import { JOBBER_STATE_COOKIE, JOBBER_STATE_PATH, JOBBER_STATE_TTL_MS, startJobber } from "@/lib/operating/jobber";
+import { connectHome } from "@/lib/gut-check-intake/service";
 import { listOperating } from "@/lib/operating/service";
 
 /**
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
   if (!/^[0-9a-f-]{36}$/i.test(clientId) || !sessionCan(session, clientId, "manage_users")) {
     return NextResponse.redirect(new URL("/portal", req.url));
   }
-  const back = (q: string) => NextResponse.redirect(new URL(`/portal/vantage?client=${clientId}&jobber=${q}`, req.url));
+  const back = async (q: string) => NextResponse.redirect(new URL(`${await connectHome(clientId, session.isAdmin)}?client=${clientId}&jobber=${q}`, req.url));
   try {
     // Checked before the sign-in, not after: the code Jobber sends back works once.
     if ((await listOperating(clientId)) === null) return back("not_ready");

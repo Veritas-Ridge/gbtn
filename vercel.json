@@ -37,6 +37,10 @@
     {
       "path": "/api/cron/ops-feed",
       "schedule": "37 12 * * *"
+    },
+    {
+      "path": "/api/cron/gut-check",
+      "schedule": "*/5 * * * *"
     }
   ]
 }

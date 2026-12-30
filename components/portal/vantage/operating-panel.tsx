@@ -3,21 +3,23 @@
 import { useState, useTransition } from "react";
 import {
   connectClockifyAction,
+  connectGhlAction,
+  connectHousecallAction,
   disconnectOperatingAction,
   syncOperatingAction,
 } from "@/app/portal/vantage/operating-actions";
 import { useAsk } from "@/components/portal/ask";
 import type { VantageActionState } from "@/app/portal/vantage/actions";
 
+const NAMES = { clockify: "Clockify", jobber: "Jobber", housecallpro: "Housecall Pro", gohighlevel: "GoHighLevel" } as const;
+
 export type OperatingView = {
-  provider: "clockify" | "jobber";
+  provider: keyof typeof NAMES;
   accountName: string | null;
   /** Already written out in Phoenix time by the server. */
   readAt: string | null;
   lastError: string | null;
 };
-
-const NAMES = { clockify: "Clockify", jobber: "Jobber" } as const;
 
 /** The system a client runs its work in, for the CFO Briefing. */
 export function OperatingPanel({ clientId, clientName, connections }: { clientId: string; clientName: string; connections: OperatingView[] }) {
@@ -26,13 +28,20 @@ export function OperatingPanel({ clientId, clientName, connections }: { clientId
   const [result, setResult] = useState<VantageActionState>({});
   const [key, setKey] = useState("");
   const [workspace, setWorkspace] = useState("");
+  const [hcp, setHcp] = useState("");
+  const [ghl, setGhl] = useState("");
+  const [location, setLocation] = useState("");
   const run = (fn: () => Promise<VantageActionState>) =>
     start(async () => {
       setResult({});
       try {
         const r = await fn();
         setResult(r);
-        if (r.ok) setKey("");
+        if (r.ok) {
+          setKey("");
+          setHcp("");
+          setGhl("");
+        }
       } catch {
         setResult({ error: "That didn't reach the server. Check your connection and retry." });
       }
@@ -43,7 +52,7 @@ export function OperatingPanel({ clientId, clientName, connections }: { clientId
     <section aria-label="Operating system" className="rounded-2xl border border-line bg-white p-5 ring-soft">
       <p className="text-sm font-semibold text-ink">Where the work happens</p>
       <p className="mt-1 max-w-2xl text-sm text-muted">
-        Connect the system {clientName} runs its work in and the CFO Briefing reads it beside the books. Access is read
+        Connect the systems {clientName} runs its work in and the CFO Briefing reads them beside the books. Access is read
         only, it refreshes every night, and only monthly totals are kept: no customer, project or staff names.
       </p>
 
@@ -90,6 +99,51 @@ export function OperatingPanel({ clientId, clientName, connections }: { clientId
             Connect Jobber
           </a>
         </div>
+      ) : null}
+
+      {!has("housecallpro") ? (
+        <form
+          className="mt-4 border-t border-line pt-4 text-sm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(() => connectHousecallAction(clientId, hcp));
+          }}
+        >
+          <p className="font-semibold text-ink">Housecall Pro</p>
+          <p className="mt-0.5 text-muted">
+            Estimates and jobs. A Housecall Pro admin makes the key in its App Store, under API Key Management. Your
+            plan has to include API access. It&apos;s stored encrypted and never shown again.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <input aria-label="Housecall Pro API key" type="password" autoComplete="off" value={hcp} onChange={(e) => setHcp(e.target.value)} placeholder="API key" className="field w-72 max-w-full" />
+            <button type="submit" className="btn btn-secondary" disabled={pending || !hcp.trim()}>
+              {pending ? "Working…" : "Connect Housecall Pro"}
+            </button>
+          </div>
+        </form>
+      ) : null}
+
+      {!has("gohighlevel") ? (
+        <form
+          className="mt-4 border-t border-line pt-4 text-sm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(() => connectGhlAction(clientId, ghl, location));
+          }}
+        >
+          <p className="font-semibold text-ink">GoHighLevel</p>
+          <p className="mt-0.5 text-muted">
+            Opportunities in, won and lost. In your own location, open Settings, Private Integrations, and make one that
+            can only view opportunities and locations. Paste its token and your location ID.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <input aria-label="GoHighLevel private integration token" type="password" autoComplete="off" value={ghl} onChange={(e) => setGhl(e.target.value)} placeholder="Private integration token" className="field w-72 max-w-full" />
+            <input aria-label="GoHighLevel location ID" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location ID" className="field w-60 max-w-full" />
+            <button type="submit" className="btn btn-secondary" disabled={pending || !ghl.trim() || !location.trim()}>
+              {pending ? "Working…" : "Connect GoHighLevel"}
+            </button>
+          </div>
+        </form>
       ) : null}
 
       {!has("clockify") ? (

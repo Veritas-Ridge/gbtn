@@ -509,3 +509,11 @@ export const book = {
   blurb:
     "The four pillars, the numbers behind each one, and the weekly cadence that move smart, hardworking operators off gut instinct and onto a system that compounds.",
 } as const;
+
+/** The review calendar with their details filled in. The booking is matched to the form by email. */
+export function reviewCalendar(name: string, email: string): string {
+  const url = new URL(site.founder.calendly);
+  url.searchParams.set("name", name);
+  url.searchParams.set("email", email);
+  return url.toString();
+}

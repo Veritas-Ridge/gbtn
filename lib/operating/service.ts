@@ -2,14 +2,26 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { seal, unseal } from "@/lib/vantage/qbo/crypto";
 import { findWorkspace, OperatingError, pullClockify } from "./clockify";
+import { ghlLocation, pullGhl } from "./gohighlevel";
+import { housecallCompany, pullHousecall } from "./housecallpro";
 import { exchangeJobberCode, jobberAccount, pullJobber, refreshJobber, type JobberTokens } from "./jobber";
 import { refusal, type Snapshot } from "./snapshots";
 
 // One client's connection to the system it runs its work in (migration 0049).
 // NOT a gate: everything here uses the service role, so callers check first.
+//
+// No ServiceTitan, on purpose. Its API Terms of Use (read December 2026) let one
+// app serve several customers only with ServiceTitan's written approval, cap
+// stored data at 24 hours, and need any AI use disclosed and approved. Until
+// GBTN has that approval, those owners upload a report instead.
 
-export type OperatingProvider = "clockify" | "jobber";
-export const PROVIDER_NAME: Record<OperatingProvider, string> = { clockify: "Clockify", jobber: "Jobber" };
+export type OperatingProvider = "clockify" | "jobber" | "housecallpro" | "gohighlevel";
+export const PROVIDER_NAME: Record<OperatingProvider, string> = {
+  clockify: "Clockify",
+  jobber: "Jobber",
+  housecallpro: "Housecall Pro",
+  gohighlevel: "GoHighLevel",
+};
 
 export type OperatingConnection = {
   provider: OperatingProvider;
@@ -38,6 +50,8 @@ async function save(clientId: string, provider: OperatingProvider, row: Record<s
     { client_id: clientId, provider, connected_at: new Date().toISOString(), token_lock_until: null, last_error: null, ...row },
     { onConflict: "client_id,provider" }
   );
+  // 23514: the provider list in the database is still 0049's.
+  if (error?.code === "23514") throw new OperatingError(`${PROVIDER_NAME[provider]} isn't switched on yet: migration 0050 has to be run first.`);
   if (error) throw new OperatingError(MISSING.has(error.code) ? "The database isn't ready for this yet: migration 0049 has to be run first." : "The connection could not be saved.");
 }
 
@@ -54,6 +68,30 @@ export async function connectClockify(clientId: string, key: string, workspaceId
     account_id: ws.id,
     account_name: ws.name,
     secret: seal(key),
+    connected_by: userId,
+    ...(keep ? {} : { read: null, read_at: null }),
+  });
+}
+
+export async function connectHousecall(clientId: string, key: string, userId: string): Promise<void> {
+  const account = await housecallCompany(key);
+  const keep = await sameAccount(clientId, "housecallpro", account.id);
+  await save(clientId, "housecallpro", {
+    account_id: account.id,
+    account_name: account.name,
+    secret: seal(key),
+    connected_by: userId,
+    ...(keep ? {} : { read: null, read_at: null }),
+  });
+}
+
+export async function connectGhl(clientId: string, token: string, locationId: string, userId: string): Promise<void> {
+  const loc = await ghlLocation(token, locationId);
+  const keep = await sameAccount(clientId, "gohighlevel", loc.id);
+  await save(clientId, "gohighlevel", {
+    account_id: loc.id,
+    account_name: loc.name,
+    secret: seal(token),
     connected_by: userId,
     ...(keep ? {} : { read: null, read_at: null }),
   });
@@ -128,6 +166,19 @@ function jobberToken(clientId: string) {
   };
 }
 
+function pull(clientId: string, provider: OperatingProvider, row: { account_id: string | null; secret: string }, deadline: number): Promise<Snapshot> {
+  switch (provider) {
+    case "clockify":
+      return pullClockify(unseal(row.secret), row.account_id ?? "");
+    case "jobber":
+      return pullJobber(jobberToken(clientId), deadline);
+    case "housecallpro":
+      return pullHousecall(unseal(row.secret), deadline);
+    case "gohighlevel":
+      return pullGhl(unseal(row.secret), row.account_id ?? "", deadline);
+  }
+}
+
 export type SyncResult = { ok: boolean; message: string };
 
 /** Read the system again. A failed or short pull leaves the last good read showing. */
@@ -139,8 +190,7 @@ export async function syncOperating(clientId: string, provider: OperatingProvide
   let update: Record<string, unknown>;
   let result: SyncResult;
   try {
-    const next =
-      provider === "clockify" ? await pullClockify(unseal(row.secret), row.account_id ?? "") : await pullJobber(jobberToken(clientId), deadline);
+    const next = await pull(clientId, provider, row, deadline);
     const no = refusal(next, row.read as Snapshot | null);
     if (no) throw new OperatingError(`${PROVIDER_NAME[provider]}: ${no}`);
     update = { read: next, read_at: at, last_error: null };

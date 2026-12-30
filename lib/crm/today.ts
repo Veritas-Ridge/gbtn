@@ -4,6 +4,7 @@ import type { SessionContext } from "@/lib/auth";
 import { arizonaToday, daysBetween, engagementBucket, fmtDay, isDraftEngagementStatus, normalizeStatus } from "@/lib/engagements/portal-model";
 import { addDays } from "./agreements/model";
 import { getEnvelopeView, listAgreements } from "./agreements/service";
+import { intakesNeedingReview } from "@/lib/gut-check-intake/service";
 import { isOverdue } from "./billing/model";
 import { INBOUND_ACTIVITY } from "./lead-report";
 import { contactName } from "./types";
@@ -174,6 +175,19 @@ async function quietDeals(db: DB, today: string): Promise<TodayItem[]> {
     });
 }
 
+/** Admins only: a Gut Check holds a prospect's numbers, which employees never see. */
+async function gutChecks(db: DB, today: string): Promise<TodayItem[]> {
+  const what = { review: "The assessment is ready for you to review", setup: "Their workspace needs you to finish it", failed: "The assessment didn't build" } as const;
+  return (await intakesNeedingReview(db)).map((g) => {
+    const left = g.callAt ? daysBetween(today, arizonaDay(g.callAt)) : null;
+    return {
+      id: `gut:${g.id}`, title: g.business, detail: what[g.what], href: `/portal/crm/gut-checks/${g.id}`,
+      when: left == null || left < 0 ? null : left === 0 ? "Call today" : `Call in ${days(left)}`,
+      tone: left != null && left >= 0 && left <= 1 ? "late" : "soon",
+    };
+  });
+}
+
 async function clients(db: DB, isAdmin: boolean, today: string): Promise<TodayItem[]> {
   const companies = ok(await db.from("crm_companies").select("id, name, client_id").not("client_id", "is", null).is("archived_at", null).limit(500)) as
     { id: string; name: string; client_id: string }[];
@@ -265,6 +279,7 @@ export async function loadToday(db: DB, session: SessionContext, opts: { everyon
   const me = session.user.id;
   const [m, ...sections] = await Promise.all([
     meetings(db, me, today),
+    ...(session.isAdmin ? [section("gut-checks", "Gut Checks", "/portal/crm/gut-checks", () => gutChecks(db, today))] : []),
     section("tasks", opts.everyone ? "Everyone's tasks" : "Your tasks", "/portal/crm/tasks", () => tasks(db, me, opts.everyone, today)),
     section("agreements", "Agreements", "/portal/crm/agreements", () => agreements(db, session.isAdmin, today)),
     section("clients", "Clients", "/portal/crm/companies", () => clients(db, session.isAdmin, today)),

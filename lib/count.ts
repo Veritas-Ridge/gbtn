@@ -10,6 +10,7 @@ export type Step =
   | "Own numbers entered"
   | "Gut Check clicked from numbers"
   | "Gut Check sent"
+  | "Gut Check review calendar opened"
   | "Gut Check sent after own numbers";
 
 /** Memory only, so it lasts until the page is reloaded or closed. */

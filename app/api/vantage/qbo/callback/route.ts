@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getSession, sessionCan } from "@/lib/auth";
 import { checkState, exchangeCode, FIRM, STATE_COOKIE, STATE_COOKIE_PATH } from "@/lib/vantage/qbo/oauth";
+import { connectHome, touchIntake } from "@/lib/gut-check-intake/service";
 import { saveConnection } from "@/lib/vantage/service";
 import { saveFirmConnection, syncFirmBilling } from "@/lib/crm/billing/service";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -20,12 +21,12 @@ export async function GET(req: Request) {
   const nonce = jar.get(STATE_COOKIE)?.value;
   jar.delete({ name: STATE_COOKIE, path: STATE_COOKIE_PATH });
 
-  const back = (clientId: string | null, q: string) =>
-    clientId === FIRM ? NextResponse.redirect(new URL(`/portal/crm/profit?${q}`, req.url)) :
-    NextResponse.redirect(new URL(`/portal/vantage${clientId ? `?client=${encodeURIComponent(clientId)}&` : "?"}${q}`, req.url));
-
   const session = await getSession();
   if (!session) return NextResponse.redirect(new URL("/login", req.url));
+
+  const back = async (clientId: string | null, q: string) =>
+    clientId === FIRM ? NextResponse.redirect(new URL(`/portal/crm/profit?${q}`, req.url)) :
+    NextResponse.redirect(new URL(`${await connectHome(clientId, session.isAdmin)}${clientId ? `?client=${encodeURIComponent(clientId)}&` : "?"}${q}`, req.url));
 
   const state = checkState(url.searchParams.get("state"), nonce, session.user.id);
   const denied = url.searchParams.get("error");
@@ -52,6 +53,7 @@ export async function GET(req: Request) {
   try {
     const tokens = await exchangeCode(code);
     await saveConnection({ clientId: state.c, realmId, tokens, userId: session.user.id });
+    await touchIntake(state.c);
   } catch (e) {
     console.error("[vantage/qbo] connect failed:", e);
     const message = e instanceof Error ? e.message : "QuickBooks connection failed.";

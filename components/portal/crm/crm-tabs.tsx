@@ -10,6 +10,8 @@ const TABS = [
   { label: "Contacts", href: "/portal/crm/contacts", adminOnly: false },
   { label: "Companies", href: "/portal/crm/companies", adminOnly: false },
   { label: "Deals", href: "/portal/crm/deals", adminOnly: false },
+  // Prospects' own numbers: platform admins only.
+  { label: "Gut Checks", href: "/portal/crm/gut-checks", adminOnly: true },
   { label: "Agreements", href: "/portal/crm/agreements", adminOnly: false },
   { label: "Tasks", href: "/portal/crm/tasks", adminOnly: false },
   { label: "Cases", href: "/portal/crm/cases", adminOnly: false },

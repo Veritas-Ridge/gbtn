@@ -8,7 +8,7 @@ import { PortalShell } from "@/components/portal/ui";
 // and it reads the address to pick its shape, so nested ones can't flash two
 // different outlines on the way to the same page.
 
-const RECORD = /^\/portal\/crm\/(contacts|companies|deals|campaigns)\/[^/]+/;
+const RECORD = /^\/portal\/crm\/(contacts|companies|deals|campaigns|gut-checks)\/[^/]+/;
 
 const Bar = ({ className }: { className: string }) => (
   <div className={`rounded-md bg-line motion-safe:animate-pulse ${className}`} />

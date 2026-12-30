@@ -25,7 +25,16 @@ export type JobsSnapshot = {
   waiting: { count: number; value: number };
 };
 
-export type Snapshot = HoursSnapshot | JobsSnapshot;
+/** Leads by the month they came in, and how those same leads have turned out so far. */
+export type LeadsMonth = { ym: string; leads: number; won: number; wonValue: number; lost: number };
+export type LeadsSnapshot = {
+  kind: "leads";
+  records: number;
+  months: LeadsMonth[];
+  open: { count: number; value: number };
+};
+
+export type Snapshot = HoursSnapshot | JobsSnapshot | LeadsSnapshot;
 
 /** Months of history a pull covers, counting the current one. */
 export const WINDOW_MONTHS = 13;

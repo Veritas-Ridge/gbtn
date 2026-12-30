@@ -14,8 +14,9 @@ export const metadata = pageMetadata({
 
 const steps = [
   { n: "1", title: "Tell us about the business", body: "About two minutes. Rough answers are fine." },
-  { n: "2", title: "Share your books", body: "We'll send a secure way to share your P&L and balance sheet." },
-  { n: "3", title: "Get your Gut Check", body: "On the show, or privately. Your call, and nothing airs without your release." },
+  { n: "2", title: "Book your review", body: "Pick 30 minutes that suit you. It's free." },
+  { n: "3", title: "Connect your numbers", body: "We email you a private login. Connect QuickBooks, Jobber, Housecall Pro or GoHighLevel, or upload Excel files. Every connection is read only." },
+  { n: "4", title: "Get your Gut Check", body: "On the show, or privately. Your call, and nothing airs without your release." },
 ];
 
 export default function GutCheckPage() {
