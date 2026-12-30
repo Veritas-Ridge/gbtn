@@ -110,7 +110,7 @@ async function save(clientId: string, patch: Record<string, unknown>): Promise<v
 /** Read QuickBooks again. Once a forecast is published, also records this week's for the weekly check. */
 export async function refreshCash(clientId: string): Promise<CashPull> {
   const conn = await getConnectionSummary(clientId);
-  if (!conn?.connected) throw new Error("This client isn't connected to QuickBooks. Connect it in Vantage first.");
+  if (!conn?.connected) throw new Error("This client isn't connected to QuickBooks. Connect it in Vantage settings first.");
   const pull = await pullCash(await qboClientFor(clientId), arizonaToday());
   const state = await getForecastState(clientId);
   // Account and invoice ids mean nothing in another QuickBooks company, so on
@@ -137,10 +137,10 @@ export async function startPlan(clientId: string): Promise<{ items: number; mont
   const state = await getForecastState(clientId);
   if (!state.pull) throw new Error("Refresh from QuickBooks first.");
   const inputs = await getReadoutInputs(clientId);
-  if (!inputs) throw new Error("Pull this client's history in Vantage first, or add plan lines by hand.");
+  if (!inputs) throw new Error("Pull this client's history in Vantage settings first, or add plan lines by hand.");
   const position = computeReadout(inputs.history, inputs.mappings, inputs.names).cash;
   const s = suggestPlan(state.pull, inputs.history, inputs.mappings, position);
-  if (s.items.length === 0) throw new Error("No approved account mappings with activity yet. Approve them in Vantage, or add plan lines by hand.");
+  if (s.items.length === 0) throw new Error("No approved account mappings with activity yet. Approve them in Vantage settings, or add plan lines by hand.");
   await save(clientId, { items: s.items, settings: { ...state.settings, minCash: state.settings.minCash ?? s.minCash } });
   return { items: s.items.length, months: s.months.length };
 }

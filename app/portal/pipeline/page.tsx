@@ -45,7 +45,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
         ) : null}
 
         {!crm ? (
-          <EmptyState title="No CRM connected" body={canConnect ? "Connect your CRM on the Vantage page to see opportunities, win rate and open pipeline." : "Ask your company's admin to connect your CRM in Vantage."} />
+          <EmptyState title="No CRM connected" body={canConnect ? "Connect your CRM in Vantage settings to see opportunities, win rate and open pipeline." : "Ask your company's admin to connect your CRM in Vantage settings."} />
         ) : view ? (
           <>
             <ScoreTiles tiles={view.tiles} columns={3} />

@@ -50,7 +50,7 @@ export default async function PillarsPage({ searchParams }: { searchParams: Prom
             title="Four Pillars needs QuickBooks"
             body={
               isAdmin
-                ? "Connect this client's QuickBooks in Vantage, approve the account mapping and pull history; this page fills in from there."
+                ? "Connect this client's QuickBooks in Vantage settings, approve the account mapping and pull history; this page fills in from there."
                 : "Your Four Pillars scorecard appears once your books are connected. Tyler will set it up with you."
             }
           />
@@ -58,7 +58,7 @@ export default async function PillarsPage({ searchParams }: { searchParams: Prom
         {!report && isAdmin ? (
           <p className="mt-4 text-center text-sm">
             <Link href={`/portal/vantage?client=${activeClient.id}`} className="font-medium text-brand-700 underline-offset-4 hover:underline">
-              Open Vantage for {activeClient.name}
+              Open Vantage settings for {activeClient.name}
             </Link>
           </p>
         ) : null}

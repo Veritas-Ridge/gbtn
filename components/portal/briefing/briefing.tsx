@@ -111,7 +111,7 @@ export function Briefing({
             {o.source} as of <span className="font-semibold text-muted">{o.asOf ?? "an unknown date"}</span>, which runs ahead of the closed books.{" "}
           </span>
         ))}
-        {operating.length === 0 && isAdmin ? "No operating system is connected for this client yet, so this reads the books alone. Connect one on the Vantage page." : null}
+        {operating.length === 0 && isAdmin ? "No operating system is connected for this client yet, so this reads the books alone. Connect one in Vantage settings." : null}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

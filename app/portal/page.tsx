@@ -167,7 +167,7 @@ export default async function PortalHome({
             title={hasData ? `No profit and loss for ${periods[periods.length - 1].label} yet` : "No month-end numbers loaded yet"}
             body={
               showStaffDetail
-                ? "Connect QuickBooks in Vantage, or load the month-end workbook on the Financials tab, to build the scoreboard."
+                ? "Connect QuickBooks in Vantage settings, or load the month-end workbook on the Financials tab, to build the scoreboard."
                 : "Your margin, cash and what to fix first will show here once your month-end numbers are loaded."
             }
             action={{ href: finHref, label: "Go to Financials" }}

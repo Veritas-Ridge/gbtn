@@ -72,7 +72,7 @@ export default async function BriefingPage({
         ) : (
           <EmptyState
             title="No financials yet"
-            body="The briefing starts from the books. Connect QuickBooks in Vantage and approve the account mapping, or load a month end workbook on the Financials tab."
+            body="The briefing starts from the books. Connect QuickBooks in Vantage settings and approve the account mapping, or load a month end workbook on the Financials tab."
             icon={
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
                 <path d="M4 19V5m0 14h16M8 13l3 3 3-6 3 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />

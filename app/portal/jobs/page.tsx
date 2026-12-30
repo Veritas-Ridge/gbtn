@@ -41,7 +41,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         ) : null}
 
         {!state?.on ? (
-          <EmptyState title="Quote and job lists are off" body={canManage ? "Turn them on under Jobber on the Vantage page." : "Ask your company's admin to turn them on in Vantage."} />
+          <EmptyState title="Quote and job lists are off" body={canManage ? "Turn them on under Jobber in Vantage settings." : "Ask your company's admin to turn them on in Vantage settings."} />
         ) : lists && view ? (
           <>
             <ScoreTiles tiles={view.tiles} />
@@ -91,7 +91,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             />
           </>
         ) : !state.lastError ? (
-          <EmptyState title="Not read yet" body="The lists are on. Use Refresh now on the Vantage page, or they'll fill in tonight." />
+          <EmptyState title="Not read yet" body="The lists are on. Use Refresh now in Vantage settings, or they'll fill in tonight." />
         ) : null}
       </div>
     </PortalShell>

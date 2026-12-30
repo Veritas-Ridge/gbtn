@@ -28,6 +28,8 @@ const icons = {
     "M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z",
   meetings: "M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM16 10.5l5-3v9l-5-3",
   vantage: "M3 12h4l3-8 4 16 3-8h4",
+  os: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 15.5L12 11l3.5 4.5M12 6.5v1",
+  gutCheck: "M9 4h6v3H9zM9 5H6v16h12V5h-3M9 14l2 2 4-4",
   cashForecast: "M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01",
   pillars: "M4 20h16M6 20V9M10 20V9M14 20V9M18 20V9M3 9l9-5 9 5",
 } as const;
@@ -80,6 +82,8 @@ export function PortalNav({
 
   const clientItems: NavItem[] = [
     { label: "Overview", href: "/portal", icon: "overview", key: "overview" },
+    { label: "Vantage", href: "/portal/os", icon: "os", key: "os" },
+    { label: "Gut Check", href: "/portal/gut-check", icon: "gutCheck", key: "gutCheck" },
     { label: "Financials", href: "/portal/financials", icon: "financials", key: "financials" },
     { label: "FP&A", href: "/portal/fpa", icon: "fpa", key: "fpa" },
     { label: "Cash forecast", href: "/portal/cash-forecast", icon: "cashForecast", key: "cashForecast" },
@@ -106,7 +110,7 @@ export function PortalNav({
     : [];
 
   const settingsItems: NavItem[] = [
-    { label: "Vantage", href: "/portal/vantage", icon: "vantage", key: "vantage" },
+    { label: "Vantage settings", href: "/portal/vantage", icon: "vantage", key: "vantage" },
     { label: "Marketing channels", href: "/portal/settings", icon: "settings", key: "settings" },
     { label: "Account", href: "/portal/account", icon: "account", key: "account" },
     { label: "Admin", href: "/portal/admin", icon: "admin", key: "admin" },

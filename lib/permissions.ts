@@ -82,7 +82,7 @@ export function normalizeRole(v: unknown): ClientRole {
 export type NavKey =
   | "overview" | "documents" | "financials" | "fpa" | "briefing" | "marketing"
   | "opsReports" | "levers" | "pricing" | "crm" | "opsBoard" | "settings" | "account" | "admin"
-  | "vantage" | "pillars" | "meetings" | "cashForecast";
+  | "vantage" | "pillars" | "meetings" | "cashForecast" | "os" | "gutCheck";
 
 /** null = always visible to anyone with access to the client. */
 export const NAV_CAPABILITY: Record<NavKey, Capability | null> = {
@@ -115,6 +115,9 @@ export const NAV_CAPABILITY: Record<NavKey, Capability | null> = {
   vantage: "manage_users",
   // Four Pillars is financial detail, same gate as Financials and FP&A.
   pillars: "financials",
+  // The client's own Vantage page and their Gut Check. Both show sales and margin.
+  os: "financials",
+  gutCheck: "financials",
   // The 13 week cash forecast: bank balances and who owes what.
   cashForecast: "financials",
 };

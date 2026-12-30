@@ -64,10 +64,10 @@ async function Working({ clientId, clientName }: { clientId: string; clientName:
   if (!conn?.connected && !state.pull) {
     return (
       <>
-        <EmptyState title="The forecast needs QuickBooks" body="Connect this client's QuickBooks in Vantage, then come back here." />
+        <EmptyState title="The forecast needs QuickBooks" body="Connect this client's QuickBooks in Vantage settings, then come back here." />
         <p className="text-center text-sm">
           <Link href={`/portal/vantage?client=${clientId}`} className="font-medium text-brand-700 underline-offset-4 hover:underline">
-            Open Vantage for {clientName}
+            Open Vantage settings for {clientName}
           </Link>
         </p>
       </>

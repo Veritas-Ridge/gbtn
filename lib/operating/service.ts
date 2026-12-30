@@ -141,7 +141,7 @@ export async function connectCrm(clientId: string, c: CrmConnection, userId: str
   const { data: have, error } = await table().select("account_id, disconnected_at").eq("client_id", clientId).eq("provider", "gohighlevel").maybeSingle();
   if (error) throw new OperatingError(MISSING.has(error.code) ? "The database isn't ready for this yet: migration 0053 has to be run first." : "The connection could not be checked.");
   if (have && !have.disconnected_at && have.account_id !== c.locationId) {
-    throw new OperatingError("This workspace already has a different account connected. Disconnect that one in Vantage first.");
+    throw new OperatingError("This workspace already has a different account connected. Disconnect that one in Vantage settings first.");
   }
   const keep = Boolean(have && !have.disconnected_at);
   if (!keep) await turnOffLists(clientId, "gohighlevel");

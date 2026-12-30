@@ -37,11 +37,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           </p>
         ) : null}
         {!state?.on ? (
-          <EmptyState title="Lead lists are off" body={canManage ? "Turn them on under your CRM on the Vantage page." : "Ask your company's admin to turn them on in Vantage."} />
+          <EmptyState title="Lead lists are off" body={canManage ? "Turn them on under your CRM in Vantage settings." : "Ask your company's admin to turn them on in Vantage settings."} />
         ) : lists ? (
           <Lists l={lists} />
         ) : !state.lastError ? (
-          <EmptyState title="Not read yet" body="The lists are on. Use Refresh now under your CRM on the Vantage page, or they'll fill in tonight." />
+          <EmptyState title="Not read yet" body="The lists are on. Use Refresh now under your CRM in Vantage settings, or they'll fill in tonight." />
         ) : null}
       </div>
     </PortalShell>

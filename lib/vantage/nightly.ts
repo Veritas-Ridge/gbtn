@@ -161,7 +161,7 @@ async function notify(r: NightlyResult) {
     html: emailLayout({
       heading: "Vantage overnight refresh",
       bodyHtml: `<p style="margin:0 0 14px">Refreshed ${r.refreshed} of ${r.clients} connected client${r.clients === 1 ? "" : "s"}.</p>${parts.join("")}`,
-      ctaLabel: "Open Vantage",
+      ctaLabel: "Open Vantage settings",
       ctaUrl: `${site.url}/portal/vantage`,
       footnote: "Sent only when something needs a person.",
     }),

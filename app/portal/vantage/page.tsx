@@ -21,7 +21,7 @@ import { getConnectionSummary, getReadout, listMappings } from "@/lib/vantage/se
 export const maxDuration = 300;
 
 /**
- * Vantage: connect a client's QuickBooks (read only) and map its chart of
+ * Vantage settings: connect a client's QuickBooks (read only) and map its chart of
  * accounts onto the GBTN standard.
  *
  * Gate first, fetch second. The page is open to GBTN admins and to the
@@ -83,7 +83,7 @@ export default async function VantagePage({
   return (
     <PortalShell>
       <PortalHeader
-        title="Vantage"
+        title="Vantage settings"
         subtitle={`${client.name}: connections${session.isAdmin ? " and account mapping" : ""}.`}
       />
       <div className="mt-6 space-y-6">

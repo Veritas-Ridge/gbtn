@@ -76,7 +76,7 @@ async function readBooks(clientId: string): Promise<{ readout: Readout | null; u
       detail: problem
         ? `The refresh failed, so this uses the last good read. ${problem}`
         : inputs.unreviewed
-          ? `${inputs.unreviewed} accounts were sorted automatically and need your approval in Vantage.`
+          ? `${inputs.unreviewed} accounts were sorted automatically and need your approval in Vantage settings.`
           : "Every account used is approved.",
     },
   };

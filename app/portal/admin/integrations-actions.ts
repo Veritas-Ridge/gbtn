@@ -104,7 +104,7 @@ export async function setJobberAppAction(_prev: IntegrationState, formData: Form
     return { error: e instanceof Error ? e.message : "Could not store the app." };
   }
   revalidatePath("/portal/admin");
-  return { ok: true, message: "Jobber app saved. Connect a client on its Vantage page." };
+  return { ok: true, message: "Jobber app saved. Connect a client in its Vantage settings." };
 }
 
 /** GBTN's own app in the HighLevel Marketplace. Everyone who installs it signs in through this one. */
