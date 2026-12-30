@@ -4,6 +4,7 @@ import { MeetingList } from "@/components/portal/meetings/meeting-views";
 import { EmptyState, NoClientState, PortalHeader, PortalShell } from "@/components/portal/ui";
 import { allowance, canSetUpFor, listMeetings, meetingsReady } from "@/lib/meetings/service";
 import { videoReady } from "@/lib/meetings/video";
+import { site } from "@/lib/site";
 
 export const maxDuration = 300;
 
@@ -31,7 +32,18 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <PortalShell>
-      <PortalHeader title="Meetings" subtitle="Video calls in the browser. Guests need only the link." actions={on && left > 0 ? <NewMeeting clientId={client.id} /> : null} />
+      <PortalHeader
+        title="Meetings"
+        subtitle="Host your own video calls, or book time with us."
+        actions={
+          <div className="flex flex-wrap items-start gap-2 sm:justify-end">
+            <a href={site.founder.calendly} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+              Book time with GBTN<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            {on && left > 0 ? <NewMeeting clientId={client.id} /> : null}
+          </div>
+        }
+      />
       <div className="mt-6 flex flex-col gap-6">
         {ready && (on || session.isAdmin) ? (
           <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted">

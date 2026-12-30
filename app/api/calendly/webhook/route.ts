@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { readCalendlyConfig } from "@/lib/crm/calendly";
+import { recogniseClient } from "@/lib/crm/client-booking";
 import { joinLink, parseDelivery, toBooking, verifyCalendlySignature } from "@/lib/crm/calendly-booking";
 import { intakeAfterBooking } from "@/lib/gut-check-intake/service";
 import { meetingAfterBooking } from "@/lib/meetings/service";
@@ -43,7 +44,9 @@ export async function POST(req: Request) {
   }
 
   const booking = toBooking(delivery, { connectedAt: config.connectedAt, owner: config.owner || null });
-  const { data, error } = await createAdminClient().rpc("crm_ingest_booking", { p: booking });
+  const db = createAdminClient();
+  if (booking.status === "scheduled") await recogniseClient(db, booking);
+  const { data, error } = await db.rpc("crm_ingest_booking", { p: booking });
   if (error) {
     console.error("calendly webhook: could not save a booking:", error.code, error.message);
     return NextResponse.json({ error: "try again" }, { status: 500 });
