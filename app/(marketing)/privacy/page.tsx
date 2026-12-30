@@ -202,19 +202,54 @@ export default function PrivacyPage() {
             </p>
           </Clause>
 
-          <Clause id="service-providers" title="5. Service providers">
+          <Clause id="meetings" title="5. Video meetings and notes">
+            <p>
+              We host video meetings on our website, and our clients can host them from their portal.
+              You can join from a link without an account. We keep the name you enter, when you joined
+              and left, and your answer about notes. We do not record video or sound, and chat messages
+              are not saved.
+            </p>
+            <p>
+              Some meetings offer written notes. If yours does, we ask before you join whether that is
+              OK, and notes start only when everyone in the meeting has agreed:
+            </p>
+            <ul className="ml-5 list-disc space-y-1.5">
+              <li>
+                <span className="font-semibold text-ink">If everyone says yes,</span> what is said is
+                turned into text, and artificial intelligence writes a summary, decisions, and action
+                items from it.
+              </li>
+              <li>
+                <span className="font-semibold text-ink">If anyone says no,</span> notes are off for
+                the rest of that meeting, and that person can still take part. If they join after notes
+                have started, notes stop before they come in, and what was written down before then is
+                kept.
+              </li>
+            </ul>
+            <p>
+              For meetings we host, our team can read the summary, and only the host and our
+              administrators can read the full text. For meetings a client hosts, the host, that
+              company&apos;s portal administrators, and our administrators can read both. We keep them
+              until they are deleted. To ask for a copy or have them deleted, email{" "}
+              {site.founder.email}.
+            </p>
+          </Clause>
+
+          <Clause id="service-providers" title="6. Service providers">
             <p>
               We use trusted third-party companies to run our business. They process data only on our
               instructions and only to provide their service to us — never for their own marketing.
               These include providers for website hosting, database and authentication, email
-              delivery, telephony and SMS, customer-relationship management, analytics, accounting, and
-              artificial intelligence, which helps us sort the messages sent through our contact form
-              and draft financial summaries for our team to review, including your {GUT_CHECK.name}.
+              delivery, telephony and SMS, video meetings and speech-to-text, customer-relationship
+              management, analytics, accounting, and artificial intelligence, which helps us sort the
+              messages sent through our contact form, write notes for meetings where everyone agreed to
+              them, and draft financial summaries for our team to review, including your{" "}
+              {GUT_CHECK.name}.
               Each is bound by its own privacy and security obligations.
             </p>
           </Clause>
 
-          <Clause id="cookies" title="6. Cookies & analytics">
+          <Clause id="cookies" title="7. Cookies & analytics">
             <p>
               Our website uses cookies and similar technologies to keep you signed in, remember your
               preferences, secure the site, and measure usage. You can control cookies through your
@@ -228,7 +263,7 @@ export default function PrivacyPage() {
             </p>
           </Clause>
 
-          <Clause id="retention" title="7. Data retention">
+          <Clause id="retention" title="8. Data retention">
             <p>
               We keep personal information only as long as needed for the purposes described here, to
               provide our services, and to meet legal, tax, and accounting requirements. When it is no
@@ -236,7 +271,7 @@ export default function PrivacyPage() {
             </p>
           </Clause>
 
-          <Clause id="security" title="8. Security">
+          <Clause id="security" title="9. Security">
             <p>
               We use administrative, technical, and physical safeguards — including encryption in
               transit, access controls, and least-privilege permissions — to protect your information.
@@ -245,7 +280,7 @@ export default function PrivacyPage() {
             </p>
           </Clause>
 
-          <Clause id="your-rights" title="9. Your choices & rights">
+          <Clause id="your-rights" title="10. Your choices & rights">
             <p>
               You may request access to, correction of, or deletion of your personal information, and
               you may opt out of marketing communications at any time. Depending on where you live
@@ -255,21 +290,21 @@ export default function PrivacyPage() {
             </p>
           </Clause>
 
-          <Clause id="children" title="10. Children's privacy">
+          <Clause id="children" title="11. Children's privacy">
             <p>
               Our services are intended for businesses and are not directed to children under 16. We do
               not knowingly collect personal information from children.
             </p>
           </Clause>
 
-          <Clause id="changes" title="11. Changes to this policy">
+          <Clause id="changes" title="12. Changes to this policy">
             <p>
               We may update this policy from time to time. When we do, we will revise the &ldquo;Last
               updated&rdquo; date above, and material changes will be reflected on this page.
             </p>
           </Clause>
 
-          <Clause id="contact" title="12. Contact us">
+          <Clause id="contact" title="13. Contact us">
             <p>Questions about this policy or your information? Reach us at:</p>
             <div className="rounded-xl border border-line bg-white px-5 py-4 text-ink">
               <p className="font-semibold">
