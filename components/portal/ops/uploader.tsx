@@ -55,7 +55,7 @@ export function OrdersUploader({ clientId }: { clientId: string }) {
       const { body, gzipped, size } = await pack(file);
       if (size > MAX_BODY) {
         setResult({
-          error: `That export is ${mb(file.size)} (${mb(size)} compressed) — too large to upload in one piece. Filter the RFMS export to a narrower date range and try again.`,
+          error: `That export is ${mb(file.size)} (${mb(size)} compressed), too large to upload in one piece. Filter the RFMS export to a narrower date range and try again.`,
         });
         setStage("idle");
         return;
@@ -125,7 +125,7 @@ export function OrdersUploader({ clientId }: { clientId: string }) {
       <p className="mt-2 text-sm text-muted">
         Upload the <span className="font-medium text-ink">Orders</span> export from RFMS (CSV or
         XLSX). It&apos;s a full snapshot, so importing <span className="font-medium text-ink">replaces</span>{" "}
-        every order line for this client — lines deleted in RFMS disappear here too.
+        every order line for this client. Lines deleted in RFMS disappear here too.
       </p>
 
       <form ref={formRef} onSubmit={submit} className="mt-4 space-y-4">

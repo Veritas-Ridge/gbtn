@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { CrmTabs } from "@/components/portal/crm/crm-tabs";
 import { PortalShell } from "@/components/portal/ui";
 
 // The one loading screen for the portal and CRM. Every loading.tsx renders this,
@@ -30,11 +29,10 @@ export function LoadingScreen() {
       <p role="status" className="sr-only">
         Loading
       </p>
-      <div aria-hidden="true" className="border-b border-line pb-6">
+      <div aria-hidden="true">
         <Bar className="h-8 w-48 max-w-full" />
         <Bar className="mt-3 h-4 w-72 max-w-full" />
       </div>
-      {crm && !record ? <CrmTabs /> : null}
       <div aria-hidden="true" className="mt-8">
         {record ? (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">

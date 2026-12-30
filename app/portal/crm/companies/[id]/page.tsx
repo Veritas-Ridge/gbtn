@@ -50,10 +50,10 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
       <Link href="/portal/crm/companies" className="text-sm text-muted hover:text-ink">
         ← All companies
       </Link>
-      <div className="mt-4 border-b border-line pb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">{company.name}</h1>
+      <div className="mt-3">
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-ink">{company.name}</h1>
         <p className="mt-1 text-sm text-muted">
-          {[company.legal_name, company.industry, company.domain, company.phone].filter(Boolean).join(" · ") || "Add the details on this page."}
+          {[company.legal_name, company.industry, company.domain, company.phone].filter(Boolean).join(", ") || "Add the details on this page."}
         </p>
         {company.website ? (
           <a href={company.website} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-brand-700 hover:underline">
@@ -61,13 +61,13 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
           </a>
         ) : null}
         {company.client_id ? (
-          <Link href={`/portal?client=${company.client_id}`} className="mt-3 block text-sm font-semibold text-brand-700 hover:underline">
+          <Link href={`/portal?client=${company.client_id}`} className="btn btn-sm btn-secondary mt-3">
             Open the client workspace
           </Link>
         ) : null}
       </div>
 
-      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-5">
         <div className="rounded-2xl border border-line bg-white ring-soft">
           <div className="border-b border-line px-5 py-3">
@@ -76,7 +76,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
             </h2>
           </div>
           {deals.length === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-muted">No deals yet. Add one from the Deals board.</p>
+            <p className="px-5 py-8 text-center text-sm text-muted">No deals yet. Add one with New at the top.</p>
           ) : (
             <ul className="divide-y divide-line">
               {deals.map((d) => (
@@ -84,7 +84,7 @@ export default async function CompanyDetail({ params }: { params: Promise<{ id: 
                   <Link href={`/portal/crm/deals/${d.id}`} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-paper-soft">
                     <span className="min-w-0 flex-1 font-semibold text-ink">{d.title}</span>
                     <span className="text-xs text-muted">{d.stage?.name ?? d.status}</span>
-                    <span className="font-semibold text-ink">{formatCurrency(Number(d.value) || 0)}</span>
+                    <span className="font-semibold text-ink">{formatCurrency(Number(d.value) || 0)}<span className="font-normal text-muted">{d.value_type === "monthly" ? "/mo" : d.value_type === "annual" ? "/yr" : ""}</span></span>
                   </Link>
                 </li>
               ))}

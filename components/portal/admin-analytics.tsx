@@ -185,13 +185,13 @@ export function AdminAnalytics({
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-          <p className="text-xs font-semibold uppercase tracking-wide text-caption">Active users</p>
+          <p className="text-xs font-semibold text-caption">Active users</p>
           <p className="mt-2 text-2xl font-bold tracking-tight text-ink">
             <span className="text-gradient">{activeUsers}</span>
           </p>
         </div>
         <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-          <p className="text-xs font-semibold uppercase tracking-wide text-caption">Page views</p>
+          <p className="text-xs font-semibold text-caption">Page views</p>
           <p className="mt-2 text-2xl font-bold tracking-tight text-ink">
             <span className="text-gradient">{totalViews.toLocaleString()}</span>
           </p>

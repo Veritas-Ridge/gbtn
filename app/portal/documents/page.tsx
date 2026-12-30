@@ -101,7 +101,7 @@ export default async function DocumentsPage({
     <PortalShell>
       <PortalHeader
         title="Documents"
-        subtitle={`${activeClient.name} · share files securely with Tyler`}
+        subtitle={`${activeClient.name}: share files securely with Tyler`}
       />
       {session?.isStaff && !staff ? (
         <p className="mt-6 rounded-xl bg-watch-tint px-4 py-3 text-sm text-watch">

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Badge, Button, ErrorText, Field, Select, TextArea, TextInput } from "./ui";
-import { Contact360 } from "./contact-360";
+import Link from "next/link";
 import {
   emailContact,
   smsContact,
@@ -20,7 +20,6 @@ import { setContactChannel } from "@/lib/crm/lead-actions";
 import { CHANNELS, type FoundThrough } from "@/lib/crm/channels";
 import { aiSummarize, aiNextAction, aiDraft, aiScore } from "@/lib/crm/ai-actions";
 import {
-  contactName,
   LIFECYCLE_STAGES,
   LIFECYCLE_LABEL,
   type CrmActivity,
@@ -67,18 +66,17 @@ export function ContactWorkspace({
   companies: { id: string; name: string }[];
 }) {
   return (
-    <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_340px]">
-      <div className="flex flex-col gap-5">
-        <Contact360 contact={contact} deals={deals} cases={cases} lastEnrollment={lastEnrollment} />
+    <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-5">
         <Composer contact={contact} />
         <Timeline items={timeline} />
       </div>
       <div className="flex flex-col gap-5">
-        <Details contact={contact} found={found} companies={companies} />
-        <AiPanel contact={contact} />
-        <Cases contactId={contact.id} cases={cases} />
         <Tasks contactId={contact.id} tasks={tasks} />
-        <Deals contactId={contact.id} deals={deals} />
+        <Deals deals={deals} />
+        <Details contact={contact} found={found} companies={companies} lastEnrollment={lastEnrollment} />
+        <Cases contactId={contact.id} cases={cases} />
+        <AiPanel contact={contact} />
       </div>
     </div>
   );
@@ -98,7 +96,7 @@ function Composer({ contact }: { contact: CrmContactWithCompany }) {
   const tabs: { key: Tab; label: string }[] = [
     { key: "note", label: "Note" },
     { key: "email", label: "Email" },
-    { key: "sms", label: "SMS" },
+    { key: "sms", label: "Text" },
     { key: "call", label: "Call" },
   ];
 
@@ -182,7 +180,7 @@ function Composer({ contact }: { contact: CrmContactWithCompany }) {
               <Button onClick={submit} disabled={pending} size="sm">
                 {pending ? "Saving…" : "Log call"}
               </Button>
-              <span className="text-xs text-caption">or click-to-call:</span>
+              <span className="text-xs text-caption">or call from here:</span>
               <TextInput aria-label="Your phone"
                 placeholder="Your phone"
                 value={agentNumber}
@@ -215,12 +213,12 @@ function Composer({ contact }: { contact: CrmContactWithCompany }) {
               <div className="flex gap-2">
                 {tab === "email" ? (
                   <Button variant="ghost" size="sm" onClick={() => aiDraftFor("email")} disabled={aiBusy}>
-                    {aiBusy ? "Drafting…" : "✨ AI draft"}
+                    {aiBusy ? "Drafting…" : "Draft with AI"}
                   </Button>
                 ) : null}
                 {tab === "sms" ? (
                   <Button variant="ghost" size="sm" onClick={() => aiDraftFor("sms")} disabled={aiBusy}>
-                    {aiBusy ? "Drafting…" : "✨ AI draft"}
+                    {aiBusy ? "Drafting…" : "Draft with AI"}
                   </Button>
                 ) : null}
               </div>
@@ -240,7 +238,7 @@ function Composer({ contact }: { contact: CrmContactWithCompany }) {
                     ? "Save note"
                     : tab === "email"
                       ? "Send email"
-                      : "Send SMS"}
+                      : "Send text"}
               </Button>
             </div>
           </>
@@ -328,7 +326,7 @@ function AiPanel({ contact }: { contact: CrmContactWithCompany }) {
       if (!res.ok) return setError(res.error);
       if (kind === "score") {
         const d = res.data as { score: number; rationale: string };
-        setOut(`Lead score: ${d.score}/100 — ${d.rationale}`);
+        setOut(`Lead score: ${d.score}/100. ${d.rationale}`);
         router.refresh();
       } else {
         setOut((res.data as { text: string }).text);
@@ -360,7 +358,9 @@ function Details({
   contact,
   found,
   companies,
+  lastEnrollment,
 }: {
+  lastEnrollment: CrmEnrollmentWithCampaign | null;
   contact: CrmContactWithCompany;
   found: FoundThrough | null;
   companies: { id: string; name: string }[];
@@ -436,21 +436,24 @@ function Details({
             {found?.heardFrom ? <Row label="In their words" value={found.heardFrom} /> : null}
             {found?.page ? <Row label="First page" value={found.page} /> : null}
             {found?.campaign ? <Row label="Campaign" value={found.campaign} /> : null}
-            <Row label="Email" value={contact.email} />
-            <Row label="Phone" value={contact.phone} />
-            <Row label="Title" value={contact.title} />
-            <Row label="Company" value={contact.company?.name} />
             <Row label="Source" value={contact.source} />
-            <Row label="Last attempt" value={contact.last_attempt_at ? relativeTime(contact.last_attempt_at) : "—"} />
-            <Row label="Last connected" value={contact.last_contacted_at ? relativeTime(contact.last_contacted_at) : "—"} />
-            <Row label="Lifetime value" value={formatCurrency(Number(contact.lifetime_value || 0))} />
-            <Row label="MRR" value={formatCurrency(Number(contact.mrr || 0))} />
-            <Row label="Won deals" value={String(contact.won_deal_count ?? 0)} />
+            <Row label="Last attempt" value={contact.last_attempt_at ? relativeTime(contact.last_attempt_at) : null} />
+            <Row label="Last connected" value={contact.last_contacted_at ? relativeTime(contact.last_contacted_at) : null} />
+            {lastEnrollment?.campaign ? <Row label="Last campaign" value={`${lastEnrollment.campaign.name}, ${lastEnrollment.status}`} /> : null}
+            {contact.won_deal_count ? (
+              <>
+                <Row label="Won deals" value={String(contact.won_deal_count)} />
+                <Row label="First won" value={contact.first_won_at ? formatDate(contact.first_won_at) : null} />
+                {contact.won_deal_count > 1 ? <Row label="Last won" value={contact.last_won_at ? formatDate(contact.last_won_at) : null} /> : null}
+                <Row label="Lifetime value" value={formatCurrency(Number(contact.lifetime_value || 0))} />
+                <Row label="Monthly revenue" value={formatCurrency(Number(contact.mrr || 0))} />
+              </>
+            ) : null}
           </dl>
           <div className="flex flex-col gap-2 border-t border-line pt-3">
             {(["email", "sms"] as const).map((channel) => (
               <label key={channel} className="flex items-center justify-between text-sm text-muted">
-                {channel === "email" ? "Do not email" : "Do not SMS"}
+                {channel === "email" ? "Do not email" : "Do not text"}
                 <input
                   type="checkbox"
                   checked={channel === "email" ? contact.do_not_email : contact.do_not_sms}
@@ -532,7 +535,7 @@ function Row({ label, value }: { label: string; value?: string | null }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-caption">{label}</dt>
-      <dd className="truncate text-right text-ink">{value || "—"}</dd>
+      <dd className="truncate text-right text-ink">{value || "None"}</dd>
     </div>
   );
 }
@@ -568,7 +571,7 @@ function Cases({ contactId, cases }: { contactId: string; cases: CrmCase[] }) {
             <span>
               <span className="text-ink">{c.title}</span>
               {c.due_at ? (
-                <span className={`ml-2 text-xs ${new Date(c.due_at) < new Date() ? "text-brand-700" : "text-caption"}`}>
+                <span className={`ml-2 text-xs ${new Date(c.due_at) < new Date() ? "font-semibold text-watch" : "text-caption"}`}>
                   {relativeTime(c.due_at)}
                 </span>
               ) : null}
@@ -623,7 +626,7 @@ function Tasks({ contactId, tasks }: { contactId: string; tasks: CrmTask[] }) {
             <span>
               <span className="text-ink">{t.title}</span>
               {t.due_at ? (
-                <span className={`ml-2 text-xs ${new Date(t.due_at) < new Date() ? "text-brand-700" : "text-caption"}`}>
+                <span className={`ml-2 text-xs ${new Date(t.due_at) < new Date() ? "font-semibold text-watch" : "text-caption"}`}>
                   {relativeTime(t.due_at)}
                 </span>
               ) : null}
@@ -644,7 +647,7 @@ function Tasks({ contactId, tasks }: { contactId: string; tasks: CrmTask[] }) {
   );
 }
 
-function Deals({ contactId, deals }: { contactId: string; deals: CrmDeal[] }) {
+function Deals({ deals }: { deals: CrmDeal[] }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
       <div className="flex items-center justify-between">
@@ -654,13 +657,13 @@ function Deals({ contactId, deals }: { contactId: string; deals: CrmDeal[] }) {
       <div className="mt-3 flex flex-col gap-2">
         {deals.length === 0 ? <p className="text-sm text-caption">No deals linked.</p> : null}
         {deals.map((d) => (
-          <div key={d.id} className="flex items-center justify-between rounded-xl bg-paper-soft px-3 py-2">
-            <span className="truncate text-sm text-ink">{d.title}</span>
+          <Link key={d.id} href={`/portal/crm/deals/${d.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-paper-soft px-3 py-2 hover:bg-brand-50">
+            <span className="min-w-0 truncate text-sm font-medium text-ink">{d.title}</span>
             <span className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-ink">{formatCurrency(Number(d.value))}</span>
-              <Badge tone={d.status === "won" ? "green" : d.status === "lost" ? "red" : "blue"}>{d.status}</Badge>
+              <span className="text-sm font-semibold text-ink">{formatCurrency(Number(d.value))}<span className="font-normal text-muted">{d.value_type === "monthly" ? "/mo" : d.value_type === "annual" ? "/yr" : ""}</span></span>
+              <Badge tone={d.status === "won" ? "green" : d.status === "lost" ? "red" : "blue"}>{d.status === "won" ? "Won" : d.status === "lost" ? "Lost" : "Open"}</Badge>
             </span>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

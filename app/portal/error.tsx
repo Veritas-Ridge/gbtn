@@ -22,6 +22,6 @@ export default function PortalError(props: ErrorProps) {
   return crm ? (
     <ErrorScreen {...props} homeHref="/portal/crm" homeLabel="Go to Today" />
   ) : (
-    <ErrorScreen {...props} homeHref="/portal" homeLabel="Go to Overview" />
+    <ErrorScreen {...props} homeHref="/portal" homeLabel="Go home" />
   );
 }

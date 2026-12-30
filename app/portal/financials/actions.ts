@@ -320,9 +320,9 @@ export async function loadMrpAction(
           ? ` Notified ${res.sent} client ${res.sent === 1 ? "user" : "users"}.`
           : res.recipients === 0
             ? " (No client users to notify yet.)"
-            : " (Couldn't send the client email — check email setup.)";
+            : " (Couldn't send the client email, check email setup.)";
     } catch {
-      notice = " (Couldn't send the client email — check email setup.)";
+      notice = " (Couldn't send the client email, check email setup.)";
     }
   }
 

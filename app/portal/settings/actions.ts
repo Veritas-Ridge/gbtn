@@ -98,7 +98,7 @@ export async function syncNowAction(
       ok: true,
       message: r.errors
         ? `Synced with ${r.errors} error(s); updated ${r.rows} day-row(s).`
-        : `Synced — updated ${r.rows} day-row(s).`,
+        : `Synced, updated ${r.rows} day-row(s).`,
     };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Sync failed." };

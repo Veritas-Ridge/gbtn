@@ -174,7 +174,7 @@ export function OpsBoard({
     <>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          {pending ? "Saving…" : "Drag a card, or use Move to. Inbox clears the owner."}
+          {pending ? "Saving…" : "Drag a card, or pick its column. Inbox clears the owner."}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -480,7 +480,7 @@ function Card({
       </div>
       {item.next_action ? (
         <p className="mt-2 text-sm text-ink">
-          <span className="text-caption">Next · </span>
+          <span className="text-caption">Next: </span>
           {item.next_action}
         </p>
       ) : null}
@@ -488,7 +488,7 @@ function Card({
         {item.due_on ? (
           <span className={overdue ? "font-semibold text-loss" : "text-muted"}>
             Due {formatBoardDate(item.due_on)}
-            {overdue ? " · Overdue" : ""}
+            {overdue ? ", overdue" : ""}
           </span>
         ) : null}
         {item.source ? <span className="text-caption">{item.source}</span> : null}
@@ -497,37 +497,24 @@ function Card({
       {item.status === "done" && item.completed_at ? (
         <p className="mt-2 text-2xs text-caption">{completedLabel(item.completed_at)}</p>
       ) : null}
-      <div className="mt-3 flex items-center gap-2 border-t border-line/60 pt-2">
-        <label className="flex min-w-0 flex-1 items-center gap-1.5 text-2xs font-medium text-muted">
-          <span className="shrink-0">Move to</span>
-          <select
-            aria-label={`Move ${item.title}`}
-            value={item.status}
-            onChange={(e) => {
-              if (isOpsBoardStatus(e.target.value)) onMove(e.target.value);
-            }}
-            className="field field-sm min-w-0 flex-1"
-          >
-            {OPS_BOARD_COLUMNS.map((column) => (
-              <option key={column.status} value={column.status}>
-                {column.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" onClick={onEdit} className="text-xs font-semibold text-brand-700 hover:underline">
-          Edit
-        </button>
-      </div>
-      {item.status !== "done" ? (
-        <button
-          type="button"
-          onClick={onComplete}
-          className="mt-2 text-xs font-semibold text-brand-700 hover:underline"
+      <div className="mt-2.5 flex items-center gap-1">
+        <select
+          aria-label={`Move ${item.title}`}
+          value={item.status}
+          onChange={(e) => {
+            if (isOpsBoardStatus(e.target.value)) onMove(e.target.value);
+          }}
+          className="field field-sm min-w-0 flex-1"
         >
-          Complete
-        </button>
-      ) : null}
+          {OPS_BOARD_COLUMNS.map((column) => (
+            <option key={column.status} value={column.status}>
+              {column.label}
+            </option>
+          ))}
+        </select>
+        <button type="button" onClick={onEdit} className="btn btn-sm btn-quiet px-2">Edit</button>
+        {item.status !== "done" ? <button type="button" onClick={onComplete} className="btn btn-sm btn-quiet px-2">Done</button> : null}
+      </div>
     </article>
   );
 }

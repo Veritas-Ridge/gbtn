@@ -32,7 +32,7 @@ export default async function SettingsPage({
     <PortalShell>
       <PortalHeader
         title="Marketing channels"
-        subtitle={`${activeClient.name} · connect the accounts your marketing numbers come from`}
+        subtitle={`${activeClient.name}: connect the accounts your marketing numbers come from`}
       />
       <div className="mt-8">
         <ChannelSettings clientId={activeClient.id} connections={connections} />

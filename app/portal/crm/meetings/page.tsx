@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { CopyLink, NewMeeting } from "@/components/portal/meetings/meetings-client";
 import { MeetingList, meetUrl } from "@/components/portal/meetings/meeting-views";
 import { EmptyState, PortalHeader, PortalShell } from "@/components/portal/ui";
@@ -18,7 +17,6 @@ export default async function CrmMeetingsPage() {
   return (
     <PortalShell wide>
       <PortalHeader title="Meetings" subtitle="Video calls in the browser. Guests need only the link." actions={ready && video ? <NewMeeting clientId={null} /> : null} />
-      <CrmNav />
       <div className="mt-6 flex flex-col gap-8">
         {!ready ? (
           <EmptyState title="Not switched on yet" body="Migration 0052 has to be run before meetings show here." />

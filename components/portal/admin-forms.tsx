@@ -100,8 +100,8 @@ export function InviteStaffForm() {
           Access level
         </label>
         <select id="staffRole" name="role" className={fieldClass} defaultValue="employee">
-          <option value="employee">Employee — Acquire (CRM) only (no client data or admin)</option>
-          <option value="admin">Admin — full access, incl. clients &amp; user management</option>
+          <option value="employee">Employee: the CRM only, no client data</option>
+          <option value="admin">Admin: everything, including clients and users</option>
         </select>
       </div>
       <div>
@@ -199,7 +199,7 @@ export function InviteUserForm({ clients }: { clients: Client[] }) {
         <select id="role" name="role" className={fieldClass} defaultValue="finance">
           {CLIENT_ROLES.map((r) => (
             <option key={r} value={r}>
-              {ROLE_LABEL[r]} — {ROLE_BLURB[r]}
+              {ROLE_LABEL[r]}: {ROLE_BLURB[r]}
             </option>
           ))}
         </select>

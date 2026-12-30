@@ -131,11 +131,11 @@ export function OrdersPipeline({
   const openPeriod = (kind: PeriodKind, key: string) => {
     const period = labelFor(key, grain, true);
     if (kind === "ordered-period") {
-      openDrill({ kind, key }, `Ordered — ${period}`, `${scopeWord} lines ordered in this period, grouped by CG.`, ORDERED_COLS);
+      openDrill({ kind, key }, `Ordered: ${period}`, `${scopeWord} lines ordered in this period, grouped by CG.`, ORDERED_COLS);
     } else if (kind === "installing-period") {
-      openDrill({ kind, key }, `Installing — ${period}`, `${scopeWord} lines installing in this period, grouped by CG.`, INSTALL_COLS);
+      openDrill({ kind, key }, `Installing: ${period}`, `${scopeWord} lines installing in this period, grouped by CG.`, INSTALL_COLS);
     } else {
-      openDrill({ kind, key }, `No PO — ${period}`, "Material lines still at status None, installing in this period.", INSTALL_COLS);
+      openDrill({ kind, key }, `No PO: ${period}`, "Material lines still at status None, installing in this period.", INSTALL_COLS);
     }
   };
   const router = useRouter();
@@ -325,7 +325,7 @@ export function OrdersPipeline({
           onChange={(v) => setMeasure(v as Measure)}
         />
         <span className="ml-1 flex items-center gap-1.5" style={{ opacity: pending ? 0.5 : 1 }}>
-          <span className="font-label text-2xs uppercase tracking-[0.1em] text-caption">Counting</span>
+          <span className="text-2xs text-caption">Counting</span>
           <Seg
             options={[
               ["all", `All ${mix.total.toLocaleString()}`],
@@ -348,7 +348,7 @@ export function OrdersPipeline({
         className="flex flex-wrap items-center gap-2 border-b border-line pb-3"
         style={{ opacity: pending ? 0.5 : 1 }}
       >
-        <span className="font-label text-2xs font-semibold uppercase tracking-[0.1em] text-caption">
+        <span className="text-2xs font-semibold text-caption">
           Period
         </span>
         <input
@@ -372,7 +372,7 @@ export function OrdersPipeline({
         />
 
         <span className="ml-1 flex items-center gap-1.5">
-          <span className="font-label text-2xs uppercase tracking-[0.1em] text-caption">on</span>
+          <span className="text-2xs text-caption">on</span>
           <Seg
             options={[
               ["either", "Either date"],
@@ -433,7 +433,7 @@ export function OrdersPipeline({
           <span className="font-medium text-ink">
             {window.basis === "order" ? "installing" : "ordered"}
           </span>{" "}
-          series can extend outside the window — that&apos;s the{" "}
+          series can extend outside the window. That&apos;s the{" "}
           {window.basis === "order" ? "lead time on what you sold" : "lead time behind what you installed"}.
         </p>
       ) : null}
@@ -442,7 +442,7 @@ export function OrdersPipeline({
         <p className="-mt-2 text-2xs text-caption">
           Counting every line in the export, including{" "}
           <span className="font-medium text-watch">{mix.boilerplate.toLocaleString()}</span> that carry no
-          quantity and no value (RFMS prints them on the customer&apos;s paperwork — &ldquo;5 YR WORRY FREE
+          quantity and no value (RFMS prints them on the customer&apos;s paperwork, such as &ldquo;5 YR WORRY FREE
           GUARANTEE&rdquo; and the like). They inflate volume by ~
           {Math.round((100 * mix.boilerplate) / Math.max(1, mix.total - mix.boilerplate))}% without
           representing work. Switch to <span className="font-medium text-ink">Work</span> to exclude them.
@@ -473,21 +473,21 @@ export function OrdersPipeline({
                 else if (d.raw.ordered > 0) openPeriod("ordered-period", d.key);
               }}
             >
-              <CartesianGrid stroke="#e7e0d3" strokeDasharray="2 4" vertical={false} />
+              <CartesianGrid stroke="var(--color-line)" strokeDasharray="2 4" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 12, fill: "#5a606b" }}
-                stroke="#e7e0d3"
+                tick={{ fontSize: 12, fill: "var(--color-muted)" }}
+                stroke="var(--color-line)"
                 interval="preserveStartEnd"
                 minTickGap={grain === "day" ? 28 : 8}
               />
               <YAxis
-                tick={{ fontSize: 12, fill: "#5a606b" }}
-                stroke="#e7e0d3"
+                tick={{ fontSize: 12, fill: "var(--color-muted)" }}
+                stroke="var(--color-line)"
                 width={measure === "revenue" ? 60 : 34}
                 tickFormatter={(v: number) => (measure === "revenue" ? `$${Math.round(v / 1000)}k` : String(v))}
               />
-              <Tooltip content={<TipCard measure={measure} grain={grain} />} cursor={{ fill: "#fbf8f2" }} />
+              <Tooltip content={<TipCard measure={measure} grain={grain} />} cursor={{ fill: "var(--color-paper-soft)" }} />
               <ReferenceLine
                 y={avgInstalling}
                 stroke={INSTALL}
@@ -526,7 +526,7 @@ export function OrdersPipeline({
         <p className="mt-2 text-2xs leading-relaxed text-caption">
           Bars are lines <span className="font-medium text-ink">ordered</span> in each {grainWord} (when
           the sale happened). The line is what&apos;s <span className="font-medium text-ink">installing</span>{" "}
-          in that {grainWord} — the capacity actually consumed. Everything to the right of{" "}
+          in that {grainWord}, the capacity actually consumed. Everything to the right of{" "}
           <span className="font-medium text-ink">{fmtDate(asOf)}</span> is forward schedule: install load
           with no order intake yet.
           {partial ? (
@@ -534,13 +534,13 @@ export function OrdersPipeline({
               {" "}
               The {grainWord} of{" "}
               <span className="font-medium text-ink">{labelFor(partial.key, grain)}</span> was still open
-              when the export ran, so it&apos;s half-counted — both it and the forward schedule sit out of
+              when the export ran, so it&apos;s half-counted. Both it and the forward schedule sit out of
               the averages.
             </>
           ) : null}{" "}
           Click a navy bar for the CGs <span className="font-medium text-ink">ordered</span> that{" "}
           {grainWord}, anywhere else on a {grainWord} for the CGs{" "}
-          <span className="font-medium text-ink">installing</span> — or use the table below, where each
+          <span className="font-medium text-ink">installing</span>, or use the table below, where each
           cell opens its own slice.
         </p>
       </div>
@@ -614,25 +614,25 @@ function PeriodTable({
             <th className="border-b border-line px-3 py-1.5" />
             <th
               colSpan={3}
-              className="font-label border-b border-l border-line px-3 py-1.5 text-left text-2xs font-bold uppercase tracking-[0.1em]"
+              className="border-b border-l border-line px-3 py-1.5 text-left text-2xs font-bold "
               style={{ color: ORDERED }}
             >
               <span className="mr-1.5 inline-block h-2 w-2 rounded-sm align-middle" style={{ background: ORDERED }} />
-              Ordered — demand in
+              Ordered: demand in
             </th>
             <th
               colSpan={4}
-              className="font-label border-b border-l border-line px-3 py-1.5 text-left text-2xs font-bold uppercase tracking-[0.1em]"
+              className="border-b border-l border-line px-3 py-1.5 text-left text-2xs font-bold "
               style={{ color: INSTALL }}
             >
               <span className="mr-1.5 inline-block h-2 w-2 rounded-sm align-middle" style={{ background: INSTALL }} />
-              Installing — load out
+              Installing: load out
             </th>
           </tr>
           <tr className="bg-paper-soft">
             <th
               onClick={() => setDesc((v) => !v)}
-              className="font-label cursor-pointer px-3 py-2 text-left text-2xs font-semibold uppercase tracking-[0.08em] text-muted hover:text-ink"
+              className="cursor-pointer px-3 py-2 text-left text-2xs font-semibold text-muted hover:text-ink"
             >
               {grain === "week" ? "Week of" : grain === "month" ? "Month" : "Day"}{" "}
               <span className="text-steel">{desc ? "▼" : "▲"}</span>
@@ -650,7 +650,7 @@ function PeriodTable({
             ).map(([h, startsGroup], i) => (
               <th
                 key={i}
-                className={`font-label px-3 py-2 text-right text-2xs font-semibold uppercase tracking-[0.08em] ${
+                className={`px-3 py-2 text-right text-2xs font-semibold ${
                   i === 6 ? "text-loss" : "text-muted"
                 } ${startsGroup ? "border-l border-line" : ""}`}
               >
@@ -670,14 +670,14 @@ function PeriodTable({
               <td className="whitespace-nowrap px-3 py-1.5 text-xs font-medium tabular-nums text-ink">
                 {d.label}
                 {d.isFuture ? (
-                  <span className="font-label ml-1.5 rounded-sm border border-ink px-1 text-2xs font-bold uppercase text-ink">
+                  <span className="ml-1.5 rounded-sm border border-ink px-1 text-2xs font-bold text-ink">
                     Sched
                   </span>
                 ) : null}
                 {d.isPartial ? (
                   <span
-                    title="Still in progress at the snapshot date — excluded from the averages."
-                    className="font-label ml-1.5 rounded-sm border border-watch px-1 text-2xs font-bold uppercase text-watch"
+                    title="Still in progress at the snapshot date, excluded from the averages."
+                    className="ml-1.5 rounded-sm border border-watch px-1 text-2xs font-bold text-watch"
                   >
                     Partial
                   </span>

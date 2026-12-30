@@ -436,7 +436,7 @@ export function SendEnvelopeWizard({
                         ? "Will be emailed when it's their turn"
                         : l.emailed
                           ? "Emailed"
-                          : "Email failed — copy the link"}
+                          : "Email failed, copy the link"}
                     </span>
                   </div>
                   {l.url ? (

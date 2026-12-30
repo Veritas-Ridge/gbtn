@@ -344,7 +344,7 @@ export function DocumentManager({
             if (e.dataTransfer.files?.length) void uploadFiles(e.dataTransfer.files);
           }}
           onClick={() => inputRef.current?.click()}
-          className={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+          className={`mt-3 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed px-4 py-4 transition-colors ${
             dragOver
               ? "border-brand-400 bg-brand-50/50"
               : "border-line hover:border-brand-300 hover:bg-paper-soft"
@@ -357,17 +357,17 @@ export function DocumentManager({
             className="hidden"
             onChange={(e) => e.target.files && void uploadFiles(e.target.files)}
           />
-          <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-brand text-white">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-steel">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
               <path d="M12 16V4m0 0L8 8m4-4l4 4M5 20h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          <p className="mt-3 text-sm font-semibold text-ink">
+          <div className="min-w-0"><p className="text-sm font-semibold text-ink">
             {busy ? "Uploading…" : "Drop files here or click to upload"}
           </p>
-          <p className="mt-1 text-xs text-caption">
-            PDF, Excel, images, and more · stored privately
-          </p>
+          <p className="text-xs text-caption">
+            PDF, Excel, images and more. Stored privately.
+          </p></div>
         </div>
 
         {error ? <p className="mt-3 text-sm text-loss">{error}</p> : null}
@@ -384,7 +384,7 @@ export function DocumentManager({
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-line bg-white ring-soft">
           <table className="w-full text-left text-sm max-sm:block">
-            <thead className="max-sm:hidden border-b border-line bg-paper-soft text-xs uppercase tracking-wide text-caption">
+            <thead className="max-sm:hidden border-b border-line bg-paper-soft text-xs text-caption">
               <tr>
                 <th className="px-5 py-3 font-medium">Name</th>
                 <th className="px-5 py-3 font-medium">Status</th>

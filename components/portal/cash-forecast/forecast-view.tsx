@@ -24,7 +24,7 @@ const STATUS: Record<WeekStatus, { word: string; text: string; bar: string }> = 
 function Tile({ label, value, note, tone = "text-muted" }: { label: string; value: string; note: string; tone?: string }) {
   return (
     <div className="rounded-xl border border-line bg-white px-4 py-3">
-      <p className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">{label}</p>
+      <p className="text-2xs font-semibold text-caption">{label}</p>
       <p className="mt-1 text-xl font-bold tracking-tight text-ink tabular-nums">{value}</p>
       <p className={`mt-0.5 text-xs ${tone}`}>{note}</p>
     </div>

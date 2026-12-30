@@ -67,15 +67,15 @@ export default async function StatusHygienePage({
       <div className="mt-6 max-w-[74ch] space-y-2 text-2xs leading-relaxed text-caption">
         <p>
           <span className="font-semibold text-muted">Material only.</span> Labor lines are never purchased,
-          so a labor line sitting at <em>None</em> forever is correct, not stale — including them would turn
+          so a labor line sitting at <em>None</em> forever is correct, not stale. Including them would turn
           this into a list of thousands and make it worthless. Lines are classed by RFMS product code
-          (01–25 material, 70–89 labor, 90–98 promo/fees).
+          (01 to 25 material, 70 to 89 labor, 90 to 98 promo/fees).
         </p>
         <p>
           <span className="font-semibold text-muted">&ldquo;Installed&rdquo; means the install date has
           passed</span> relative to the export&apos;s snapshot date, not that anyone confirmed the crew
           finished. A job scheduled for last month that got pushed will show here; that&apos;s a scheduling
-          record to fix rather than a receipt to post — either way it&apos;s worth knowing.
+          record to fix rather than a receipt to post. Either way it&apos;s worth knowing.
         </p>
         <p>
           <span className="font-semibold text-muted">Clearing this unlocks the rest.</span> Tab 3 (aged Gen

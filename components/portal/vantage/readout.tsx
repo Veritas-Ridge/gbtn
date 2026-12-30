@@ -19,7 +19,7 @@ const CASH_TONE: Record<CashLevel, string> = { healthy: "text-profit", watch: "t
 function Tile({ label, value, note, noteTone = "text-muted" }: { label: string; value: string; note?: string; noteTone?: string }) {
   return (
     <div className="rounded-xl border border-line bg-white px-4 py-3">
-      <p className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">{label}</p>
+      <p className="text-2xs font-semibold text-caption">{label}</p>
       <p className="mt-1 text-xl font-bold tracking-tight text-ink tabular-nums">{value}</p>
       {note ? <p className={`mt-0.5 text-xs ${noteTone}`}>{note}</p> : null}
     </div>
@@ -136,7 +136,7 @@ export function ReadoutView({ readout, historyFrom, historyTo }: { readout: Read
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[40rem] text-right text-sm tabular-nums">
               <thead>
-                <tr className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">
+                <tr className="text-2xs font-semibold text-caption">
                   <th className="pb-2 text-left">Month</th>
                   <th className="pb-2">Revenue</th>
                   <th className="pb-2">Gross margin</th>

@@ -39,7 +39,7 @@ export default async function PillarsPage({ searchParams }: { searchParams: Prom
 
   return (
     <PortalShell wide>
-      <PortalHeader title="Four Pillars" subtitle={`${activeClient.name} · what each stage of the business costs`} />
+      <PortalHeader title="Four Pillars" subtitle={`${activeClient.name}: what each stage of the business costs`} />
       {report ? <DataSourceNote src={src} isAdmin={isAdmin} clientId={activeClient.id} /> : null}
       <div className="mt-8 space-y-6">
         {publication ? <PublishedReadout pub={publication} /> : null}

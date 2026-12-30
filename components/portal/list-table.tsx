@@ -11,7 +11,7 @@ export function ListTable({ title, note, head, rows, right, empty }: { title: st
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[44rem] text-sm">
             <thead>
-              <tr className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">
+              <tr className="text-2xs font-semibold text-caption">
                 {head.map((h, i) => <th key={h} scope="col" className={`pb-2 pr-4 last:pr-0 ${side(i)}`}>{h}</th>)}
               </tr>
             </thead>

@@ -72,26 +72,26 @@ export default async function InstallPipelinePage({
           <span className="font-semibold text-muted">One row per CG.</span> Status columns count{" "}
           <em>line items</em>, so a CG with 8 lines spreads across several columns.{" "}
           <span className="font-semibold text-muted">Install Date</span> shows the earliest line install
-          date — phased jobs install over several days and are marked{" "}
+          date. Phased jobs install over several days and are marked{" "}
           <span className="font-medium text-ink">+n more</span>. Click a row for the line detail.
         </p>
         <p>
-          <span className="font-semibold text-muted">Completed?</span> isn&apos;t a field in the export —
+          <span className="font-semibold text-muted">Completed?</span> isn&apos;t a field in the export,
           RFMS tracks status per line, not per order. It&apos;s derived: <em>Yes</em> = every line
           delivered, <em>Partial</em> = some, <em>No</em> = none.
         </p>
         <p>
           <span className="font-semibold text-muted">Material installs only</span> hides CGs with nothing
-          but promo, fee, or paperwork lines still dated ahead — the floor is already down. Lines are
-          classed by RFMS product code: <span className="font-medium text-ink">01–25</span> material,{" "}
-          <span className="font-medium text-ink">70–89</span> labor,{" "}
-          <span className="font-medium text-ink">90–98</span> promo/fees. Re-code products and that
+          but promo, fee, or paperwork lines still dated ahead. The floor is already down. Lines are
+          classed by RFMS product code: <span className="font-medium text-ink">01 to 25</span> material,{" "}
+          <span className="font-medium text-ink">70 to 89</span> labor,{" "}
+          <span className="font-medium text-ink">90 to 98</span> promo/fees. Re-code products and that
           mapping needs updating.
         </p>
         <p>
           <span className="font-semibold text-muted">Material w/o a PO</span> counts material lines only.
-          Labor and promo lines sit at status <em>None</em> permanently by design — nothing is ever
-          purchased for them — so they aren&apos;t a PO gap.
+          Labor and promo lines sit at status <em>None</em> permanently by design. Nothing is ever
+          purchased for them, so they aren&apos;t a PO gap.
         </p>
       </div>
     </Shell>

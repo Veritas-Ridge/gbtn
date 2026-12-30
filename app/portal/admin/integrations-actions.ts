@@ -47,7 +47,7 @@ export async function testAnthropicKeyAction(): Promise<IntegrationState> {
     return { error: "Admins only." };
   }
   const res = await testAnthropicKey();
-  if (res.ok) return { ok: true, message: `Working — responded on ${res.model}.` };
+  if (res.ok) return { ok: true, message: `Working, responded on ${res.model}.` };
   if (res.reason === "no_key") return { error: "No key stored yet." };
   return { error: res.message };
 }

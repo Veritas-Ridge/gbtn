@@ -3,9 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { dealMoney, moneyText } from "@/lib/crm/deal-money";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { DealBoard } from "@/components/portal/crm/deal-board";
-import { getStages, listDeals, listContacts, listCompanies } from "@/lib/crm/service";
+import { getStages, listDeals } from "@/lib/crm/service";
 import { getEngagementsByDeal, listLinkableClients } from "@/lib/crm/engagements";
 import type { OfferRung } from "@/lib/crm/types";
 
@@ -13,11 +12,9 @@ export default async function DealsPage() {
   // Every page checks for itself. Layouts don't run on every request.
   await requireStaff();
   const db = await createClient();
-  const [stages, deals, contactsRes, companies] = await Promise.all([
+  const [stages, deals] = await Promise.all([
     getStages(db),
     listDeals(db, "all"),
-    listContacts(db, { limit: 500 }),
-    listCompanies(db),
   ]);
 
   // Engagements + client list drive the Advantage OS convert widget. Read via
@@ -41,19 +38,11 @@ export default async function DealsPage() {
     <PortalShell wide>
       <PortalHeader
         title="Deals"
-        subtitle={`${open.length} open, ${moneyText(dealMoney(open))} in pipeline. Drag a deal or use Move to.`}
+        subtitle={`${open.length} open, ${moneyText(dealMoney(open))} in the pipeline`}
       />
-      <CrmNav />
       <DealBoard
         stages={stages}
         deals={deals}
-        contacts={contactsRes.rows.map((c) => ({
-          id: c.id,
-          first_name: c.first_name,
-          last_name: c.last_name,
-          email: c.email,
-        }))}
-        companies={companies.map((c) => ({ id: c.id, name: c.name }))}
         engagementsByDeal={engagementsByDeal}
         clients={clients}
       />

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { CustomerLink, QuickBooksButtons, StaffCost } from "@/components/portal/crm/profit-client";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { lastMonths, profitByCompany } from "@/lib/crm/billing/model";
@@ -51,7 +50,6 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
   return (
     <PortalShell wide>
       <PortalHeader title="Profit" subtitle="What each client brings in, what our time on it costs, and what's still owed. Only GBTN admins see this." />
-      <CrmNav />
       {sp.qbo ? (
         <p className="mt-5 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink" role="status">
           {sp.qbo === "connected" ? "QuickBooks is connected." : sp.qbo === "not_configured" ? "QuickBooks isn't configured on this site." : sp.message || "QuickBooks didn't connect. Try again."}

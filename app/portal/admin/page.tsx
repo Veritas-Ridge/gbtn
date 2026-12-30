@@ -7,6 +7,7 @@ import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { CreateClientForm, InviteUserForm, InviteStaffForm } from "@/components/portal/admin-forms";
 import { AdminUsers, type AdminUser } from "@/components/portal/admin-users";
 import { AdminAnalytics, type ActivityEvent } from "@/components/portal/admin-analytics";
+import { AddForms, AdminTabs } from "@/components/portal/admin/admin-tabs";
 import { Integrations } from "@/components/portal/admin/integrations";
 import { CRM_CALLBACK, CRM_SCOPES, CRM_WEBHOOK } from "@/lib/operating/crm-app";
 import { JOBBER_CALLBACK } from "@/lib/operating/jobber";
@@ -123,46 +124,49 @@ export default async function AdminPage() {
         title="Admin"
         subtitle={
           isPlatformAdmin
-            ? "Provision clients and invite their team to the portal."
+            ? "Clients, logins and the services GBTN runs on"
             : `Manage users for ${clients.map((c) => c.name).join(", ")}.`
         }
       />
 
-      <div className={`mt-8 grid gap-6 ${isPlatformAdmin ? "lg:grid-cols-2" : ""}`}>
-        {/* Creating a workspace is a platform operation, not a client one. */}
-        {isPlatformAdmin ? (
-          <section className="rounded-2xl border border-line bg-white p-6 ring-soft">
-            <h2 className="text-base font-bold text-ink">Create a client</h2>
-            <p className="mt-1 mb-5 text-sm text-muted">
-              Each client is an isolated workspace with its own documents and
-              financials.
-            </p>
-            <CreateClientForm />
-          </section>
-        ) : null}
-
-        <section className="rounded-2xl border border-line bg-white p-6 ring-soft">
-          <h2 className="text-base font-bold text-ink">Create a user</h2>
-          <p className="mt-1 mb-5 text-sm text-muted">
-            Set a starter password and link them to a client. They change it
-            after first sign-in.
+      <AdminTabs
+        tabs={[
+          {
+            label: "Clients and users",
+            body: (
+              <>
+                <AddForms
+                  forms={[
+                    { label: "New user", note: "Set a starter password and link them to a client. They change it after their first sign-in.", body: <InviteUserForm clients={clients} /> },
+                    // Workspaces and GBTN staff are platform operations, not client ones.
+                    ...(isPlatformAdmin
+                      ? [
+                          { label: "New client", note: "Each client is its own workspace, with its own documents and financials.", body: <CreateClientForm /> },
+                          { label: "New GBTN team member", note: "Employees get the CRM only. Admins get everything. They sign in at /team.", body: <InviteStaffForm /> },
+                        ]
+                      : []),
+                  ]}
+                />
+      <section className="rounded-2xl border border-line bg-white ring-soft">
+        <div className="border-b border-line px-6 py-4">
+          <h2 className="text-base font-bold text-ink">
+            Users{" "}
+            <span className="text-sm font-normal text-caption">
+              ({users.length})
+            </span>
+          </h2>
+          <p className="mt-0.5 text-xs text-caption">
+            Manage client access (a user can belong to several clients), see last
+            login, and send password resets.
           </p>
-          <InviteUserForm clients={clients} />
-        </section>
-
-        {/* Creating GBTN staff (admins/employees) is a platform operation. */}
-        {isPlatformAdmin ? (
-          <section className="rounded-2xl border border-line bg-white p-6 ring-soft">
-            <h2 className="text-base font-bold text-ink">Add a GBTN team member</h2>
-            <p className="mt-1 mb-5 text-sm text-muted">
-              Employees get Acquire (the CRM) only; admins get everything. They sign in at{" "}
-              <span className="font-mono">/team</span>.
-            </p>
-            <InviteStaffForm />
-          </section>
-        ) : null}
-      </div>
-
+        </div>
+        <AdminUsers
+          users={users}
+          clients={clients}
+          currentUserId={session.user.id}
+          lastActive={lastActive}
+        />
+      </section>
       <section className="mt-6 rounded-2xl border border-line bg-white ring-soft">
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-ink">
@@ -174,7 +178,7 @@ export default async function AdminPage() {
         </div>
         {clients.length === 0 ? (
           <p className="px-6 py-8 text-center text-sm text-muted">
-            No clients yet. Create your first one above.
+            No clients yet. Create your first one with New client.
           </p>
         ) : (
           <ul className="divide-y divide-line">
@@ -196,41 +200,25 @@ export default async function AdminPage() {
           </ul>
         )}
       </section>
-
-      <section className="mt-6 rounded-2xl border border-line bg-white ring-soft">
-        <div className="border-b border-line px-6 py-4">
-          <h2 className="text-base font-bold text-ink">
-            Users{" "}
-            <span className="text-sm font-normal text-caption">
-              ({users.length})
-            </span>
-          </h2>
-          <p className="mt-0.5 text-xs text-caption">
-            Manage client access (a user can belong to several clients), see last
-            login, and send password resets.
-          </p>
-        </div>
-        <AdminUsers
-          users={users}
-          clients={clients}
-          currentUserId={session.user.id}
-          lastActive={lastActive}
-        />
-      </section>
-
-      {/* Analytics, integrations, and inbound inquiries are GBTN-wide. */}
-      {isPlatformAdmin ? (
-      <>
-      <div className="mt-6">
+              </>
+            ),
+          },
+          // Integrations, usage and inquiries are GBTN-wide.
+          ...(isPlatformAdmin
+            ? [
+                {
+                  label: "Integrations",
+                  body: (
         <Integrations
           anthropic={await platformIntegrationInfo("anthropic")}
           razzle={await platformIntegrationInfo("razzle")}
           jobber={{ ...(await platformIntegrationInfo("jobber")), callback: JOBBER_CALLBACK }}
           crm={{ ...(await platformIntegrationInfo("crm_app")), callback: CRM_CALLBACK, webhook: CRM_WEBHOOK, scopes: CRM_SCOPES }}
         />
-      </div>
-
-      <section className="mt-6 rounded-2xl border border-line bg-white ring-soft">
+                  ),
+                },
+                { label: "Usage", body: (
+      <section className="rounded-2xl border border-line bg-white ring-soft">
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-ink">Usage analytics</h2>
           <p className="mt-0.5 text-xs text-caption">
@@ -239,8 +227,9 @@ export default async function AdminPage() {
         </div>
         <AdminAnalytics events={events} names={names} clientNames={clientNames} />
       </section>
-
-      <section className="mt-6 rounded-2xl border border-line bg-white ring-soft">
+                ) },
+                { label: "Website inquiries", body: (
+      <section className="rounded-2xl border border-line bg-white ring-soft">
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-ink">
             Contact inquiries{" "}
@@ -282,8 +271,7 @@ export default async function AdminPage() {
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-caption">
-                  {[q.company, q.revenue_stage].filter(Boolean).join(" · ") ||
-                    "—"}
+                  {[q.company, q.revenue_stage].filter(Boolean).join(", ")}
                 </p>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted">
                   {q.message}
@@ -293,8 +281,11 @@ export default async function AdminPage() {
           </ul>
         )}
       </section>
-      </>
-      ) : null}
+                ) },
+              ]
+            : []),
+        ]}
+      />
     </PortalShell>
   );
 }

@@ -53,7 +53,7 @@ export default async function PricingPage({
     <PortalShell>
       <PortalHeader
         title="Pricing"
-        subtitle={`${activeClient.name} · estimate builder`}
+        subtitle={`${activeClient.name}: estimate builder`}
       />
       <div className="mt-8">
         <PricingEstimator

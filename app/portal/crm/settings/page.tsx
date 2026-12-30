@@ -1,5 +1,4 @@
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { TwilioForm, CalendlyForm, CallRailForm, MicrosoftForm } from "@/components/portal/crm/settings-forms";
 import { Badge } from "@/components/portal/crm/ui";
 import { platformIntegrationInfo } from "@/lib/integrations/platform-secrets";
@@ -31,7 +30,6 @@ export default async function CrmSettings() {
   return (
     <PortalShell wide>
       <PortalHeader title="CRM Settings" subtitle="Connect email, calendar, booked calls, texting and call tracking." />
-      <CrmNav />
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
         <MicrosoftForm configured={microsoft.configured} redirectUri={mailRedirectUri()} />

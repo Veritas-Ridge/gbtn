@@ -76,7 +76,7 @@ export function ConnectionPanel({
 
         <div className="flex flex-wrap gap-2">
           {!configured ? (
-            <span className="font-label cursor-not-allowed rounded-md border border-line px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-caption">
+            <span className="cursor-not-allowed rounded-md border border-line px-4 py-2 text-xs font-semibold text-caption">
               QuickBooks not configured
             </span>
           ) : connection?.connected ? (

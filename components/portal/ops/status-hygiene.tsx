@@ -49,7 +49,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
       <div className="rounded-lg border border-dashed border-line bg-white px-6 py-14 text-center">
         <p className="text-base font-semibold text-ink">Nothing stale</p>
         <p className="mx-auto mt-1.5 max-w-md text-sm text-muted">
-          Every installed job has its material marked received. That&apos;s the state the playbook assumes —
+          Every installed job has its material marked received. That&apos;s the state the playbook assumes,
           the status-driven reports can be trusted.
         </p>
       </div>
@@ -83,19 +83,19 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
         <Tile
           label="Material ever delivered"
           value={report.materialEverDelivered.toLocaleString()}
-          sub={`vs ${report.laborDelivered.toLocaleString()} labor lines — the tell`}
+          sub={`vs ${report.laborDelivered.toLocaleString()} labor lines`}
         />
       </div>
 
       {/* The diagnosis */}
       <div className="rounded-lg border border-loss/30 bg-white p-4">
-        <h3 className="font-label text-2xs font-semibold uppercase tracking-[0.1em] text-loss">
+        <h3 className="text-2xs font-semibold text-loss">
           What this is
         </h3>
         <p className="mt-2 text-[13px] leading-relaxed text-muted">
           On {report.staleCGs.length.toLocaleString()} jobs that have{" "}
           <span className="font-semibold text-ink">already been installed</span>, the material is still
-          sitting at <em>None</em>, <em>Gen PO</em>, or <em>On Order</em> — the system believes it was never
+          sitting at <em>None</em>, <em>Gen PO</em>, or <em>On Order</em>. The system believes it was never
           received. Median{" "}
           <span className="font-semibold text-ink">{report.age?.median ?? 0} days</span> since the crew
           finished.
@@ -110,19 +110,19 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
             {report.materialEverDelivered.toLocaleString()} material lines
           </span>{" "}
           ever have. The crew&apos;s work gets closed out; the material behind it doesn&apos;t. That&apos;s a
-          process gap, not a vendor backlog — the floors are down.
+          process gap, not a vendor backlog. The floors are down.
         </p>
         <p className="mt-2 text-[13px] leading-relaxed text-muted">
           <span className="font-semibold text-ink">Why it costs money:</span> material stuck pre-receipt
           overstates what you still owe vendors and understates what&apos;s been consumed, Close Out
-          can&apos;t find the work to bill, and every status-driven report in the playbook — aged Gen PO,
-          On Order past due, unbilled Delivered — reads fiction until this is cleared.
+          can&apos;t find the work to bill, and every status-driven report in the playbook, aged Gen PO,
+          On Order past due, unbilled Delivered, reads fiction until this is cleared.
         </p>
       </div>
 
       {/* Aging bands */}
       <div>
-        <h3 className="font-label mb-2 text-2xs font-semibold uppercase tracking-[0.1em] text-muted">
+        <h3 className="mb-2 text-2xs font-semibold text-muted">
           How far behind
         </h3>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
@@ -139,7 +139,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
                   on ? "border-steel bg-paper-tint" : "border-line bg-white hover:border-stone"
                 }`}
               >
-                <span className="font-label text-2xs font-semibold uppercase tracking-[0.08em] text-muted">
+                <span className="text-2xs font-semibold text-muted">
                   {b.label}
                 </span>
                 <span className="text-lg font-bold tabular-nums text-ink">{b.cgs}</span>
@@ -164,7 +164,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
 
       {/* Where it stalled */}
       <div className="flex flex-wrap items-center gap-3 border-y border-line py-3">
-        <span className="font-label text-2xs font-semibold uppercase tracking-[0.1em] text-muted">
+        <span className="text-2xs font-semibold text-muted">
           Stalled at
         </span>
         {report.byStatus.map((s) => {
@@ -211,7 +211,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
                 (h, i) => (
                   <th
                     key={h}
-                    className={`font-label px-3 py-2 text-2xs font-semibold uppercase tracking-[0.08em] text-muted ${
+                    className={`px-3 py-2 text-2xs font-semibold text-muted ${
                       i >= 4 ? "text-right" : "text-left"
                     }`}
                   >
@@ -238,7 +238,7 @@ export function StatusHygiene({ report, asOf }: { report: HygieneReport; asOf: s
                 </td>
                 <td className="px-3 py-1.5 text-right text-xs">
                   <span
-                    className="font-label rounded border px-1.5 py-px text-2xs font-semibold uppercase"
+                    className="rounded border px-1.5 py-px text-2xs font-semibold "
                     style={{ color: STATUS_COLOR[g.status], borderColor: STATUS_COLOR[g.status] }}
                   >
                     {g.status}

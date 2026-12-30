@@ -37,7 +37,7 @@ function fmtDate(s: string): string {
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-caption">{label}</p>
+      <p className="text-xs font-semibold text-caption">{label}</p>
       <p className="mt-2 text-2xl font-bold tracking-tight text-ink">
         <span className="text-gradient">{value}</span>
       </p>
@@ -100,12 +100,12 @@ export function MarketingDashboard({ agg }: { agg: RevenueAgg }) {
           <div className="mt-4 h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={agg.monthly} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#e7e0d3" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#5a606b" }} tickLine={false} axisLine={{ stroke: "#e7e0d3" }} />
-                <YAxis tick={{ fontSize: 12, fill: "#5a606b" }} tickLine={false} axisLine={false} tickFormatter={(v) => money(Number(v))} width={60} />
+                <CartesianGrid stroke="var(--color-line)" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: "var(--color-muted)" }} tickLine={false} axisLine={{ stroke: "var(--color-line)" }} />
+                <YAxis tick={{ fontSize: 12, fill: "var(--color-muted)" }} tickLine={false} axisLine={false} tickFormatter={(v) => money(Number(v))} width={60} />
                 <Tooltip
                   formatter={(value: unknown, name: unknown) => [money(Number(value)), String(name)]}
-                  contentStyle={{ borderRadius: 6, border: "1px solid #e7e0d3", fontSize: 13 }}
+                  contentStyle={{ borderRadius: 6, border: "1px solid var(--color-line)", fontSize: 13 }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 {agg.channels.map((ch) => (

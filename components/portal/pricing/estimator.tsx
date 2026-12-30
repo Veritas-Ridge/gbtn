@@ -223,7 +223,7 @@ export function PricingEstimator({
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-2xs uppercase tracking-wide text-caption">
+                  <tr className="text-left text-2xs text-caption">
                     <th className="pb-2 font-semibold">Item</th>
                     <th className="pb-2 text-right font-semibold">Qty</th>
                     <th className="pb-2 text-right font-semibold">Book price</th>
@@ -294,7 +294,7 @@ export function PricingEstimator({
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[680px] text-sm">
                 <thead>
-                  <tr className="text-left text-2xs uppercase tracking-wide text-caption">
+                  <tr className="text-left text-2xs text-caption">
                     <th className="pb-2 font-semibold">Item / cost breakdown</th>
                     <th className="pb-2 text-right font-semibold">Qty</th>
                     <th className="pb-2 text-right font-semibold">Cost (COGS)</th>
@@ -393,7 +393,7 @@ function DiscountCard({
           </span>
         </label>
         <div className="flex items-center gap-2">
-          <label className="text-2xs font-semibold uppercase tracking-wide text-caption">Additional discount</label>
+          <label className="text-2xs font-semibold text-caption">Additional discount</label>
           <input aria-label="Discount percent"
             type="number"
             min={0}
@@ -423,7 +423,7 @@ function PercentInput({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-2xs font-semibold uppercase tracking-wide text-caption">{label}</label>
+      <label className="mb-1 block text-2xs font-semibold text-caption">{label}</label>
       <div className="flex items-center">
         <input aria-label={label}
           type="number"

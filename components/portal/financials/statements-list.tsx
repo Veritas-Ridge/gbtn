@@ -47,7 +47,7 @@ export function StatementsList({ statements }: { statements: StatementRow[] }) {
         {statements.map((s) => (
           <li key={s.id} className="flex items-center justify-between px-5 py-3">
             <div className="flex items-center gap-3">
-              <span className="rounded-full bg-paper-soft px-2.5 py-0.5 text-xs font-semibold uppercase text-muted">
+              <span className="rounded-full bg-paper-soft px-2.5 py-0.5 text-xs font-semibold text-muted">
                 {s.statement_type === "pl" ? "P&L" : "Balance Sheet"}
               </span>
               <span className="text-sm font-medium text-ink">{s.period_label}</span>

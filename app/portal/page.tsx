@@ -3,8 +3,6 @@ import { getSession, getActiveClient, sessionCan } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell, NoClientState } from "@/components/portal/ui";
 import { openIntake } from "@/lib/gut-check-intake/service";
-import { listsState } from "@/lib/operating/lists";
-import { listOperating } from "@/lib/operating/service";
 import { loadFinancialItems, periodsFrom } from "@/lib/financials/source";
 import { buildScoreboard } from "@/lib/financials/scoreboard";
 import { analyze } from "@/lib/financials/analysis";
@@ -16,17 +14,10 @@ import {
   type PortalHomeEngagement,
 } from "@/lib/engagements/portal-model";
 import { SoftNote } from "@/components/portal/home/section";
-import { EngagementStrip } from "@/components/portal/home/engagement-strip";
-import { CadenceSection } from "@/components/portal/home/cadence";
+import { PlanCard } from "@/components/portal/home/plan-card";
 import { FixFirstCard, ComingCard, MarginHero, WaitingCard } from "@/components/portal/home/scoreboard";
 import { ScoreTiles } from "@/components/portal/score-tiles";
 import { DataSourceNote } from "@/components/portal/data-source-note";
-
-const CARD_COLS: Record<number, string> = {
-  1: "",
-  2: "md:grid-cols-2",
-  3: "lg:grid-cols-3",
-};
 
 export default async function PortalHome({
   searchParams,
@@ -77,7 +68,7 @@ export default async function PortalHome({
   // Financials: live QuickBooks history when the client has it, else the
   // month-end uploads. Only loaded when this viewer can see financials (the
   // sessionCan check above is this page's inline gate).
-  const [finSrc, engagementHome, systems, jobLists, leadLists] =
+  const [finSrc, engagementHome] =
     await Promise.all([
       // Home has more on it than the numbers, so a failure here says so in place.
       canSeeFinancials
@@ -91,10 +82,6 @@ export default async function PortalHome({
             (): PortalHomeEngagement => ({ state: "unavailable", code: null })
           )
         : Promise.resolve<PortalHomeEngagement>(EMPTY_HOME_ENGAGEMENT),
-      // Only for the link to the pipeline page, so a failure just leaves it out.
-      canSeeFinancials ? listOperating(activeClient.id).catch(() => null) : Promise.resolve(null),
-      canSeeFinancials ? listsState(activeClient.id, "jobber").catch(() => null) : Promise.resolve(null),
-      canSeeFinancials ? listsState(activeClient.id, "gohighlevel").catch(() => null) : Promise.resolve(null),
     ]);
 
   const periods = finSrc ? periodsFrom(finSrc) : [];
@@ -108,7 +95,9 @@ export default async function PortalHome({
   const q = `?client=${activeClient.id}`;
   const finHref = `/portal/financials${q}`;
   const ready = engagementHome.state === "ready" ? engagementHome : null;
-  const cards = (hasData ? 1 : 0) + (ready ? 2 : 0);
+  // The margin sits beside whatever needs the person first: what we need from
+  // them, or, when that's empty, what to fix.
+  const owes = Boolean(ready?.cadence.onboarding?.openClient) && canSeeFinancials;
   const subtitle = board
     ? board.comparedWith
       ? `${board.period}, compared with ${board.comparedWith}`
@@ -117,12 +106,31 @@ export default async function PortalHome({
       ? "Your operating snapshot"
       : "Your engagement and documents";
 
+  const fix = hasData ? <FixFirstCard key="fix" findings={focus} measurable={board !== null && board.margin.tone !== "plain"} href={finHref} /> : null;
+  const waiting = ready ? (
+    <WaitingCard
+      key="waiting"
+      cadence={ready.cadence}
+      failed={ready.failed.includes("onboarding")}
+      isStaff={showStaffDetail}
+      showItems={canSeeFinancials}
+      listHref={`/portal/onboarding${q}`}
+      documentsHref={canSeeDocuments ? `/portal/documents${q}` : null}
+    />
+  ) : null;
+  const beside = board ? (owes ? "waiting" : "fix") : null;
+  const rest = [
+    beside === "waiting" ? null : waiting,
+    beside === "fix" ? null : fix,
+    ready ? <ComingCard key="coming" cadence={ready.cadence} isStaff={showStaffDetail} /> : null,
+  ].filter((c) => c !== null);
+
   return (
     <PortalShell>
       <PortalHeader title={activeClient.name} subtitle={subtitle} />
       {finSrc ? <DataSourceNote src={finSrc} isAdmin={showStaffDetail} clientId={activeClient.id} /> : null}
 
-      <div className="mt-6 space-y-4 sm:space-y-5">
+      <div className="mt-5 space-y-4">
         {intake ? (
           <SoftNote
             title="We're getting your Gut Check ready"
@@ -130,32 +138,14 @@ export default async function PortalHome({
             action={{ href: `/portal/get-started${q}`, label: "Add something" }}
           />
         ) : null}
-        {systems?.some((s) => s.provider === "gohighlevel") ? (
-          <SoftNote
-            title="Your pipeline"
-            body="New opportunities, win rate and open pipeline by month, from your CRM."
-            action={{ href: `/portal/pipeline${q}`, label: "See your pipeline" }}
-          />
-        ) : null}
-        {leadLists?.on ? (
-          <SoftNote
-            title="Leads"
-            body="Where leads come from, where they stall, and which became quotes, from your CRM."
-            action={{ href: `/portal/leads${q}`, label: "See your leads" }}
-          />
-        ) : null}
-        {jobLists?.on ? (
-          <SoftNote
-            title="Quotes and jobs"
-            body="Which quotes to chase, which jobs to schedule and bill, and who is closing, from Jobber."
-            action={{ href: `/portal/jobs${q}`, label: "See the lists" }}
-          />
-        ) : null}
         {/* Financials capability only: periods is empty for everyone else. */}
         {board ? (
           <>
-            <MarginHero board={board} driversHref={`/portal/fpa${q}`} />
-            <ScoreTiles tiles={board.tiles} />
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <MarginHero board={board} driversHref={`/portal/fpa${q}`} />
+              {beside === "waiting" ? waiting : fix}
+            </div>
+            <ScoreTiles tiles={board.tiles} hrefFor={(label) => (label === "Gross margin" ? `/portal/fpa${q}` : finHref)} />
           </>
         ) : canSeeFinancials && !finSrc ? (
           <SoftNote
@@ -174,35 +164,9 @@ export default async function PortalHome({
           />
         ) : null}
 
-        {cards > 0 ? (
-          <div className={`grid gap-4 ${CARD_COLS[cards]}`}>
-            {hasData ? <FixFirstCard findings={focus} measurable={board !== null && board.margin.tone !== "plain"} href={finHref} /> : null}
-            {ready ? (
-              <>
-                <WaitingCard
-                  cadence={ready.cadence}
-                  failed={ready.failed.includes("onboarding")}
-                  isStaff={showStaffDetail}
-                  showItems={canSeeFinancials}
-                  listHref={`/portal/onboarding${q}`}
-                  documentsHref={canSeeDocuments ? `/portal/documents${q}` : null}
-                />
-                <ComingCard cadence={ready.cadence} isStaff={showStaffDetail} />
-              </>
-            ) : null}
-          </div>
-        ) : null}
+        {rest.length > 0 ? <div className={`grid gap-4 ${rest.length > 1 ? "md:grid-cols-2" : ""}`}>{rest}</div> : null}
 
-        {/* The plan: which engagement, which phase, and staff's rung editor. */}
-        <div id="plan" className="scroll-mt-20 space-y-8 pt-5">
-          <EngagementStrip
-            data={engagementHome}
-            showStaffDetail={showStaffDetail}
-            clientId={activeClient.id}
-            clientName={activeClient.name}
-          />
-          {ready ? <CadenceSection cadence={ready.cadence} showStaffDetail={showStaffDetail} /> : null}
-        </div>
+        <PlanCard data={engagementHome} staff={showStaffDetail} clientId={activeClient.id} clientName={activeClient.name} />
       </div>
     </PortalShell>
   );

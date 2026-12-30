@@ -64,7 +64,7 @@ export default async function OperationalLeversPage({
     <PortalShell>
       <PortalHeader
         title="Operational Levers"
-        subtitle={`${activeClient.name} · daily operating model`}
+        subtitle={`${activeClient.name}: daily operating model`}
       />
       <div className="mt-8">
         <OperatingModel start={start} />

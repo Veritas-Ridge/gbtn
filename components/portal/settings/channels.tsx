@@ -19,7 +19,7 @@ type ChannelDef = {
 };
 
 const CHANNELS: ChannelDef[] = [
-  { provider: "callrail", name: "CallRail", desc: "Call tracking — phone calls & qualified leads.", available: true },
+  { provider: "callrail", name: "CallRail", desc: "Call tracking, phone calls & qualified leads.", available: true },
   { provider: "ga4", name: "Google Analytics 4", desc: "Sessions, engagement, and conversions.", available: false },
   { provider: "google_ads", name: "Google Ads", desc: "Spend, clicks, and conversions.", available: false },
   { provider: "meta_ads", name: "Meta Ads", desc: "Facebook & Instagram ad performance.", available: false },
@@ -39,7 +39,7 @@ export function ChannelSettings({
     <div className="space-y-4">
       <p className="max-w-2xl text-sm text-muted">
         Connect the tools you already use. Your keys are encrypted and stored
-        securely — they&apos;re never shown again or exposed to your browser. We
+        securely, they&apos;re never shown again or exposed to your browser. We
         only ever read your performance numbers, never change anything in your
         accounts.
       </p>

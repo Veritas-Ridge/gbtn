@@ -21,8 +21,8 @@ export default async function FpaPage({
   if (!activeClient) {
     return (
       <PortalShell wide>
-        <PortalHeader title="FP&A" />
-        <div className="mt-8">
+        <PortalHeader title="Costs" />
+        <div className="mt-5">
           <NoClientState isAdmin={Boolean(session?.isAdmin)} />
         </div>
       </PortalShell>
@@ -42,11 +42,11 @@ export default async function FpaPage({
   return (
     <PortalShell wide>
       <PortalHeader
-        title="FP&A"
-        subtitle={`${activeClient.name} · overhead and cost trends, month over month`}
+        title="Costs"
+        subtitle={`${activeClient.name}: what the business spends, and what changed`}
       />
       <DataSourceNote src={src} isAdmin={isAdmin} clientId={activeClient.id} />
-      <div className="mt-8">
+      <div className="mt-5">
         {hasData ? (
           <FpaDashboard report={report} />
         ) : (
@@ -54,8 +54,8 @@ export default async function FpaPage({
             title="No financials yet"
             body={
               isAdmin
-                ? "Load the month-end (MRP) workbook on the Financials tab to build the FP&A trends."
-                : "Your FP&A trends will appear here once your advisor loads your month-end numbers."
+                ? "Load the month-end (MRP) workbook on the Financials tab to build the cost trends."
+                : "Your cost trends will appear here once your advisor loads your month-end numbers."
             }
             icon={
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">

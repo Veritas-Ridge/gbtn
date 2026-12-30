@@ -206,7 +206,7 @@ export function MappingQueue({ clientId, rows }: { clientId: string; rows: Mappi
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[52rem] text-left">
             <thead>
-              <tr className="text-2xs font-semibold uppercase tracking-[0.12em] text-caption">
+              <tr className="text-2xs font-semibold text-caption">
                 <th className="pb-2 pr-3">QuickBooks account</th>
                 <th className="pb-2 pr-3">GBTN standard account</th>
                 <th className="pb-2 pr-3">Why</th>

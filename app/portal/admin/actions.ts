@@ -136,7 +136,7 @@ export async function inviteUserAction(
   revalidatePath("/portal/admin");
   return {
     ok: true,
-    message: `Created ${email}. Share the password — they'll be prompted to change it after signing in.`,
+    message: `Created ${email}. Share the password. They'll be prompted to change it after signing in.`,
   };
 }
 
@@ -194,7 +194,7 @@ export async function inviteStaffAction(
   revalidatePath("/portal/admin");
   return {
     ok: true,
-    message: `Created ${role} ${email}. Share the password — they'll be prompted to change it after signing in.`,
+    message: `Created ${role} ${email}. Share the password. They'll be prompted to change it after signing in.`,
   };
 }
 
@@ -275,7 +275,7 @@ export async function setUserClientsAction(
   revalidatePath("/portal");
   return {
     ok: true,
-    message: `Updated access — ${clientIds.length} client${clientIds.length === 1 ? "" : "s"}.`,
+    message: `Updated access: ${clientIds.length} client${clientIds.length === 1 ? "" : "s"}.`,
   };
 }
 

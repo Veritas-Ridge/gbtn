@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 // The calm, centred message behind every error and missing page.
 
 const action =
-  "font-label inline-flex min-h-12 items-center justify-center rounded-md px-6 py-3 text-base font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-steel focus-visible:ring-offset-2";
+  "font-label in-[.portal-ui]:font-sans inline-flex min-h-12 items-center justify-center rounded-md px-6 py-3 text-base font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-steel focus-visible:ring-offset-2";
 export const primaryAction = `${action} bg-navy text-cream hover:brightness-110`;
 export const secondaryAction = `${action} border border-stone bg-white text-ink hover:border-navy-2 hover:text-navy-2`;
 

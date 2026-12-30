@@ -39,23 +39,24 @@ export default async function ContactDetail({ params }: { params: Promise<{ id: 
       <Link href="/portal/crm/contacts" className="text-sm text-muted hover:text-ink">
         ← All contacts
       </Link>
-      <div className="mt-4 flex flex-wrap items-center gap-4 border-b border-line pb-6">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-brand text-lg font-bold text-white">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-steel text-base font-bold text-white">
           {contactInitials(contact)}
         </span>
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-ink">{contactName(contact)}</h1>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-ink">{contactName(contact)}</h1>
           <p className="mt-0.5 text-sm text-muted">
-            {[contact.title, contact.company?.name].filter(Boolean).join(" · ") || "—"}
+            {contact.title}
+            {contact.title && contact.company ? ", " : null}
+            {contact.company ? (
+              <Link href={`/portal/crm/companies/${contact.company.id}`} className="font-medium text-brand-700 hover:underline">{contact.company.name}</Link>
+            ) : null}
+            {!contact.title && !contact.company ? "No company yet" : null}
           </p>
         </div>
-        <div className="ml-auto flex flex-wrap gap-3 text-sm">
-          {contact.email ? (
-            <a href={`mailto:${contact.email}`} className="text-brand-700 hover:underline">
-              {contact.email}
-            </a>
-          ) : null}
-          {contact.phone ? <span className="text-muted">{contact.phone}</span> : null}
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          {contact.phone ? <a href={`tel:${contact.phone}`} className="btn btn-sm btn-secondary">{contact.phone}</a> : null}
+          {contact.email ? <a href={`mailto:${contact.email}`} className="btn btn-sm btn-secondary">{contact.email}</a> : null}
         </div>
       </div>
 

@@ -69,7 +69,7 @@ export default async function SpeedToInstallPage({
           <span className="font-semibold text-muted">Measured at the CG, not the line.</span> A customer
           waits for one job. The clock starts at the earliest{" "}
           <span className="font-medium text-ink">&amp;Measure Date</span> on the order and stops at the
-          earliest install date — for a phased job, the wait ends when the first crew arrives.
+          earliest install date. For a phased job, the wait ends when the first crew arrives.
         </p>
         <p>
           <span className="font-semibold text-muted">Medians, not averages.</span> The distribution has a
@@ -81,7 +81,7 @@ export default async function SpeedToInstallPage({
           {report.scheduledAhead > 0 ? (
             <>
               {report.scheduledAhead} timeable job{report.scheduledAhead === 1 ? " is" : "s are"} still
-              scheduled ahead and sit out of every number here —{" "}
+              scheduled ahead and sit out of every number here.{" "}
             </>
           ) : null}
           a wait nobody has finished waiting is a plan, not an observation. Upcoming work belongs to the{" "}

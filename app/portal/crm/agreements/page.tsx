@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { AgreementList } from "@/components/portal/crm/agreement-list";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { requireStaff } from "@/lib/auth";
@@ -28,7 +27,6 @@ export default async function AgreementsPage() {
           <Link href="/portal/crm/agreements/wording" className="btn btn-secondary">Standard wording</Link>
         ) : null}
       />
-      <CrmNav />
       <div className="mt-6">
         {error ? <p className="text-sm text-muted">{error}</p> : null}
         {needsWording ? <p className="mb-4 rounded-xl bg-paper-soft p-4 text-sm text-ink">Add your standard MSA and SOW wording before writing the first agreement.</p> : null}

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { HoursGrid } from "@/components/portal/crm/hours-grid";
 import { EmptyState, PortalHeader, PortalShell } from "@/components/portal/ui";
 import { lastMonths, monthLabel } from "@/lib/crm/billing/model";
@@ -26,7 +25,6 @@ export default async function HoursPage({ searchParams }: { searchParams: Promis
   return (
     <PortalShell wide>
       <PortalHeader title="Hours" subtitle="A rough monthly estimate of your time per client. It's only for GBTN's own profit view, never for billing." />
-      <CrmNav />
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="Month">
         {months.map((m) => (
           <Link

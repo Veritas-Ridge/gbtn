@@ -127,8 +127,11 @@ body {
 }
 
 @utility ring-soft {
-  box-shadow: 0 1px 2px rgba(17, 41, 74, 0.05),
-    0 8px 24px -14px rgba(17, 41, 74, 0.18);
+  box-shadow: var(
+    --card-shadow,
+    0 1px 2px rgba(17, 41, 74, 0.05),
+    0 8px 24px -14px rgba(17, 41, 74, 0.18)
+  );
 }
 
 @utility ring-card {
@@ -291,6 +294,42 @@ body {
    small, so 12px in it looks like 11px in most fonts. */
 @utility portal-text {
   --text-xs: 0.8125rem;
+}
+
+/* The signed in portal's own look: a plain sans, cool greys, white cards. It
+   changes the tokens for everything inside it, so pages keep using the same
+   class names as the rest of the site. The marketing site, the meeting rooms
+   and the printed Gut Check stay as they are. The font variable is set in
+   app/portal/layout.tsx. */
+@utility portal-ui {
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --color-cream: #f5f6f8;
+  --color-cream-2: #fafbfc;
+  --color-paper-soft: #f5f6f8;
+  --color-paper-tint: #eceff3;
+  --color-line: #e3e6ec;
+  --color-stone: #c5ccd7;
+  --color-caption: #626b7a;
+  --color-muted: #4d5666;
+  --color-muted-soft: #8b94a3;
+  --color-paper-ink: #1b2333;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
+  --card-shadow: 0 1px 2px rgba(17, 41, 74, 0.04);
+  /* Height of the bar pinned to the top. Anything else that sticks sits under it. */
+  --bar: 3.5rem;
+  background-color: var(--color-paper-soft);
+  color: var(--color-paper-ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+/* Links to a spot on a page stop below the pinned bar. */
+html:has(.portal-ui) {
+  scroll-padding-top: 5rem;
+}
+html:has(.portal-ui) body {
+  background: #f5f6f8;
 }
 
 /* Engraved grid texture for dark navy sections. */

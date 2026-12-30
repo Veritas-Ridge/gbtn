@@ -1,20 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  ResponsiveContainer,
-  ComposedChart,
-  Bar,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-} from "recharts";
 import type { Period } from "@/lib/financials/metrics";
-import { money, percent } from "@/lib/financials/metrics";
 import { analyze, type Severity } from "@/lib/financials/analysis";
 import { summarizeRange } from "@/lib/financials/compare";
+import { RevenueMargin } from "@/components/portal/financials/revenue-margin";
 import { ScoreTiles } from "@/components/portal/score-tiles";
 
 const SEV_STYLES: Record<Severity, { dot: string; ring: string; chip: string }> = {
@@ -78,7 +68,7 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
     "field";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Range selector */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div aria-live="polite">
@@ -144,34 +134,9 @@ export function FinancialDashboard({ periods }: { periods: Period[] }) {
 
       {/* Trend chart */}
       {hasPlSeries && (
-        <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
+        <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
           <h3 className="text-base font-bold text-ink">Revenue and margin by month</h3>
-          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-            <span className="inline-flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-navy-2" />Revenue</span>
-            <span className="inline-flex items-center gap-2"><span className="w-5 border-t-2 border-steel-bright" />Gross margin</span>
-            <span className="inline-flex items-center gap-2"><span className="w-5 border-t-2 border-[#9a958c]" />EBITDA margin</span>
-          </div>
-          <div className="mt-4 h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#e7e0d3" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#5a606b" }} tickLine={false} axisLine={{ stroke: "#e7e0d3" }} />
-                <YAxis yAxisId="rev" tick={{ fontSize: 12, fill: "#5a606b" }} tickLine={false} axisLine={false} tickFormatter={(v) => money(v)} width={60} />
-                <YAxis yAxisId="pct" orientation="right" tick={{ fontSize: 12, fill: "#5a606b" }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} width={44} />
-                <Tooltip
-                  formatter={(value: unknown, name: unknown) =>
-                    name === "Revenue"
-                      ? money(Number(value))
-                      : percent(Number(value))
-                  }
-                  contentStyle={{ borderRadius: 6, border: "1px solid #e7e0d3", fontSize: 13 }}
-                />
-                <Bar yAxisId="rev" dataKey="revenue" name="Revenue" fill="#16335b" radius={[4, 4, 0, 0]} maxBarSize={56} />
-                <Line yAxisId="pct" dataKey="grossMargin" name="Gross margin" stroke="var(--color-steel-bright)" strokeWidth={2} dot={{ r: 3 }} connectNulls />
-                <Line yAxisId="pct" dataKey="ebitdaMargin" name="EBITDA margin" stroke="#9a958c" strokeWidth={2} dot={{ r: 3 }} connectNulls />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
+          <div className="mt-4"><RevenueMargin months={chartData} limit={18} /></div>
         </div>
       )}
 

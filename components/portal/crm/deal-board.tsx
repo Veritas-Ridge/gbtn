@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type DragEvent, type ReactNode } from "react";
 import { Button, ErrorText, Field, Modal, Select, TextArea, TextInput } from "./ui";
-import { createDeal, moveDealStage } from "@/lib/crm/actions";
+import { moveDealStage } from "@/lib/crm/actions";
 import { createEngagementAction } from "@/lib/crm/engagement-actions";
 import { formatCurrency } from "@/lib/format";
 import { dealMoney, moneyText } from "@/lib/crm/deal-money";
@@ -23,15 +23,11 @@ const total = (list: CrmDealJoined[]) => moneyText(dealMoney(list));
 export function DealBoard({
   stages,
   deals,
-  contacts,
-  companies,
   engagementsByDeal,
   clients,
 }: {
   stages: CrmStage[];
   deals: CrmDealJoined[];
-  contacts: { id: string; first_name: string | null; last_name: string | null; email: string | null }[];
-  companies: Opt[];
   engagementsByDeal: Record<string, DealEngagement>;
   clients: Opt[];
 }) {
@@ -39,7 +35,6 @@ export function DealBoard({
   const [, start] = useTransition();
   const [dragId, setDragId] = useState<string | null>(null);
   const [overStage, setOverStage] = useState<string | null>(null);
-  const [showNew, setShowNew] = useState(false);
   const [engageDeal, setEngageDeal] = useState<CrmDealJoined | null>(null);
   const [moveDeal, setMoveDeal] = useState<CrmDealJoined | null>(null);
   const [localDeals, setLocalDeals] = useState(deals);
@@ -132,23 +127,15 @@ export function DealBoard({
         setOverStage(null);
       }}
       onMove={() => setMoveDeal(d)}
-      onEngage={() => setEngageDeal(d)}
     />
   );
 
-  const panel = "min-w-0 rounded-2xl border bg-paper-soft/60 p-2.5";
-  const edge = (id: string) => (overStage === id ? "border-brand-700" : "border-line");
+  const panel = "min-w-0 rounded-2xl border bg-paper-tint/50 p-2.5";
+  const edge = (id: string) => (overStage === id ? "border-steel" : "border-transparent");
 
   return (
     <>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p role="status" className="text-sm text-muted">
-          {notice}
-        </p>
-        <Button onClick={() => setShowNew(true)} className="ml-auto">
-          New deal
-        </Button>
-      </div>
+      <p role="status" className="mt-3 text-sm text-muted empty:hidden">{notice}</p>
       <div role="alert" className="mt-3 empty:hidden">
         {error ? <ErrorText>{error}</ErrorText> : null}
       </div>
@@ -180,20 +167,10 @@ export function DealBoard({
       <div className="mt-2.5 grid gap-2.5 lg:grid-cols-2">
         {closedStages.map((s) => (
           <section key={s.id} {...dropZone(s)} className={`${panel} ${edge(s.id)}`}>
-            <ClosedDeals stage={s} deals={byStage(s.id)} preview={s.is_won ? 3 : 0} card={card} />
+            <ClosedDeals stage={s} deals={byStage(s.id)} preview={0} card={card} />
           </section>
         ))}
       </div>
-
-      <NewDealModal
-        open={showNew}
-        onClose={() => setShowNew(false)}
-        // A new deal starts open. Winning or losing one has to go through a move,
-        // which is what sets its status and close date.
-        stages={openStages}
-        contacts={contacts}
-        companies={companies}
-      />
 
       <CreateEngagementModal
         deal={engageDeal}
@@ -226,6 +203,18 @@ export function DealBoard({
             );
           })}
         </ul>
+        {moveDeal && !engagementsByDeal[moveDeal.id] ? (
+          <button
+            type="button"
+            onClick={() => {
+              setEngageDeal(moveDeal);
+              setMoveDeal(null);
+            }}
+            className="btn btn-secondary mt-4 w-full"
+          >
+            Set up the engagement
+          </button>
+        ) : null}
       </Modal>
 
       <Modal open={!!lostMove} onClose={closeLost} title={lostMove ? `Move ${lostMove.deal.title} to ${lostMove.stage.name}` : "Lost reason"}>
@@ -307,7 +296,6 @@ function DealCard({
   onDragStart,
   onDragEnd,
   onMove,
-  onEngage,
 }: {
   deal: CrmDealJoined;
   engagement?: DealEngagement;
@@ -315,9 +303,7 @@ function DealCard({
   onDragStart: () => void;
   onDragEnd: () => void;
   onMove: () => void;
-  onEngage: () => void;
 }) {
-  const action = "min-h-11 text-xs font-semibold text-brand-700 hover:underline disabled:opacity-50 sm:min-h-7";
   return (
     <article
       draggable={!busy}
@@ -327,158 +313,37 @@ function DealCard({
         onDragStart();
       }}
       onDragEnd={onDragEnd}
-      className="min-w-0 cursor-grab rounded-xl border border-line bg-white p-3 ring-soft active:cursor-grabbing"
+      className="group relative min-w-0 cursor-grab rounded-xl border border-line bg-white p-3 pr-9 ring-soft transition-colors hover:border-steel active:cursor-grabbing"
     >
+      {/* The whole card opens the deal. The move button sits above that link. */}
       <Link
         href={`/portal/crm/deals/${d.id}`}
         draggable={false}
-        className="text-sm font-semibold text-ink [overflow-wrap:anywhere] hover:underline"
+        className="text-sm font-semibold text-ink outline-none [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-steel"
       >
         {d.title}
       </Link>
       <p className="mt-0.5 text-xs text-muted [overflow-wrap:anywhere]">
-        {d.company?.name}
-        {d.company && d.contact ? <br /> : null}
-        {d.contact ? (
-          <Link href={`/portal/crm/contacts/${d.contact.id}`} draggable={false} className="text-brand-700 hover:underline">
-            {contactName(d.contact)}
-          </Link>
-        ) : null}
-        {!d.company && !d.contact ? "No company yet" : null}
+        {[d.company?.name, d.contact ? contactName(d.contact) : null].filter(Boolean).join(", ") || "No company yet"}
       </p>
       <p className="mt-2 text-sm font-bold text-ink">
         {formatCurrency(Number(d.value))}
         <span className="font-normal text-muted">{PER[d.value_type] ?? ""}</span>
       </p>
-      {engagement ? (
-        <span className="mt-2 inline-flex rounded-xl bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
-          Engagement{engagement.rung ? `: ${RUNG_LABEL[engagement.rung]}` : ""}
-        </span>
-      ) : null}
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 border-t border-line/60 pt-1">
-        <button type="button" disabled={busy} onClick={onMove} aria-label={`Move to another stage: ${d.title}`} className={action}>
-          Move to
-        </button>
-        {engagement ? null : (
-          <button type="button" onClick={onEngage} aria-label={`Add engagement: ${d.title}`} className={action}>
-            Add engagement
-          </button>
-        )}
-      </div>
+      {engagement ? <p className="mt-1 text-xs font-medium text-steel">Engagement{engagement.rung ? `: ${RUNG_LABEL[engagement.rung]}` : " set up"}</p> : null}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onMove}
+        aria-label={`Move or set up ${d.title}`}
+        title="Move"
+        className="absolute right-1 top-1 z-[1] grid h-8 w-8 place-items-center rounded-lg text-caption hover:bg-brand-50 hover:text-ink focus-visible:outline-2 focus-visible:outline-steel disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11"
+      >
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" />
+        </svg>
+      </button>
     </article>
-  );
-}
-
-function NewDealModal({
-  open,
-  onClose,
-  stages,
-  contacts,
-  companies,
-}: {
-  open: boolean;
-  onClose: () => void;
-  stages: CrmStage[];
-  contacts: { id: string; first_name: string | null; last_name: string | null; email: string | null }[];
-  companies: Opt[];
-}) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState("");
-  const [form, setForm] = useState({
-    title: "",
-    value: "",
-    value_type: "one_time",
-    stage_id: stages[0]?.id ?? "",
-    contact_id: "",
-    company_id: "",
-    expected_close: "",
-  });
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
-
-  function submit() {
-    setError("");
-    start(async () => {
-      const res = await createDeal({
-        title: form.title,
-        value: Number(form.value) || 0,
-        value_type: form.value_type,
-        stage_id: form.stage_id || null,
-        contact_id: form.contact_id || null,
-        company_id: form.company_id || null,
-        expected_close: form.expected_close || null,
-      });
-      if (!res.ok) return setError(res.error);
-      setForm((f) => ({ ...f, title: "", value: "", contact_id: "", company_id: "", expected_close: "" }));
-      onClose();
-      router.refresh();
-    });
-  }
-
-  return (
-    <Modal open={open} onClose={onClose} title="New deal">
-      <div className="flex flex-col gap-3">
-        <Field label="Title">
-          <TextInput value={form.title} onChange={set("title")} placeholder="e.g. Acme Studio, fractional CFO" />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Value ($)">
-            <TextInput type="number" value={form.value} onChange={set("value")} />
-          </Field>
-          <Field label="Type">
-            <Select value={form.value_type} onChange={set("value_type")}>
-              <option value="one_time">One time</option>
-              <option value="monthly">Monthly</option>
-              <option value="annual">Annual</option>
-            </Select>
-          </Field>
-        </div>
-        <Field label="Stage">
-          <Select value={form.stage_id} onChange={set("stage_id")}>
-            {stages.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Contact">
-            <Select value={form.contact_id} onChange={set("contact_id")}>
-              <option value="">None</option>
-              {contacts.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {contactName(c)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Company">
-            <Select value={form.company_id} onChange={set("company_id")}>
-              <option value="">None</option>
-              {companies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </div>
-        <Field label="Expected close">
-          <TextInput type="date" value={form.expected_close} onChange={set("expected_close")} />
-        </Field>
-        <ErrorText>{error}</ErrorText>
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button onClick={submit} disabled={pending || !form.title.trim()}>
-            {pending ? "Saving…" : "Create deal"}
-          </Button>
-        </div>
-      </div>
-    </Modal>
   );
 }
 

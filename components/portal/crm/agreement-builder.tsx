@@ -208,7 +208,7 @@ function Builder(p: Props & { onSent: (r: SendAgreementResult) => void }) {
 
   return (
     <div className="mt-6" ref={root}>
-      <div className="sticky top-0 z-20 -mx-1 flex flex-wrap items-center gap-2 border-b border-line bg-cream px-1 py-2">
+      <div className="sticky top-(--bar) z-20 -mx-1 flex flex-wrap items-center gap-2 border-b border-line bg-cream px-1 py-2">
         <div role="tablist" aria-label="Agreement steps" className="flex flex-wrap gap-1">
           {tabs.map((t) => (
             <button
@@ -272,7 +272,7 @@ function Builder(p: Props & { onSent: (r: SendAgreementResult) => void }) {
         </div>
 
         <div className={`min-w-0 ${showPreview ? "" : "hidden xl:block"}`}>
-          <div className="xl:sticky xl:top-16">
+          <div className="xl:sticky xl:top-32">
             {docs.length > 1 ? (
               <div className="mb-2 flex gap-1">
                 {docs.map((d) => (

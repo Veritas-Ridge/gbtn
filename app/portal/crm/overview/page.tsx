@@ -3,14 +3,11 @@ import { requireStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { moneyText, type DealMoney } from "@/lib/crm/deal-money";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { LEAD_PERIODS, LeadSources } from "@/components/portal/crm/lead-sources";
 import { loadLeadReport } from "@/lib/crm/lead-report";
 import { getDashboard, getStages } from "@/lib/crm/service";
 import { getOpenEngagementRungCounts } from "@/lib/crm/engagements";
-import { relativeTime } from "@/lib/format";
 import {
-  contactName,
   LIFECYCLE_LABEL,
   OFFER_RUNGS,
   RUNG_LABEL,
@@ -40,7 +37,7 @@ function Stat({
 }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-5 ring-soft">
-      <p className="text-xs font-medium uppercase tracking-wide text-caption">{label}</p>
+      <p className="text-xs font-medium text-caption">{label}</p>
       <p className="mt-2 text-2xl font-bold tracking-tight text-ink">{value}</p>
       {sub ? <p className="mt-1 text-xs text-muted">{sub}</p> : null}
     </div>
@@ -86,20 +83,11 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
   return (
     <PortalShell wide>
       <PortalHeader
-        title="Overview"
-        subtitle="The firm pipeline (CRM): contacts, deals, outreach and follow-ups. Won deals become engagements."
-        actions={
-          <Link
-            href="/portal/crm/contacts"
-            className="btn btn-primary"
-          >
-            View contacts
-          </Link>
-        }
+        title="Sales"
+        subtitle="What's in the pipeline, and where leads come from"
       />
-      <CrmNav />
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MoneyStat label="Open pipeline" money={d.pipelineValue} sub={`${d.openDeals} open deal${d.openDeals === 1 ? "" : "s"}`} />
         <MoneyStat label="Weighted pipeline" money={d.weightedPipeline} sub="adjusted for the chance of closing" />
         <MoneyStat
@@ -107,12 +95,12 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
           money={d.wonValueThisMonth}
           sub={`${d.wonThisMonth} deal${d.wonThisMonth === 1 ? "" : "s"}`}
         />
-        <Stat label="Contacts" value={String(d.contactsTotal)} sub={`${d.msgsSent30d} messages sent · 30d`} />
+        <Stat label="Contacts" value={String(d.contactsTotal)} sub={`${d.msgsSent30d} messages sent in 30 days`} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
-          <h2 className="text-base font-bold text-ink">Acquire · open deals by stage</h2>
+          <h2 className="text-base font-bold text-ink">Open deals by stage</h2>
           {d.openDeals === 0 ? (
             <p className="mt-4 text-sm text-muted">No open deals yet.</p>
           ) : (
@@ -129,7 +117,7 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
         </div>
 
         <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
-          <h2 className="text-base font-bold text-ink">Engage · engagements by rung</h2>
+          <h2 className="text-base font-bold text-ink">Open engagements by rung</h2>
           {rungs === null ? (
             <p className="mt-4 text-sm text-muted">Engagement counts aren&apos;t available right now.</p>
           ) : rungs.total === 0 ? (
@@ -143,17 +131,16 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
             </ul>
           )}
           <p className="mt-4 text-xs text-caption">
-            Open engagements only; drafts excluded. A platform admin sets a client&apos;s rung from that client&apos;s
-            portal home, which edits their lead engagement.
+            Drafts are left out. An admin sets a client&apos;s rung from that client&apos;s
+            home page.
           </p>
         </div>
       </div>
 
       <LeadSources report={leadReport} period={period} />
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        {/* Pipeline by lifecycle */}
-        <div className="rounded-2xl border border-line bg-white p-6 ring-soft lg:col-span-2">
+      <div className="mt-4">
+        <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
           <h2 className="text-base font-bold text-ink">Contacts by stage</h2>
           <div className="mt-4 flex flex-col gap-2">
             {(Object.keys(LIFECYCLE_LABEL) as LifecycleStage[]).map((s) => {
@@ -163,60 +150,15 @@ export default async function CrmOverview({ searchParams }: { searchParams: Prom
                 <div key={s} className="flex items-center gap-3">
                   <span className="w-24 shrink-0 text-sm text-muted">{LIFECYCLE_LABEL[s]}</span>
                   <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-paper-soft">
-                    <div className="h-full rounded-full bg-gradient-brand" style={{ width: `${pct}%` }} />
+                    <div className="h-full rounded-full bg-steel" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="w-10 shrink-0 text-right text-sm font-semibold text-ink">{n}</span>
                 </div>
               );
             })}
           </div>
-          <p className="mt-4 text-xs text-caption">
-            {stages.length} pipeline stages configured for deals.
-          </p>
         </div>
 
-        {/* Tasks */}
-        <div className="rounded-2xl border border-line bg-white p-6 ring-soft">
-          <h2 className="text-base font-bold text-ink">Follow-ups</h2>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-paper-soft p-4">
-              <p className="text-2xl font-bold text-ink">{d.tasksOpen}</p>
-              <p className="text-xs text-muted">open tasks</p>
-            </div>
-            <div className="rounded-xl bg-paper-soft p-4">
-              <p className={`text-2xl font-bold ${d.tasksOverdue > 0 ? "text-brand-700" : "text-ink"}`}>
-                {d.tasksOverdue}
-              </p>
-              <p className="text-xs text-muted">overdue</p>
-            </div>
-          </div>
-          <Link href="/portal/crm/tasks" className="mt-4 inline-block text-sm font-medium text-brand-700 hover:underline">
-            Go to tasks →
-          </Link>
-        </div>
-      </div>
-
-      {/* Needs attention */}
-      <div className="mt-4 rounded-2xl border border-line bg-white ring-soft">
-        <div className="border-b border-line px-6 py-4">
-          <h2 className="text-base font-bold text-ink">Needs attention</h2>
-          <p className="mt-0.5 text-xs text-caption">Contacts with a follow-up now due or overdue.</p>
-        </div>
-        {d.needsAttention.length === 0 ? (
-          <p className="px-6 py-8 text-center text-sm text-muted">Nothing due. You&apos;re caught up.</p>
-        ) : (
-          <ul className="divide-y divide-line">
-            {d.needsAttention.map((c) => (
-              <li key={c.id} className="flex items-center justify-between px-6 py-3">
-                <Link href={`/portal/crm/contacts/${c.id}`} className="text-sm font-semibold text-ink hover:text-brand-700">
-                  {contactName(c)}
-                  {c.company?.name ? <span className="ml-2 font-normal text-caption">{c.company.name}</span> : null}
-                </Link>
-                <span className="text-xs text-brand-700">due {relativeTime(c.next_follow_up_at)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </PortalShell>
   );

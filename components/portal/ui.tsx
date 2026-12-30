@@ -10,14 +10,14 @@ export function PortalHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">{title}</h1>
+        <h1 className="text-[26px] font-bold leading-8 tracking-tight text-ink">{title}</h1>
         {subtitle ? (
-          <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
+          <p className="mt-1 text-sm text-muted">{subtitle}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }
@@ -36,7 +36,7 @@ export function PortalShell({
 }) {
   return (
     <div
-      className={`mx-auto w-full ${wide ? "max-w-none" : "max-w-[110rem]"} px-5 py-8 sm:px-8 sm:py-10 2xl:px-12`}
+      className={`mx-auto w-full ${wide ? "max-w-none" : "max-w-[110rem]"} px-4 py-6 sm:px-6 2xl:px-10`}
     >
       {children}
     </div>
@@ -53,7 +53,7 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-white px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
       {icon ? (
         <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-paper-soft text-muted">
           {icon}

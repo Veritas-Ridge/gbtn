@@ -83,7 +83,9 @@ export function Modal({
   useEffect(() => {
     if (!open) return;
     const before = document.activeElement as HTMLElement | null;
-    panel.current?.focus();
+    // Straight into the first field, so there's no extra click before typing.
+    const field = panel.current?.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea");
+    (field ?? panel.current)?.focus();
     return () => before?.focus();
   }, [open]);
 

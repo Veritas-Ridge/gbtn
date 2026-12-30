@@ -59,7 +59,7 @@ export function CasesList({
           {shown.map((c) => {
             const overdue = c.status !== "closed" && c.due_at && new Date(c.due_at) < new Date();
             return (
-              <li key={c.id} className="flex items-center gap-3 px-5 py-3.5">
+              <li key={c.id} className="flex items-center gap-3 px-5 py-3">
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm font-semibold ${c.status === "closed" ? "text-caption line-through" : "text-ink"}`}>
                     {c.title}
@@ -74,12 +74,12 @@ export function CasesList({
                   ) : null}
                 </div>
                 <Badge tone={c.status === "closed" ? "green" : c.status === "pending" ? "amber" : "blue"}>
-                  {c.status}
+                  <span className="capitalize">{c.status}</span>
                 </Badge>
-                {c.priority === "high" ? <Badge tone="red">high</Badge> : null}
+                {c.priority === "high" ? <Badge tone="red">High</Badge> : null}
                 {c.due_at ? (
-                  <span className={`shrink-0 text-xs ${overdue ? "font-semibold text-brand-700" : "text-caption"}`}>
-                    {relativeTime(c.due_at)}
+                  <span className={`shrink-0 text-xs ${overdue ? "font-semibold text-watch" : "text-caption"}`}>
+                    {overdue ? "Late, " : ""}{relativeTime(c.due_at)}
                   </span>
                 ) : null}
                 {c.status !== "closed" ? (

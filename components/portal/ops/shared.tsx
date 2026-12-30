@@ -23,7 +23,7 @@ export const STATUS_HELP: Record<LineStatus, string> = {
   GenPO: "PO generated, not sent",
   OnOrder: "On order with the supplier",
   Cut: "Cut / allocated from stock",
-  Del: "Delivered — ready to install",
+  Del: "Delivered, ready to install",
   Resvd: "Reserved stock",
 };
 
@@ -31,7 +31,7 @@ export function StatusBadge({ status }: { status: LineStatus }) {
   return (
     <span
       title={STATUS_HELP[status]}
-      className="font-label inline-flex rounded border px-1.5 py-px text-2xs font-semibold uppercase tracking-[0.08em]"
+      className="inline-flex rounded border px-1.5 py-px text-2xs font-semibold "
       style={{ color: STATUS_COLOR[status], borderColor: STATUS_COLOR[status] }}
     >
       {status}
@@ -62,7 +62,7 @@ export function Tile({
   }`;
   const inner = (
     <>
-      <span className="font-label text-2xs font-semibold uppercase tracking-[0.1em] text-muted">
+      <span className="text-2xs font-semibold text-muted">
         {label}
       </span>
       <span

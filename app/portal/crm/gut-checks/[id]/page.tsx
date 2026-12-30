@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { OperatingChart } from "@/components/portal/briefing/operating-chart";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { ReviewButtons, SetUpButton } from "@/components/portal/crm/gut-checks-client";
 import { Badge } from "@/components/portal/crm/ui";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
@@ -40,7 +39,6 @@ export default async function GutCheckPage({ params }: { params: Promise<{ id: s
         subtitle={`${s.name}. ${i.call_at ? `${i.call_status === "cancelled" ? "Call cancelled, was" : "Call"} ${callTime(i.call_at)}.` : "No call booked."}`}
         actions={<ReviewButtons id={i.id} canBuild={Boolean(i.client_id) && i.build_status !== "building"} built={Boolean(a)} reviewed={Boolean(i.reviewed_at)} />}
       />
-      <CrmNav />
 
       <div className="mt-6 space-y-6">
         <div className="flex flex-wrap items-center gap-3 text-sm">

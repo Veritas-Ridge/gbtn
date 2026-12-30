@@ -41,18 +41,18 @@ export function Integrations({
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-ink">Anthropic (AI CFO briefing)</span>
           {anthropic.configured ? (
-            <span className="rounded bg-brand-50 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-brand-700">
+            <span className="rounded bg-brand-50 px-1.5 py-0.5 text-2xs font-semibold text-brand-700">
               Connected · ····{anthropic.hint}
             </span>
           ) : (
-            <span className="rounded bg-stone-100 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-stone-600">
+            <span className="rounded bg-stone-100 px-1.5 py-0.5 text-2xs font-semibold text-stone-600">
               Not connected
             </span>
           )}
         </div>
         <p className="mt-1 text-sm text-muted">
           One key powers the AI summary on every client&apos;s CFO Briefing. The key is encrypted in the vault and
-          never shown again — paste a new one to rotate it.
+          never shown again, paste a new one to rotate it.
         </p>
 
         <form action={action} className="mt-3 flex flex-wrap items-center gap-2">
@@ -116,11 +116,11 @@ function RazzleCard({ info }: { info: KeyInfo }) {
       <div className="flex items-center gap-2">
         <span className="text-sm font-semibold text-ink">Razzle (Floor Daddy orders and levers)</span>
         {info.configured ? (
-          <span className="rounded bg-brand-50 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-brand-700">
+          <span className="rounded bg-brand-50 px-1.5 py-0.5 text-2xs font-semibold text-brand-700">
             Key saved · ····{info.hint}
           </span>
         ) : (
-          <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-muted">
+          <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold text-muted">
             No key yet
           </span>
         )}
@@ -186,7 +186,7 @@ function JobberCard({ info }: { info: KeyInfo & { callback: string } }) {
     <div className="mt-4 rounded-xl border border-line p-4">
       <div className="flex items-center gap-2">
         <span className="text-sm font-semibold text-ink">Jobber (field service clients)</span>
-        <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-muted">
+        <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold text-muted">
           {info.configured ? "App saved" : "No app yet"}
         </span>
       </div>
@@ -216,7 +216,7 @@ function CrmCard({ info }: { info: KeyInfo & { callback: string; webhook: string
     <div className="mt-4 rounded-xl border border-line p-4">
       <div className="flex items-center gap-2">
         <span className="text-sm font-semibold text-ink">HighLevel (whitelabel Marketplace app)</span>
-        <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-muted">
+        <span className="rounded bg-paper-tint px-1.5 py-0.5 text-2xs font-semibold text-muted">
           {saved ? "App saved" : "No app yet"}
         </span>
       </div>

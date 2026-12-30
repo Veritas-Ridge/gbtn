@@ -2,18 +2,14 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button, ErrorText, Field, Modal, Select, TextArea, TextInput } from "./ui";
-import { createContact } from "@/lib/crm/actions";
+import { Button, ErrorText, Modal, Select, TextArea, TextInput } from "./ui";
 import { importContacts } from "@/lib/crm/import-actions";
-import { LIFECYCLE_STAGES, LIFECYCLE_LABEL, type LifecycleStage } from "@/lib/crm/types";
+import { LIFECYCLE_STAGES, LIFECYCLE_LABEL } from "@/lib/crm/types";
 
-type Company = { id: string; name: string };
-
-export function ContactsToolbar({ companies }: { companies: Company[] }) {
+export function ContactsToolbar() {
   const router = useRouter();
   const params = useSearchParams();
   const [search, setSearch] = useState(params.get("q") ?? "");
-  const [showNew, setShowNew] = useState(false);
   const [showImport, setShowImport] = useState(false);
 
   function applyFilters(next: Record<string, string>) {
@@ -26,7 +22,7 @@ export function ContactsToolbar({ companies }: { companies: Company[] }) {
   }
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-2">
+    <div className="mt-5 flex flex-wrap items-center gap-2">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -43,7 +39,7 @@ export function ContactsToolbar({ companies }: { companies: Company[] }) {
       <Select aria-label="Stage"
         value={params.get("stage") ?? ""}
         onChange={(e) => applyFilters({ stage: e.target.value })}
-        className="w-auto"
+        className="!w-auto"
       >
         <option value="">All stages</option>
         {LIFECYCLE_STAGES.map((s) => (
@@ -55,104 +51,9 @@ export function ContactsToolbar({ companies }: { companies: Company[] }) {
       <Button variant="secondary" onClick={() => setShowImport(true)}>
         Import CSV
       </Button>
-      <Button onClick={() => setShowNew(true)}>+ New contact</Button>
 
-      <NewContactModal open={showNew} onClose={() => setShowNew(false)} companies={companies} />
       <ImportModal open={showImport} onClose={() => setShowImport(false)} />
     </div>
-  );
-}
-
-function NewContactModal({
-  open,
-  onClose,
-  companies,
-}: {
-  open: boolean;
-  onClose: () => void;
-  companies: Company[];
-}) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState("");
-  const [form, setForm] = useState({
-    first_name: "",
-    last_name: "",
-    email: "",
-    phone: "",
-    title: "",
-    company_id: "",
-    lifecycle_stage: "lead" as LifecycleStage,
-  });
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
-
-  function submit() {
-    setError("");
-    start(async () => {
-      const res = await createContact({
-        ...form,
-        company_id: form.company_id || null,
-      });
-      if (!res.ok) return setError(res.error);
-      onClose();
-      if (res.data?.id) router.push(`/portal/crm/contacts/${res.data.id}`);
-      else router.refresh();
-    });
-  }
-
-  return (
-    <Modal open={open} onClose={onClose} title="New contact">
-      <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="First name">
-            <TextInput value={form.first_name} onChange={set("first_name")} />
-          </Field>
-          <Field label="Last name">
-            <TextInput value={form.last_name} onChange={set("last_name")} />
-          </Field>
-        </div>
-        <Field label="Email">
-          <TextInput type="email" value={form.email} onChange={set("email")} />
-        </Field>
-        <Field label="Phone">
-          <TextInput value={form.phone} onChange={set("phone")} placeholder="+1 480 555 1234" />
-        </Field>
-        <Field label="Title">
-          <TextInput value={form.title} onChange={set("title")} />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Company">
-            <Select value={form.company_id} onChange={set("company_id")}>
-              <option value="">—</option>
-              {companies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Stage">
-            <Select value={form.lifecycle_stage} onChange={set("lifecycle_stage")}>
-              {LIFECYCLE_STAGES.map((s) => (
-                <option key={s} value={s}>
-                  {LIFECYCLE_LABEL[s]}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </div>
-        <ErrorText>{error}</ErrorText>
-        <div className="mt-1 flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button onClick={submit} disabled={pending}>
-            {pending ? "Saving…" : "Create contact"}
-          </Button>
-        </div>
-      </div>
-    </Modal>
   );
 }
 

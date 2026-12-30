@@ -96,7 +96,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
         <Tile
           label="Slowest 10%"
           value={`${m2i.p90}d`}
-          sub="p90 — the tail customers remember"
+          sub="p90: the tail customers remember"
           onClick={() =>
             openJobs(
               "Slowest 10%",
@@ -118,7 +118,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
         <Tile
           label={`Over ${OUTLIER_DAYS} days`}
           value={report.outliers.length}
-          sub={report.outliers.length ? "jobs — the exception list" : "none"}
+          sub={report.outliers.length ? "jobs on the exception list" : "none"}
           flag={report.outliers.length > 0}
           onClick={
             report.outliers.length
@@ -142,7 +142,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
               ? () =>
                   openJobs(
                     "Longest wait",
-                    `${report.jobs[0].invoiceNum} — ${m2i.max} days, measure → install.`,
+                    `${report.jobs[0].invoiceNum}: ${m2i.max} days, measure → install.`,
                     "longest",
                     report.jobs.slice(0, 1)
                   )
@@ -157,7 +157,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
           <span className="font-semibold text-ink">The sale isn&apos;t where the time goes.</span>{" "}
           {Math.round(report.sameDaySellPct)}% of jobs are sold the same day as the measure
           {report.measureToOrder ? ` (median ${report.measureToOrder.median} days)` : ""}, so nearly all of
-          the <span className="font-semibold text-ink">{m2i.median}-day</span> median wait is fulfilment —
+          the <span className="font-semibold text-ink">{m2i.median}-day</span> median wait is fulfilment,
           ordering material, receiving it, and getting a crew on site. Cutting the wait means cutting{" "}
           {report.orderToInstall ? `the ${report.orderToInstall.median}-day order → install leg` : "fulfilment"}
           , not the sales process.
@@ -166,7 +166,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
 
       {/* Distribution */}
       <div className="rounded-lg border border-line bg-white p-4">
-        <h3 className="font-label text-2xs font-semibold uppercase tracking-[0.1em] text-muted">
+        <h3 className="text-2xs font-semibold text-muted">
           How long customers wait
         </h3>
         <div className="mt-3 h-[220px] w-full">
@@ -191,11 +191,11 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                 );
               }}
             >
-              <CartesianGrid stroke="#e7e0d3" strokeDasharray="2 4" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#5a606b" }} stroke="#e7e0d3" />
-              <YAxis tick={{ fontSize: 12, fill: "#5a606b" }} stroke="#e7e0d3" width={34} />
+              <CartesianGrid stroke="var(--color-line)" strokeDasharray="2 4" vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 12, fill: "var(--color-muted)" }} stroke="var(--color-line)" />
+              <YAxis tick={{ fontSize: 12, fill: "var(--color-muted)" }} stroke="var(--color-line)" width={34} />
               <Tooltip
-                cursor={{ fill: "#fbf8f2" }}
+                cursor={{ fill: "var(--color-paper-soft)" }}
                 content={({ active, payload }) =>
                   active && payload?.length ? (
                     <div className="rounded-md border border-line bg-white px-3 py-2 text-xs shadow-lg">
@@ -224,7 +224,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
 
       {/* Trend */}
       <div className="rounded-lg border border-line bg-white p-4">
-        <h3 className="font-label text-2xs font-semibold uppercase tracking-[0.1em] text-muted">
+        <h3 className="text-2xs font-semibold text-muted">
           Is it getting faster?
         </h3>
         <div className="mt-3 h-[240px] w-full">
@@ -244,20 +244,20 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                 );
               }}
             >
-              <CartesianGrid stroke="#e7e0d3" strokeDasharray="2 4" vertical={false} />
+              <CartesianGrid stroke="var(--color-line)" strokeDasharray="2 4" vertical={false} />
               <XAxis
                 dataKey="month"
                 tickFormatter={(m: string) => fmtMonth(`${m}-01`)}
-                tick={{ fontSize: 12, fill: "#5a606b" }}
-                stroke="#e7e0d3"
+                tick={{ fontSize: 12, fill: "var(--color-muted)" }}
+                stroke="var(--color-line)"
                 minTickGap={12}
               />
               {/* Days and job counts are different units — they cannot share a
                   scale, or a 140-job month renders as a 140-day bar. */}
               <YAxis
                 yAxisId="days"
-                tick={{ fontSize: 12, fill: "#5a606b" }}
-                stroke="#e7e0d3"
+                tick={{ fontSize: 12, fill: "var(--color-muted)" }}
+                stroke="var(--color-line)"
                 width={34}
                 tickFormatter={(v: number) => `${v}d`}
               />
@@ -265,11 +265,11 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                 yAxisId="count"
                 orientation="right"
                 tick={{ fontSize: 12, fill: "var(--color-caption)" }}
-                stroke="#e7e0d3"
+                stroke="var(--color-line)"
                 width={28}
               />
               <Tooltip
-                cursor={{ fill: "#fbf8f2" }}
+                cursor={{ fill: "var(--color-paper-soft)" }}
                 content={({ active, payload }) =>
                   active && payload?.length ? (
                     <div className="rounded-md border border-line bg-white px-3 py-2 text-xs shadow-lg">
@@ -300,7 +300,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                 strokeDasharray="4 4"
                 strokeOpacity={0.5}
               />
-              <Bar yAxisId="count" dataKey="n" fill="#e7e0d3" radius={[2, 2, 0, 0]} maxBarSize={22} />
+              <Bar yAxisId="count" dataKey="n" fill="var(--color-line)" radius={[2, 2, 0, 0]} maxBarSize={22} />
               <Line
                 yAxisId="days"
                 type="monotone"
@@ -323,14 +323,14 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
         </div>
         <p className="mt-1 text-2xs text-caption">
           By install month, completed jobs only. Navy is the median wait, amber the slowest 10% (both on
-          the left axis, in days); grey bars are the job count on the right axis — thin months swing hard
+          the left axis, in days); grey bars are the job count on the right axis. Thin months swing hard
           on few jobs. Dashed blue is the all-time median of {companyMedian}d.
         </p>
       </div>
 
       {/* By rep */}
       <div>
-        <h3 className="font-label mb-2 flex items-center gap-2 text-2xs font-semibold uppercase tracking-[0.1em] text-muted">
+        <h3 className="mb-2 flex items-center gap-2 text-2xs font-semibold text-muted">
           By salesperson
           <span className="ml-auto">
             <ExportButton
@@ -358,7 +358,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                 {["Salesperson", "Jobs", "Median", "Slowest 10%", "Longest", "vs company"].map((h, i) => (
                   <th
                     key={h}
-                    className={`font-label px-3 py-2 text-2xs font-semibold uppercase tracking-[0.08em] text-muted ${
+                    className={`px-3 py-2 text-2xs font-semibold text-muted ${
                       i === 0 ? "text-left" : "text-right"
                     }`}
                   >
@@ -389,8 +389,8 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                       {r.salesperson}
                       {thin ? (
                         <span
-                          title={`Only ${r.jobs} jobs — too few to rank.`}
-                          className="font-label ml-1.5 rounded-sm border border-line px-1 text-2xs uppercase text-caption"
+                          title={`Only ${r.jobs} jobs, too few to rank.`}
+                          className="ml-1.5 rounded-sm border border-line px-1 text-2xs text-caption"
                         >
                           thin
                         </span>
@@ -425,7 +425,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
         </div>
         <p className="mt-1.5 text-2xs text-caption">
           Ranked by median. Reps under {MIN_JOBS_FOR_RANK} jobs are marked{" "}
-          <span className="font-medium text-ink">thin</span> and not compared — a median off three jobs
+          <span className="font-medium text-ink">thin</span> and not compared. A median off three jobs
           isn&apos;t a signal.
         </p>
       </div>
@@ -433,7 +433,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
       {/* Outliers */}
       {report.outliers.length > 0 ? (
         <div>
-          <h3 className="font-label mb-2 flex items-center gap-2 text-2xs font-semibold uppercase tracking-[0.1em] text-muted">
+          <h3 className="mb-2 flex items-center gap-2 text-2xs font-semibold text-muted">
             Waited over {OUTLIER_DAYS} days
             <span className="rounded-sm border border-loss px-1 text-2xs text-loss">
               {report.outliers.length}
@@ -457,7 +457,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
                   {["CG", "Customer", "City", "Rep", "Measured", "Installed", "Waited", "Value"].map((h, i) => (
                     <th
                       key={h}
-                      className={`font-label px-3 py-2 text-2xs font-semibold uppercase tracking-[0.08em] text-muted ${
+                      className={`px-3 py-2 text-2xs font-semibold text-muted ${
                         i > 5 ? "text-right" : "text-left"
                       }`}
                     >
@@ -490,7 +490,7 @@ export function SpeedToInstall({ report, asOf }: { report: CycleReport; asOf: st
           </div>
           {report.outliers.length > 40 ? (
             <p className="mt-1.5 text-2xs text-caption">
-              Showing the 40 longest of {report.outliers.length} — the drawer and CSV carry all of them.
+              Showing the 40 longest of {report.outliers.length}. The drawer and CSV carry all of them.
             </p>
           ) : null}
         </div>

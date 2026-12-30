@@ -7,6 +7,7 @@ import { loadFinancialItems } from "@/lib/financials/source";
 import { PILLARS } from "@/lib/gut-check";
 import { about, buildReport, usd } from "@/lib/gut-check-report/model";
 import { getPublished } from "@/lib/gut-check-report/service";
+import { clientFeatures } from "@/lib/portal/features";
 
 /**
  * Vantage, the client's side of it. (Connections and account mapping live at
@@ -29,7 +30,10 @@ export default async function VantageHomePage({ searchParams }: { searchParams: 
   const session = await requireCapability(client.id, "financials");
   const q = `?client=${client.id}`;
 
-  const published = await getPublished(client.id);
+  const [published, features] = await Promise.all([getPublished(client.id), clientFeatures([client.id])]);
+  // A client never gets sent to a page that only says "not ready yet". Staff do,
+  // since that's where they set it up. If this didn't load, every link shows.
+  const has = (f: "pillars" | "cash") => session.isAdmin || !features || Boolean(features[client.id]?.includes(f));
   const report = published ? buildReport(published.inputs) : null;
   // The books are only the fallback, so don't read them when there's a report.
   const src = report ? null : await loadFinancialItems(await createClient(), client.id);
@@ -66,7 +70,7 @@ export default async function VantageHomePage({ searchParams }: { searchParams: 
         ? { title: "Your Gut Check is ready", body: "What happens between your pillars, and what to ask next.", href: gutCheck, action: "See your Gut Check" }
         : session.isAdmin
           ? { title: "Prepare their Gut Check", body: "Check the numbers, then publish. This page leads with it once you do. Only GBTN sees this note.", href: gutCheck, action: "Open the Gut Check" }
-          : { title: "Your Gut Check is on its way", body: "GBTN is going over your numbers. It shows up here when it's ready.", href: `/portal/pillars${q}`, action: "See your Four Pillars" };
+          : { title: "Your Gut Check is on its way", body: "GBTN is going over your numbers. It shows up here when it's ready.", ...(has("pillars") ? { href: `/portal/pillars${q}`, action: "See your Four Pillars" } : { href: `/portal/briefing${q}`, action: "Read your CFO Briefing" }) };
 
   return (
     <PortalShell>
@@ -77,8 +81,8 @@ export default async function VantageHomePage({ searchParams }: { searchParams: 
         pillars={pillars}
         next={next}
         links={[
-          { href: `/portal/pillars${q}`, name: "Four Pillars", body: "What each one costs, month by month" },
-          { href: `/portal/cash-forecast${q}`, name: "Cash forecast", body: "The next 13 weeks" },
+          ...(has("pillars") ? [{ href: `/portal/pillars${q}`, name: "Four Pillars", body: "What each one costs, month by month" }] : []),
+          ...(has("cash") ? [{ href: `/portal/cash-forecast${q}`, name: "Cash forecast", body: "The next 13 weeks" }] : []),
           { href: `/portal/briefing${q}`, name: "CFO Briefing", body: "What the numbers say this month" },
         ]}
       />

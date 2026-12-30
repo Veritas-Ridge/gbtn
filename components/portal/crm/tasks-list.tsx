@@ -47,12 +47,12 @@ export function TasksList({ tasks }: { tasks: CrmTaskJoined[] }) {
           {shown.map((t) => {
             const overdue = t.status === "open" && t.due_at && new Date(t.due_at) < new Date();
             return (
-              <li key={t.id} className="flex items-center gap-3 px-5 py-3.5">
+              <li key={t.id} className="flex items-center gap-3 px-5 py-3">
                 <input aria-label={`Mark done: ${t.title}`}
                   type="checkbox"
                   checked={t.status === "done"}
                   onChange={(e) => toggle(t.id, e.target.checked)}
-                  className="h-4 w-4"
+                  className="h-5 w-5 accent-brand-700"
                 />
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm font-semibold ${t.status === "done" ? "text-caption line-through" : "text-ink"}`}>
@@ -67,10 +67,10 @@ export function TasksList({ tasks }: { tasks: CrmTaskJoined[] }) {
                     </Link>
                   ) : null}
                 </div>
-                {t.priority === "high" ? <Badge tone="red">high</Badge> : null}
+                {t.priority === "high" ? <Badge tone="red">High</Badge> : null}
                 {t.due_at ? (
-                  <span className={`shrink-0 text-xs ${overdue ? "font-semibold text-brand-700" : "text-caption"}`}>
-                    {relativeTime(t.due_at)}
+                  <span className={`shrink-0 text-xs ${overdue ? "font-semibold text-watch" : "text-caption"}`}>
+                    {overdue ? "Late, " : ""}{relativeTime(t.due_at)}
                   </span>
                 ) : null}
               </li>

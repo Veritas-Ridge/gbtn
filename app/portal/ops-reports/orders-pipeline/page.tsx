@@ -144,12 +144,12 @@ export default async function OrdersPipelinePage({
       <div className="mt-6 max-w-[74ch] space-y-2 text-2xs leading-relaxed text-caption">
         <p>
           <span className="font-semibold text-muted">Two clocks, one chart.</span> A line is counted in{" "}
-          <em>Ordered</em> on its order date and in <em>Installing</em> on its install date — so the same
+          <em>Ordered</em> on its order date and in <em>Installing</em> on its install date, so the same
           line appears in both series, weeks apart. That gap is the planning window.
         </p>
         <p>
           <span className="font-semibold text-muted">Date range applies to one clock at a time.</span>{" "}
-          <em>Either</em> keeps any line touching the window. <em>Ordered</em> gives a cohort — what was
+          <em>Either</em> keeps any line touching the window. <em>Ordered</em> gives a cohort: what was
           sold in the window and when it installs, so the install line can run past the end date.{" "}
           <em>Installing</em> is the reverse: the crew load in the window and when that work was sold.
           The snapshot date ({fmtDate(asOf)}) never moves with the filter, so &ldquo;scheduled

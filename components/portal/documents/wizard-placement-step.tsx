@@ -109,7 +109,7 @@ export function placementWarnings(fields: readonly DraftField[], recipients: rea
   const nameOf = (key: string) => recipients.find((r) => r.key === key)?.name || "a signer";
 
   for (const key of new Set(fields.filter((f) => f.warn === "fallback").map((f) => f.recipientKey))) {
-    out.push(`No signature line found for ${nameOf(key)} — check the placement.`);
+    out.push(`No signature line found for ${nameOf(key)}, check the placement.`);
   }
   const toCheck = fields.filter((f) => f.warn === "check_detected").length;
   if (toCheck > 0) {

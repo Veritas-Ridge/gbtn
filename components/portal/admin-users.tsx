@@ -87,12 +87,12 @@ function UserRow({
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold text-ink">{user.name || user.email}</p>
             {isAdmin ? (
-              <span className="rounded-full bg-navy-2/10 px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-navy-2">
+              <span className="rounded-full bg-navy-2/10 px-2 py-0.5 text-2xs font-semibold text-navy-2">
                 Admin
               </span>
             ) : null}
             {isSelf ? (
-              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-caption">
+              <span className="rounded-full bg-paper-soft px-2 py-0.5 text-2xs font-semibold text-caption">
                 You
               </span>
             ) : null}
@@ -255,7 +255,7 @@ function UserRow({
                   >
                     {CLIENT_ROLES.map((r) => (
                       <option key={r} value={r}>
-                        {ROLE_LABEL[r]} — {ROLE_BLURB[r]}
+                        {ROLE_LABEL[r]}: {ROLE_BLURB[r]}
                       </option>
                     ))}
                   </select>

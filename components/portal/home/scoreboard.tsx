@@ -4,13 +4,14 @@ import { BENCHMARKS, type Finding } from "@/lib/financials/analysis";
 import type { Scoreboard, Tone } from "@/lib/financials/scoreboard";
 import { Chip } from "@/components/portal/score-tiles";
 import type { Cadence } from "@/lib/engagements/portal-model";
+import { WaitingList } from "./waiting-list";
 
 // The portal home scoreboard: one number against target, four supporting
 // numbers, then what to fix, what we need from the client, and what they're
 // getting from us. Server components only. The page gates every financial
 // prop before it reaches here.
 
-const CARD = "rounded-2xl border border-line bg-white p-5 ring-soft sm:p-6";
+const CARD = "rounded-2xl border border-line bg-white p-5 ring-soft";
 const LINK = "inline-flex min-h-8 items-center text-sm font-semibold text-steel hover:underline";
 const ROW = "flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line py-2.5";
 
@@ -50,7 +51,7 @@ function MarginChart({ chart }: { chart: NonNullable<Scoreboard["chart"]> }) {
         </ul>
       </figcaption>
       <div aria-hidden="true">
-        <div className="relative flex h-44 gap-1 sm:h-56 sm:gap-2">
+        <div className="relative flex h-32 gap-1.5 sm:h-40 sm:gap-2.5">
           {chart.bars.map((b, i) => {
             const below = b.value !== null && b.value < 0;
             const printed = b.value !== null && (i === 0 || i === last || b.clipped);
@@ -83,7 +84,7 @@ function MarginChart({ chart }: { chart: NonNullable<Scoreboard["chart"]> }) {
           ) : null}
           <div className="absolute inset-x-0 border-t-2 border-dashed border-white" style={{ bottom: `${chart.targetAt}%` }} />
         </div>
-        <div className="mt-2 flex gap-1 sm:gap-2">
+        <div className="mt-2 flex gap-1.5 sm:gap-2.5">
           {chart.bars.map((b) => (
             <span key={b.label} className="min-w-0 flex-1 text-center text-2xs text-brand-100 sm:text-[13px]">
               {b.short}
@@ -113,24 +114,24 @@ export function MarginHero({ board, driversHref }: { board: Scoreboard; driversH
   return (
     <section
       aria-labelledby="home-margin"
-      className={`grid items-center gap-8 rounded-3xl bg-navy p-6 sm:p-9 ${chart ? "lg:grid-cols-[2fr_3fr] lg:gap-12" : ""}`}
+      className={`grid h-full items-center gap-6 rounded-2xl bg-navy p-5 sm:p-7 ${chart ? "md:grid-cols-[2fr_3fr] md:gap-10" : ""}`}
     >
       <div className="min-w-0">
-        <h2 id="home-margin" className="text-lg font-semibold text-white">
+        <h2 id="home-margin" className="text-base font-semibold text-brand-100">
           EBITDA margin
         </h2>
         <p
-          className={`mt-2 font-bold tracking-tight text-white ${
-            words ? "text-4xl" : "text-7xl leading-none sm:text-8xl sm:leading-none"
+          className={`mt-1.5 font-bold tracking-tight text-white ${
+            words ? "text-3xl" : "text-6xl leading-none"
           }`}
         >
           {margin.value}
         </p>
-        <p className={`mt-3 text-[17px] font-semibold ${ON_NAVY[margin.tone]}`}>{margin.headline}</p>
-        <p className="mt-1.5 max-w-md text-base text-brand-100">{margin.detail}</p>
+        <p className={`mt-3 text-base font-semibold ${ON_NAVY[margin.tone]}`}>{margin.headline}</p>
+        <p className="mt-1 max-w-md text-sm text-brand-100">{margin.detail}</p>
         <Link
           href={driversHref}
-          className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-profit px-5 text-base font-semibold text-white transition-colors hover:bg-profit-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-profit px-4 text-sm font-semibold text-white transition-colors hover:bg-profit-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           See what&apos;s driving it
         </Link>
@@ -143,7 +144,7 @@ export function MarginHero({ board, driversHref }: { board: Scoreboard; driversH
 function ListCard({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className={CARD}>
-      <h2 id={id} className="pb-3 text-xl font-bold text-ink">
+      <h2 id={id} className="pb-3 text-base font-bold text-ink">
         {title}
       </h2>
       {children}
@@ -152,7 +153,7 @@ function ListCard({ id, title, children }: { id: string; title: string; children
 }
 
 const Quiet = ({ children }: { children: ReactNode }) => (
-  <p className="border-t border-line py-3.5 text-[15px] text-muted">{children}</p>
+  <p className="border-t border-line py-3 text-sm text-muted">{children}</p>
 );
 
 export function FixFirstCard({
@@ -176,18 +177,18 @@ export function FixFirstCard({
       ) : (
         <ul>
           {findings.map((f, i) => (
-            <li key={f.id} className="border-t border-line py-3.5">
-              <p className="text-[17px] font-bold text-ink">{f.title}</p>
-              <p className={`mt-1 text-[15px] font-semibold ${FOCUS_TEXT[f.severity]}`}>
+            <li key={f.id} className="border-t border-line py-3">
+              <p className="text-[15px] font-semibold text-ink">{f.title}</p>
+              <p className={`mt-0.5 text-sm font-medium ${FOCUS_TEXT[f.severity]}`}>
                 {f.current}. Target: {f.target}
               </p>
-              {i === 0 ? <p className="mt-1 text-[15px] text-muted">{f.body}</p> : null}
+              {i === 0 ? <p className="mt-1 text-sm text-muted">{f.body}</p> : null}
             </li>
           ))}
         </ul>
       )}
       <Link href={href} className={LINK}>
-        See all focus areas
+        See the full list
       </Link>
     </ListCard>
   );
@@ -211,7 +212,7 @@ export function WaitingCard({
 }) {
   const o = cadence.onboarding;
   const open = o?.openClient ?? 0;
-  const who = isStaff ? "Waiting on client" : "Waiting on you";
+  const who = isStaff ? "Waiting on client" : "What we need from you";
   return (
     <ListCard id="home-waiting" title={open > 0 ? `${who}: ${open}` : who}>
       {failed ? (
@@ -222,17 +223,17 @@ export function WaitingCard({
         <Quiet>Your finance lead can see the full request list.</Quiet>
       ) : (
         <>
-          <ul>
+          {isStaff ? <ul>
             {o.top.map((t) => (
               <li key={t.id} className={ROW}>
-                <span className="min-w-0 text-base text-paper-ink">{t.item}</span>
+                <span className="min-w-0 text-[15px] font-medium text-ink">{t.item}</span>
                 {t.category ? <span className="text-sm text-caption">{t.category}</span> : null}
               </li>
             ))}
-          </ul>
+          </ul> : <WaitingList items={o.top} />}
           <div className="flex flex-wrap gap-x-5 border-t border-line pt-2">
             <Link href={listHref} className={LINK}>
-              {isStaff ? "See the full list" : o.more > 0 ? `See all ${open} and mark them done` : "Mark items done"}
+              {o.more > 0 ? `See all ${open}` : "See the full list"}
             </Link>
             {documentsHref ? (
               <Link href={documentsHref} className={LINK}>
@@ -265,7 +266,7 @@ export function ComingCard({ cadence, isStaff }: { cadence: Cadence; isStaff: bo
         <ul>
           {deliverables.map((d) => (
             <li key={d.id} className={ROW}>
-              <span className="min-w-0 text-base text-paper-ink">{d.name}</span>
+              <span className="min-w-0 text-[15px] font-medium text-ink">{d.name}</span>
               {d.dueLabel ? <Chip tone={d.overdue ? "bad" : "plain"}>{d.dueLabel}</Chip> : null}
             </li>
           ))}
@@ -281,9 +282,6 @@ export function ComingCard({ cadence, isStaff }: { cadence: Cadence; isStaff: bo
             .join(", ")}
         </p>
       ) : null}
-      <a href="#plan" className={LINK}>
-        See the plan
-      </a>
     </ListCard>
   );
 }

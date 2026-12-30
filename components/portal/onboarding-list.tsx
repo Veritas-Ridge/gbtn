@@ -62,7 +62,7 @@ function ClientRow({ i, canMark }: { i: OnboardingView; canMark: boolean }) {
         <span className={`min-w-0 flex-1 text-sm ${done ? "text-muted line-through" : "text-ink"}`}>{i.item}</span>
         <span className="flex shrink-0 flex-col items-end gap-1 text-xs">
           {i.owner === "gbtn" ? <Badge tone={done ? "green" : "blue"}>{done ? "Done" : "GBTN is on it"}</Badge> : i.status === "waived" ? <Badge>Not needed</Badge> : null}
-          {!done && i.dueLabel ? <span className={i.late ? "font-semibold text-loss" : "text-muted"}>{i.dueLabel}</span> : null}
+          {!done && i.dueLabel ? <span className={i.late ? "font-semibold text-loss" : "text-muted"}>{i.late ? `Late, ${i.dueLabel.replace("Due", "due")}` : i.dueLabel}</span> : null}
         </span>
       </label>
       {error ? <div className="mt-2"><ErrorText>{error}</ErrorText></div> : null}
@@ -124,9 +124,10 @@ function StaffRow({ i }: { i: OnboardingView }) {
   const { pending, error, run } = useRun();
   const [sure, setSure] = useState(false);
   return (
-    <li className={`px-5 py-3 ${pending ? "opacity-50" : ""}`}>
-      <p className={`text-sm ${i.status === "requested" ? "text-ink" : "text-muted line-through"}`}>{i.item}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+    <li className={`px-5 py-2 ${pending ? "opacity-50" : ""}`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className={`min-w-40 flex-1 text-sm ${i.status === "requested" ? "text-ink" : "text-muted line-through"}`}>{i.item}</p>
+      <div className="flex flex-wrap items-center gap-2">
         <Select aria-label="Status" className="!w-auto !py-1 !text-xs" disabled={pending} value={i.status}
           onChange={(e) => { const status = e.target.value as OnboardingView["status"]; run(() => setOnboardingItem(i.id, { status })); }}>
           <option value="requested">Open</option><option value="received">Done</option><option value="waived">Not needed</option>
@@ -138,7 +139,8 @@ function StaffRow({ i }: { i: OnboardingView }) {
         <TextInput key={i.dueOn ?? ""} aria-label="Due" type="date" className="!w-auto !py-1 !text-xs" disabled={pending} defaultValue={i.dueOn ?? ""}
           onBlur={(e) => { const v = e.target.value || null; if (v !== i.dueOn) run(() => setOnboardingItem(i.id, { due_on: v })); }} />
         {i.late && i.status === "requested" ? <Badge tone="red">Late</Badge> : null}
-        <Button size="sm" variant="ghost" className="ml-auto" disabled={pending} onClick={() => (sure ? run(() => deleteOnboardingItem(i.id)) : setSure(true))}>{sure ? "Yes, remove" : "Remove"}</Button>
+        <Button size="sm" variant="ghost" disabled={pending} onClick={() => (sure ? run(() => deleteOnboardingItem(i.id)) : setSure(true))}>{sure ? "Yes, remove" : "Remove"}</Button>
+      </div>
       </div>
       {error ? <div className="mt-2"><ErrorText>{error}</ErrorText></div> : null}
     </li>

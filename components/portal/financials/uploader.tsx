@@ -222,7 +222,7 @@ export function FinancialUploader({ clientId }: { clientId: string }) {
 
           <div className="mt-4 max-h-[28rem] overflow-auto rounded-xl border border-line">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-paper-soft text-xs uppercase tracking-wide text-caption">
+              <thead className="sticky top-0 bg-paper-soft text-xs text-caption">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">Line item</th>
                   <th className="px-4 py-2.5 text-right font-medium">Amount</th>

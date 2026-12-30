@@ -2,72 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button, ErrorText, Field, Modal, TextArea, TextInput } from "./ui";
+import { Button, ErrorText, Field, TextArea, TextInput } from "./ui";
 import { setCompanyArchived } from "@/lib/crm/lead-actions";
-import { createCompany, updateCompany } from "@/lib/crm/actions";
-
-export function NewCompanyButton() {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [pending, start] = useTransition();
-  const [error, setError] = useState("");
-  const [form, setForm] = useState({ name: "", domain: "", website: "", phone: "", industry: "", notes: "" });
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
-
-  function submit() {
-    setError("");
-    start(async () => {
-      const res = await createCompany(form);
-      if (!res.ok) return setError(res.error);
-      setOpen(false);
-      setForm({ name: "", domain: "", website: "", phone: "", industry: "", notes: "" });
-      if (res.data?.id) router.push(`/portal/crm/companies/${res.data.id}`);
-      else router.refresh();
-    });
-  }
-
-  return (
-    <>
-      <Button onClick={() => setOpen(true)}>+ New company</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="New company">
-        <div className="flex flex-col gap-3">
-          <Field label="Name">
-            <TextInput value={form.name} onChange={set("name")} />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Domain">
-              <TextInput value={form.domain} onChange={set("domain")} placeholder="acme.com" />
-            </Field>
-            <Field label="Phone">
-              <TextInput value={form.phone} onChange={set("phone")} />
-            </Field>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Website">
-              <TextInput value={form.website} onChange={set("website")} />
-            </Field>
-            <Field label="Industry">
-              <TextInput value={form.industry} onChange={set("industry")} />
-            </Field>
-          </div>
-          <Field label="Notes">
-            <TextArea value={form.notes} onChange={set("notes")} />
-          </Field>
-          <ErrorText>{error}</ErrorText>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={submit} disabled={pending || !form.name.trim()}>
-              {pending ? "Saving…" : "Create company"}
-            </Button>
-          </div>
-        </div>
-      </Modal>
-    </>
-  );
-}
+import { updateCompany } from "@/lib/crm/actions";
 
 /** The facts an agreement prints, kept on the company so they're typed once. */
 export function CompanyDetailsForm({ id, initial }: {
@@ -78,6 +15,7 @@ export function CompanyDetailsForm({ id, initial }: {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [f, setF] = useState(initial);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => {
     setSaved(false);
@@ -102,6 +40,23 @@ export function CompanyDetailsForm({ id, initial }: {
       router.refresh();
     });
   }
+  if (!editing) {
+    const rows = [["Legal name", initial.legal_name], ["Entity type", initial.entity_type], ["Address", initial.address], ["Phone", initial.phone], ["Website", initial.website]];
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <dl className="flex w-full flex-col gap-1.5 text-sm">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4">
+              <dt className="shrink-0 text-caption">{label}</dt>
+              <dd className={`text-right [overflow-wrap:anywhere] ${value ? "text-ink" : "text-caption"}`}>{value || "Not added"}</dd>
+            </div>
+          ))}
+        </dl>
+        {initial.notes ? <p className="whitespace-pre-wrap text-sm text-muted">{initial.notes}</p> : null}
+        <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Edit details</Button>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3">
       <Field label="Name"><TextInput value={f.name} onChange={set("name")} /></Field>
@@ -114,6 +69,7 @@ export function CompanyDetailsForm({ id, initial }: {
       <ErrorText>{error}</ErrorText>
       <div className="flex items-center gap-3">
         <Button disabled={pending || !f.name.trim()} onClick={save}>{pending ? "Saving…" : "Save"}</Button>
+        <Button type="button" variant="ghost" disabled={pending} onClick={() => { setF(initial); setError(""); setEditing(false); }}>Cancel</Button>
         {saved ? <span className="text-xs text-muted" role="status">Saved</span> : null}
       </div>
     </div>

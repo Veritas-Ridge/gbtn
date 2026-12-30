@@ -219,7 +219,7 @@ export function InstallPipeline({
         <Tile
           label="Material w/o a PO"
           value={summary.noPOLines}
-          sub={summary.noPOLines ? `lines · ${summary.noPOCGs} CGs — status None` : "all future material ordered"}
+          sub={summary.noPOLines ? `lines · ${summary.noPOCGs} CGs, status None` : "all future material ordered"}
           flag={summary.noPOLines > 0}
           onClick={
             summary.noPOLines > 0
@@ -277,10 +277,10 @@ export function InstallPipeline({
                 onClick={() => toggleStatus(s)}
                 aria-pressed={on}
                 title={STATUS_HELP[s]}
-                className="font-label inline-flex items-center gap-1.5 rounded border px-2 py-1 text-2xs font-semibold tabular-nums transition-colors"
+                className="inline-flex items-center gap-1.5 rounded border px-2 py-1 text-2xs font-semibold tabular-nums transition-colors"
                 style={{
                   color: on ? STATUS_COLOR[s] : "var(--color-caption)",
-                  borderColor: on ? STATUS_COLOR[s] : "#e7e0d3",
+                  borderColor: on ? STATUS_COLOR[s] : "var(--color-line)",
                 }}
               >
                 <span
@@ -319,7 +319,7 @@ export function InstallPipeline({
           label="Real work only"
           checked={materialOnly}
           onChange={setMaterialOnly}
-          title="Hides CGs with nothing but promo, fee, or paperwork lines still dated ahead — the floor is already down."
+          title="Hides CGs with nothing but promo, fee, or paperwork lines still dated ahead. The floor is already down."
         />
 
         <div className="ml-auto flex items-center gap-3">
@@ -429,7 +429,7 @@ function Board({
   const Th = ({ k, children, center = false }: { k: SortKey; children: React.ReactNode; center?: boolean }) => (
     <th
       onClick={() => sortBy(k)}
-      className={`font-label sticky top-0 z-10 cursor-pointer whitespace-nowrap bg-paper-soft px-2.5 py-2 text-2xs font-semibold uppercase tracking-[0.08em] text-muted hover:text-ink ${
+      className={`sticky top-0 z-10 cursor-pointer whitespace-nowrap bg-paper-soft px-2.5 py-2 text-2xs font-semibold text-muted hover:text-ink ${
         center ? "text-center" : "text-left"
       }`}
     >
@@ -526,7 +526,7 @@ function FragmentRow({
           <td
             key={s}
             className="px-2.5 py-1.5 text-center text-[12.5px] font-medium tabular-nums"
-            style={{ color: g.counts[s] ? STATUS_COLOR[s] : "#e7e0d3" }}
+            style={{ color: g.counts[s] ? STATUS_COLOR[s] : "var(--color-line)" }}
           >
             {g.counts[s] || "·"}
           </td>
@@ -543,7 +543,7 @@ function FragmentRow({
               />
             </span>
             <span
-              className="font-label text-2xs font-semibold uppercase tracking-[0.06em]"
+              className="text-2xs font-semibold "
               style={{ color: g.ready === 2 ? "var(--color-profit)" : g.ready === 1 ? "var(--color-watch)" : "var(--color-caption)" }}
             >
               {RLAB[g.ready]}
@@ -564,7 +564,7 @@ function FragmentRow({
                 </p>
               ) : (
                 <>
-                  <div className="font-label grid grid-cols-[46px_78px_74px_92px_1fr_84px] gap-2.5 border-b border-line pb-1 text-2xs font-semibold uppercase tracking-[0.08em] text-muted">
+                  <div className="grid grid-cols-[46px_78px_74px_92px_1fr_84px] gap-2.5 border-b border-line pb-1 text-2xs font-semibold text-muted">
                     <span>Line</span>
                     <span>Status</span>
                     <span>Class</span>
@@ -579,7 +579,7 @@ function FragmentRow({
                     >
                       <span className="tabular-nums text-muted">{l.lineNum}</span>
                       <StatusBadge status={l.lineStatus} />
-                      <span className="text-2xs uppercase tracking-[0.06em] text-caption">
+                      <span className="text-2xs text-caption">
                         {l.lineClass === "other" ? "promo" : l.lineClass}
                       </span>
                       <span className="tabular-nums text-ink">
@@ -697,7 +697,7 @@ function Calendar({
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
             <div
               key={d}
-              className="font-label px-2 py-1.5 text-2xs font-semibold uppercase tracking-[0.1em] text-muted"
+              className="px-2 py-1.5 text-2xs font-semibold text-muted"
             >
               {d}
             </div>
@@ -733,7 +733,7 @@ function Calendar({
                       ev.stopPropagation();
                       onPick(`CG ${e.cg.invoiceNum}`, [e.cg.invoiceNum]);
                     }}
-                    title={`${e.cg.invoiceNum} · ${e.cg.custName} · ${e.count} line(s) · weakest: ${e.status} — open on the board`}
+                    title={`${e.cg.invoiceNum} · ${e.cg.custName} · ${e.count} line(s) · weakest: ${e.status}, open on the board`}
                     className="cursor-pointer truncate rounded-sm border-l-[3px] bg-paper-soft px-1 py-px text-2xs font-semibold tabular-nums hover:brightness-105"
                     style={{ borderColor: STATUS_COLOR[e.status], color: STATUS_COLOR[e.status] }}
                   >
@@ -805,7 +805,7 @@ function Tag({ tone, children }: { tone: "loss" | "watch" | "navy"; children: Re
   const c = { loss: "var(--color-loss)", watch: "var(--color-watch)", navy: "var(--color-navy)" }[tone];
   return (
     <span
-      className="font-label ml-1 inline-block rounded-sm border px-1 text-2xs font-bold uppercase tracking-[0.06em] align-[1px]"
+      className="ml-1 inline-block rounded-sm border px-1 text-2xs font-bold align-[1px]"
       style={{ color: c, borderColor: c }}
     >
       {children}

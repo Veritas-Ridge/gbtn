@@ -144,7 +144,7 @@ export function DrilldownDrawer({ view, onClose }: { view: DrillView | null; onC
                   {view.columns.map((c) => (
                     <th
                       key={c.key}
-                      className={`font-label sticky top-0 z-10 bg-paper-soft px-3 py-2 text-2xs font-semibold uppercase tracking-[0.08em] text-muted ${
+                      className={`sticky top-0 z-10 bg-paper-soft px-3 py-2 text-2xs font-semibold text-muted ${
                         c.align === "right" ? "text-right" : "text-left"
                       }`}
                     >

@@ -53,7 +53,7 @@ export default async function BriefingPage({
     <PortalShell wide>
       <PortalHeader
         title="CFO Briefing"
-        subtitle={`${activeClient.name} · ${operating.length ? "operations and financials, joined" : "what the books say this month"}`}
+        subtitle={`${activeClient.name}: ${operating.length ? "operations and financials, joined" : "what the books say this month"}`}
       />
       <DataSourceNote src={src} isAdmin={Boolean(session?.isAdmin)} clientId={activeClient.id} />
       <div className="mt-8">

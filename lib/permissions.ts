@@ -27,7 +27,7 @@ export const ROLE_LABEL: Record<ClientRole, string> = {
 export const ROLE_BLURB: Record<ClientRole, string> = {
   admin: "Everything, plus manages this company's users",
   finance: "Everything, including financials",
-  ops: "Operations — no financials or marketing",
+  ops: "Operations, without financials or marketing",
   marketing: "Everything except financials",
 };
 
@@ -82,7 +82,8 @@ export function normalizeRole(v: unknown): ClientRole {
 export type NavKey =
   | "overview" | "documents" | "financials" | "fpa" | "briefing" | "marketing"
   | "opsReports" | "levers" | "pricing" | "crm" | "opsBoard" | "settings" | "account" | "admin"
-  | "vantage" | "pillars" | "meetings" | "cashForecast" | "os" | "gutCheck";
+  | "vantage" | "pillars" | "meetings" | "cashForecast" | "os" | "gutCheck"
+  | "pipeline" | "leads" | "jobs";
 
 /** null = always visible to anyone with access to the client. */
 export const NAV_CAPABILITY: Record<NavKey, Capability | null> = {
@@ -120,6 +121,10 @@ export const NAV_CAPABILITY: Record<NavKey, Capability | null> = {
   gutCheck: "financials",
   // The 13 week cash forecast: bank balances and who owes what.
   cashForecast: "financials",
+  // Customer names and money, so the same gate as Financials on each page.
+  pipeline: "financials",
+  leads: "financials",
+  jobs: "financials",
 };
 
 export function canSeeNav(

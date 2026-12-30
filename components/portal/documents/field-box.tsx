@@ -247,7 +247,7 @@ export function FieldBox({
     field.warn === "check_detected"
       ? "Check this box"
       : field.warn === "fallback"
-        ? "No signature line found — check"
+        ? "No signature line found, check"
         : null;
 
   return (
@@ -256,7 +256,7 @@ export function FieldBox({
       role="button"
       tabIndex={0}
       aria-pressed={selected}
-      aria-label={`${kindLabel} for ${recipientName} — ${pageText}${field.required ? "" : " (optional)"}`}
+      aria-label={`${kindLabel} for ${recipientName}, ${pageText}${field.required ? "" : " (optional)"}`}
       onPointerDown={(e) => startDrag(e, "move")}
       onPointerMove={moveDrag}
       onPointerUp={(e) => endDrag(e, false)}

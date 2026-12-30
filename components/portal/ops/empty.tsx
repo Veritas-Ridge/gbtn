@@ -4,7 +4,7 @@ export function NoOrdersState() {
       <p className="text-base font-semibold text-ink">No orders imported yet</p>
       <p className="mx-auto mt-1.5 max-w-lg text-sm text-muted">
         Export <span className="font-medium text-ink">Orders</span> from RFMS and import it here. Both
-        reports read the same export — the Install Pipeline rolls lines up per CG, and the Orders
+        reports read the same export: the Install Pipeline rolls lines up per CG, and the Orders
         Pipeline buckets them by day, week, and month.
       </p>
       <p className="mx-auto mt-3 max-w-lg text-xs text-caption">

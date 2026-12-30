@@ -35,7 +35,7 @@ export default async function MarketingPage({
     <PortalShell>
       <PortalHeader
         title="Marketing"
-        subtitle={`${activeClient.name} · revenue by channel`}
+        subtitle={`${activeClient.name}: revenue by channel`}
         actions={<RevenueUploader clientId={activeClient.id} />}
       />
       <div className="mt-8">

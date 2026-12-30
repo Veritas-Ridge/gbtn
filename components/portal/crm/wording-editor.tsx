@@ -58,7 +58,7 @@ export function WordingEditor({ msa: m0, sow: s0 }: { msa: Loaded<MsaTemplate>; 
 
   return (
     <div className="mt-6">
-      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-cream py-2">
+      <div className="sticky top-(--bar) z-20 flex flex-wrap items-center gap-2 border-b border-line bg-cream py-2">
         {(["msa", "sow"] as const).map((t) => (
           <button
             key={t} onClick={() => setTab(t)} aria-pressed={tab === t} disabled={pending || (tab !== t && dirty)}
@@ -90,7 +90,7 @@ export function WordingEditor({ msa: m0, sow: s0 }: { msa: Loaded<MsaTemplate>; 
           {tab === "msa" ? <MsaForm v={msa} set={(p) => setMsa((x) => ({ ...x, ...p }))} /> : <SowForm v={sow} set={(p) => setSow((x) => ({ ...x, ...p }))} />}
         </div>
         <div className="min-w-0">
-          <div className="overflow-y-auto rounded-2xl border border-line bg-white ring-soft xl:sticky xl:top-20 xl:max-h-[calc(100vh-7rem)]">
+          <div className="overflow-y-auto rounded-2xl border border-line bg-white ring-soft xl:sticky xl:top-32 xl:max-h-[calc(100vh-7rem)]">
             {doc ? <AgreementPreview doc={doc} /> : null}
           </div>
         </div>

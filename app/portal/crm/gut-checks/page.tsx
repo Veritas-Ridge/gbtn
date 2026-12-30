@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { SetUpButton } from "@/components/portal/crm/gut-checks-client";
 import { Badge } from "@/components/portal/crm/ui";
 import { EmptyState, PortalHeader, PortalShell } from "@/components/portal/ui";
@@ -18,7 +17,6 @@ export default async function GutChecksPage() {
   return (
     <PortalShell wide>
       <PortalHeader title="Gut Checks" subtitle="From the form to an assessment ready before the call." />
-      <CrmNav />
       <div className="mt-6">
         {rows === null ? (
           <EmptyState title="Not switched on yet" body="Migration 0050 has to be run before Gut Checks show here." />

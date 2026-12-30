@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { CrmNav } from "@/components/portal/crm/crm-nav";
 import { MailboxCard, TodayRow } from "@/components/portal/crm/today-client";
 import { PortalHeader, PortalShell } from "@/components/portal/ui";
 import { getFirmConnection } from "@/lib/crm/billing/service";
@@ -44,7 +43,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         title="Today"
         subtitle={[`${date}.`, waiting, partial ? "Some of this didn't load." : ""].filter(Boolean).join(" ")}
       />
-      <CrmNav />
       {note ? <p className="mt-5 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink" role="status">{note}</p> : null}
       {firm?.lastError ? (
         <p className="mt-5 rounded-xl bg-watch-tint px-4 py-3 text-sm text-watch">
