@@ -7,6 +7,15 @@ import { createClient } from "@/lib/supabase/client";
 type Mode = "password" | "magic" | "reset";
 type Audience = "client" | "staff";
 
+// supabase-js reports a request that never got a readable answer (offline, a
+// blocked request, or a rate-limit reply without CORS headers) as a retryable
+// fetch error whose message is the browser's own, e.g. "Failed to fetch".
+function authErrorMessage(error: { name: string; message: string }): string {
+  return error.name === "AuthRetryableFetchError"
+    ? "We couldn't reach the sign-in service. Check your connection, wait a few minutes, then try again."
+    : error.message;
+}
+
 export function LoginForm({
   redirectTo,
   audience = "client",
@@ -36,7 +45,7 @@ export function LoginForm({
         setError(
           /invalid login credentials/i.test(error.message)
             ? "Email or password is incorrect."
-            : error.message
+            : authErrorMessage(error)
         );
         setBusy(false);
         return;
@@ -88,7 +97,7 @@ export function LoginForm({
         setError(
           error.message.includes("Signups not allowed")
             ? "That email isn't set up for access yet. Ask Tyler for an invite."
-            : error.message
+            : authErrorMessage(error)
         );
       else setSent("magic");
       return;
@@ -98,7 +107,7 @@ export function LoginForm({
     const redirect = `${window.location.origin}/auth/confirm?next=${encodeURIComponent("/portal/account")}`;
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirect });
     setBusy(false);
-    if (error) setError(error.message);
+    if (error) setError(authErrorMessage(error));
     else setSent("reset");
   }
 
