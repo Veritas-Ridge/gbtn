@@ -1,6 +1,10 @@
-import { stats, process, seats, site, trackRecord, primaryCta, gutCheckCta } from "@/lib/site";
+import Link from "next/link";
+import { stats, process, seats, site, trackRecord, primaryCta, gutCheckCta, cfoPage, cooPage } from "@/lib/site";
 import { Container, Button, Arrow, Check } from "./ui";
 import { SeatVisual } from "./marketing/seat-visuals";
+
+/** The seats that have a page of their own. */
+const SEAT_PAGES: Record<string, { label: string; href: string }> = { cfo: cfoPage, coo: cooPage };
 
 /** The founder's record: one number at full size, the rest in a ruled list. */
 export function Proof() {
@@ -78,6 +82,14 @@ export function SeatCards() {
                 </li>
               ))}
             </ul>
+            {SEAT_PAGES[s.id] && (
+              <Link
+                href={SEAT_PAGES[s.id].href}
+                className="mt-7 inline-flex items-center gap-2 text-base font-semibold text-brand-700 hover:text-brand-600"
+              >
+                What a {SEAT_PAGES[s.id].label.toLowerCase().replace(/c.o$/, (m) => m.toUpperCase())} does <Arrow />
+              </Link>
+            )}
           </div>
           <div className="flex flex-col justify-center bg-navy p-6 sm:p-12">
             <SeatVisual id={s.id} />
