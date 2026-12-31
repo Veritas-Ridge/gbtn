@@ -10,6 +10,7 @@ import {
   Card,
 } from "@/components/ui";
 import { CtaBand } from "@/components/sections";
+import { GuideAuthor, GuideByline } from "@/components/marketing/guide-author";
 import { primaryCta, hvacPage, cashGuide } from "@/lib/site";
 import { pageMetadata, articleSchema } from "@/lib/seo";
 
@@ -112,6 +113,7 @@ export default function CashFlowGuidePage() {
               set up for home service companies, with your lowest week worked
               out for you.
             </p>
+            <GuideByline updated={PUBLISHED} />
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button href={cashGuide.template} variant="onDark" download>
                 Download the template <Arrow />
@@ -278,6 +280,7 @@ export default function CashFlowGuidePage() {
             >
               See how we work with HVAC companies <Arrow />
             </Link>
+            <GuideAuthor />
           </div>
         </Container>
       </Section>

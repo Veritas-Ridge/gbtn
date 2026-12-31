@@ -36,11 +36,19 @@ export default function ServicesPage() {
         formation="sales"
         title={
           <>
-            From {GUT_CHECK.name} to{" "}
-            <span className="text-profit-bright">{GUT_CHECK.fixName}.</span>
+            Fractional CFO and COO services for{" "}
+            <span className="whitespace-nowrap">founder-led</span> businesses.
           </>
         }
-        intro="We find the leaks, take the CFO or COO seat, and build the software your team runs on. Every engagement is scoped to one outcome: predictable profit and cash."
+        intro={
+          <>
+            <span className="mb-2 block font-semibold text-cream">
+              From {GUT_CHECK.name} to{" "}
+              <span className="text-profit-bright">{GUT_CHECK.fixName}.</span>
+            </span>
+            We find the leaks, take the CFO or COO seat, and build the software your team runs on. Every engagement is scoped to one outcome: predictable profit and cash.
+          </>
+        }
       >
         <Button href={primaryCta.href} variant="onDark">
           {primaryCta.label} <Arrow />

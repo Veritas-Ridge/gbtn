@@ -5,6 +5,7 @@ import {
   Button,
   Arrow,
   Check,
+  Eyebrow,
   SectionHeading,
 } from "@/components/ui";
 import { CtaBand } from "@/components/sections";
@@ -46,7 +47,8 @@ export default function AboutPage() {
         <Container className="py-14 sm:py-24">
           <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-20">
             <div className="hero-in">
-              <h1 className="text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.025em] text-cream sm:text-6xl lg:text-7xl">
+              <Eyebrow dark>Tyler Briggs, fractional CFO in Arizona</Eyebrow>
+              <h1 className="mt-3 text-balance text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.025em] text-cream sm:text-6xl lg:text-7xl">
                 An operating team built by someone who has sat in your seat.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream/85 sm:text-xl">
