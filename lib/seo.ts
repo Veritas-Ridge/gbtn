@@ -58,7 +58,7 @@ export const firmSchema = {
       description: site.tagline,
       telephone: "+1-480-407-8503",
       email: site.founder.email,
-      address: { "@type": "PostalAddress", addressRegion: "AZ", addressCountry: "US" },
+      address: { "@type": "PostalAddress", addressLocality: site.city, addressRegion: "AZ", addressCountry: "US" },
       areaServed: { "@type": "Country", name: "United States" },
       founder: { "@id": FOUNDER_ID },
       sameAs: [site.founder.youtube, site.profiles.instagram, site.profiles.podcast],
@@ -88,18 +88,20 @@ export function serviceSchema({
   description,
   path,
   audience,
+  serviceType = "Fractional CFO",
 }: {
   name: string;
   description: string;
   path: string;
   audience: string;
+  serviceType?: string;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
     name,
     description,
-    serviceType: "Fractional CFO",
+    serviceType,
     url: `${site.canonicalUrl}${path}`,
     provider: { "@id": ORG_ID },
     areaServed: { "@type": "Country", name: "United States" },

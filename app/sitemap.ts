@@ -7,6 +7,8 @@ const pages: Record<string, string> = {
   "": "2026-12-31",
   "/about": "2026-12-31",
   "/services": "2026-12-31",
+  "/fractional-cfo": "2026-12-31",
+  "/fractional-coo": "2026-12-31",
   "/fractional-cfo-for-hvac": "2026-12-26",
   "/guides/hvac-business-valuation": "2026-12-24",
   "/guides/13-week-cash-flow-forecast": "2026-12-24",

@@ -12,6 +12,8 @@ export const site = {
   legalName: "Tyler M Briggs Inc",
   tagline:
     "Fractional CFO, COO and software for founder-led service businesses. Know your margin by service, job and team.",
+  /** Where the firm is based. Must match the Google Business Profile. */
+  city: "Queen Creek",
   domain: "growthbythenumbers.com",
   url: "https://growthbythenumbers.com",
   /** The host that actually serves the site (the bare domain 308s here). Search
@@ -152,6 +154,10 @@ export const nav = [
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;
+
+/** One page per seat, for people searching for the role by name. */
+export const cfoPage = { label: "Fractional CFO", href: "/fractional-cfo" } as const;
+export const cooPage = { label: "Fractional COO", href: "/fractional-coo" } as const;
 
 /** HVAC landing page, kept for search. Linked from the footer. */
 export const hvacPage = {

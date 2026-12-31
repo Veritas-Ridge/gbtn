@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { nav, site, hvacPage, valuationGuide, cashGuide } from "@/lib/site";
+import { nav, site, cfoPage, cooPage, hvacPage, valuationGuide, cashGuide } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -35,6 +35,16 @@ export function SiteFooter() {
             </h3>
             <ul className="mt-4 space-y-2.5">
               {nav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-base text-white/70 transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              {[cfoPage, cooPage].map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
