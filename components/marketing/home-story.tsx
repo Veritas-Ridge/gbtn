@@ -1,4 +1,4 @@
-import { Container, Button, Arrow } from "@/components/ui";
+import { Container, Button, Arrow, Eyebrow } from "@/components/ui";
 import { positioning, primaryCta, gutCheckCta, stats, story } from "@/lib/site";
 import { PILLARS } from "@/lib/gut-check";
 import type { ReactNode } from "react";
@@ -73,7 +73,11 @@ export function HomeStory() {
         <div data-chapter className="flex min-h-[100svh] items-start pt-[calc(77px+5svh)] md:items-center md:pt-[77px]">
           <Container>
             <div className="hero-in max-w-4xl">
-              <h1 className="text-balance text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.03em] text-cream sm:text-7xl lg:text-[5rem]">
+              {/* A size down on phones, so it stays on one line. */}
+              <div className="max-sm:[&>span]:text-base">
+                <Eyebrow dark>{positioning.hero.label}</Eyebrow>
+              </div>
+              <h1 className="mt-3 text-balance text-[2.75rem] font-semibold leading-[0.98] tracking-[-0.03em] text-cream sm:text-7xl lg:text-[5rem]">
                 {positioning.hero.headline}{" "}
                 <span className="text-rose-bright sm:block">{positioning.hero.accent}</span>
               </h1>

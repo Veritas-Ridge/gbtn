@@ -11,6 +11,7 @@ import {
 } from "@/components/ui";
 import { CtaBand } from "@/components/sections";
 import { ValuationCalculator } from "@/components/valuation-calculator";
+import { GuideAuthor, GuideByline } from "@/components/marketing/guide-author";
 import { primaryCta, gutCheckCta, hvacPage, valuationGuide } from "@/lib/site";
 import { pageMetadata, articleSchema } from "@/lib/seo";
 
@@ -144,17 +145,7 @@ export default function ValuationGuidePage() {
               less, and large platforms can sell for more. A company with $1M of
               adjusted EBITDA would be worth roughly $4M to $7M.
             </p>
-            <p className="mt-5 text-sm text-white/60">
-              By Growth by the Numbers · Updated{" "}
-              <time dateTime={UPDATED}>
-                {new Date(`${UPDATED}T12:00:00Z`).toLocaleDateString("en-US", {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                  timeZone: "UTC",
-                })}
-              </time>
-            </p>
+            <GuideByline updated={UPDATED} />
             <div className="mt-8">
               <Button href="#calculator" variant="onDark">
                 Estimate your value <Arrow />
@@ -354,6 +345,7 @@ export default function ValuationGuidePage() {
               This guide is general information. It isn&apos;t an appraisal, an
               offer, or tax, legal or investment advice.
             </p>
+            <GuideAuthor />
           </div>
         </Container>
       </Section>

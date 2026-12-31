@@ -26,8 +26,15 @@ export const site = {
     phoneHref: "tel:+14804078503",
     linkedin: "https://www.linkedin.com/in/tylermarkbriggs",
     youtube: "https://www.youtube.com/@Growthbythenumbers",
+    /** Two lines under every guide he signs. */
+    bio: "Tyler Briggs is a fractional CFO in Arizona and the founder of Growth by the Numbers. As President and CFO of an HVAC company, he helped scale it from about $30M to more than $100M in revenue in three years.",
     // Every "Book a 30 minute call" button opens this. Blank falls back to /contact.
     calendly: "https://calendly.com/tyler-tylermbriggs/30min",
+  },
+  /** The firm's own accounts, named in the schema so search engines can tie them together. */
+  profiles: {
+    instagram: "https://www.instagram.com/growthbythenumbers/",
+    podcast: "https://podcasts.apple.com/us/podcast/growth-by-the-numbers/id1846946220",
   },
 } as const;
 
@@ -40,10 +47,12 @@ export const site = {
 export const positioning = {
   badge: "For founder-led service businesses",
   hero: {
+    /** Says what we are in plain words, since the headline is a hook. */
+    label: "Fractional CFO and COO for service businesses",
     headline: "You're selling more than ever.",
     accent: "So where's the profit?",
     subhead:
-      "We take the CFO or COO seat in founder-led service businesses doing $5M to $50M, then build and run the software they operate on. You see margin by service and team, cash 13 weeks out, and one system from lead to payment.",
+      "We're the fractional CFO or COO for founder-led service businesses doing $5M to $50M. We also build and run your software. You see margin by service and team, cash 13 weeks out, and one system from lead to payment.",
   },
 } as const;
 

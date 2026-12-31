@@ -10,7 +10,7 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Fractional CFO Results in Service Businesses · GBTN",
+  title: "Results: HVAC Company Scaled From $30M to $100M+ · GBTN",
   description:
     "What our founder's finance leadership produced: HVAC revenue scaled from $30M to $100M+, 18% annual EBITDA growth and $2M+ in annual savings.",
   path: "/results",

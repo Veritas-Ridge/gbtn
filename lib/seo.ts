@@ -61,7 +61,7 @@ export const firmSchema = {
       address: { "@type": "PostalAddress", addressRegion: "AZ", addressCountry: "US" },
       areaServed: { "@type": "Country", name: "United States" },
       founder: { "@id": FOUNDER_ID },
-      sameAs: [site.founder.youtube],
+      sameAs: [site.founder.youtube, site.profiles.instagram, site.profiles.podcast],
     },
     {
       "@type": "Person",
@@ -107,7 +107,7 @@ export function serviceSchema({
   };
 }
 
-/** schema.org description of a guide, published by the firm. */
+/** schema.org description of a guide, written by the founder and published by the firm. */
 export function articleSchema({
   headline,
   description,
@@ -131,7 +131,12 @@ export function articleSchema({
     datePublished: published,
     dateModified: modified,
     mainEntityOfPage: `${site.canonicalUrl}${path}`,
-    author: { "@id": ORG_ID },
+    author: {
+      "@type": "Person",
+      "@id": FOUNDER_ID,
+      name: site.founder.name,
+      url: `${site.canonicalUrl}/about`,
+    },
     publisher: { "@id": ORG_ID },
   };
 }
